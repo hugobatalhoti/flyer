@@ -24,8 +24,8 @@ export function MetasPage() {
           <EmptyState icone={Target} titulo="Nenhuma meta ainda" texto="Crie uma meta financeira (de uma viagem ou geral) ou de quantidade de viagens." acao={<Button variant="outline" onClick={() => setNova(true)}>Criar a primeira meta</Button>} />
         ) : (
           <Tabs defaultValue="ativa">
-            <TabsList className="mb-4">
-              {abas.map((a) => <TabsTrigger key={a.valor} value={a.valor}>{a.rotulo}<Badge variant="secondary" className="ml-1.5">{todas.filter((m) => m.status === a.valor).length}</Badge></TabsTrigger>)}
+            <TabsList className="mb-4 grid w-full grid-cols-3 sm:inline-flex sm:w-fit">
+              {abas.map((a) => <TabsTrigger key={a.valor} value={a.valor} className="max-sm:px-2">{a.rotulo}<Badge variant="secondary" className="ml-1.5">{todas.filter((m) => m.status === a.valor).length}</Badge></TabsTrigger>)}
             </TabsList>
             {abas.map((a) => {
               const lista = todas.filter((m) => m.status === a.valor)

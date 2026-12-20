@@ -16,6 +16,7 @@ import { expenses, trips } from '@/lib/data/store'
 import { gastoDaViagem } from '@/lib/finance'
 import { labels, type Trip } from '@/lib/types'
 import { TripFormDialog } from './TripForm'
+import { CapaDaViagem } from '@/features/destinos/CapasLigadas'
 
 export function ViagensPage() {
   const lista = trips.useRows()
@@ -45,27 +46,32 @@ export function ViagensPage() {
                   {(itens as Trip[]).map((t) => { const gasto = gastoDaViagem(t, gastos.filter((g) => g.trip_id === t.id)); return (
                     <li key={t.id} className="relative">
                       <Link to={`/viagens/${t.id}`} className="block rounded-xl">
-                        <Card className="transition-colors hover:bg-accent/50">
-                          <CardContent className="grid gap-3">
-                            <div className="flex items-start gap-3 pr-11">
-                              <Flag code={t.country_code} className="mt-1 h-5 w-7 shrink-0" />
-                              <div className="grid min-w-0 flex-1 gap-1">
-                                <p className="text-base leading-7 font-semibold">{t.name}<span className="font-normal text-muted-foreground">, {nomePais(t.country_code)}</span></p>
-                                <p className="flex items-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground"><CalendarDays className="size-4 shrink-0" aria-hidden />{periodoCompacto(t.start_date, t.end_date)}</p>
+                        <Card className="gap-0 py-0 transition-colors hover:bg-accent/50">
+                          <CardContent className="flex gap-3 p-3 sm:gap-4">
+                            <CapaDaViagem viagem={t} tamanho="card" zoom={false} className="h-28 w-[88px] shrink-0 self-start rounded-lg md:h-auto md:min-h-28 md:w-32 md:self-stretch" />
+                            <div className="grid min-w-0 flex-1 content-between gap-3 py-0.5">
+                              <div className="grid gap-1.5 pr-9">
+                                {/* Nome, país, divisor e data na mesma linha. O divisor é a borda esquerda da data e o bloco fica recortado: se a data descer, o divisor sobra fora da vista, nunca sozinho. */}
+                                <div className="overflow-hidden">
+                                  <div className="-ml-3 flex flex-wrap items-center gap-y-0.5">
+                                    <p className="min-w-0 pl-3 pr-3 text-base leading-6 font-semibold"><span className="mr-2 inline-block align-middle max-sm:hidden"><Flag code={t.country_code} className="h-4 w-6" /></span>{t.name}<span className="font-normal text-muted-foreground">, {nomePais(t.country_code)}</span></p>
+                                    <p className="flex items-center gap-1.5 border-l pl-3 text-sm leading-5 whitespace-nowrap text-muted-foreground"><CalendarDays className="size-4 shrink-0" aria-hidden />{periodoCompacto(t.start_date, t.end_date)}</p>
+                                  </div>
+                                </div>
                               </div>
-                            </div>
-                            <div className="grid gap-1.5">
-                              <p className="text-sm text-muted-foreground">Gasto</p>
-                              <div className="flex items-center justify-between gap-3">
-                                <p className="min-w-0 text-sm font-medium whitespace-nowrap tabular-nums"><AnimatedNumber valor={gasto} />{t.budget > 0 && <span className="font-normal text-muted-foreground"> de <AnimatedNumber valor={t.budget} /></span>}</p>
-                                <Badge variant="secondary" className="shrink-0">{labels.tripStatus[t.status]}</Badge>
+                              <div className="grid gap-1.5">
+                                <p className="text-sm text-muted-foreground">Gasto</p>
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="min-w-0 text-sm font-medium tabular-nums"><AnimatedNumber valor={gasto} />{t.budget > 0 && <span className="font-normal text-muted-foreground"> de <AnimatedNumber valor={t.budget} /></span>}</p>
+                                  <Badge variant="secondary" className="shrink-0">{labels.tripStatus[t.status]}</Badge>
+                                </div>
+                                {t.budget > 0 && <Progress value={Math.min(100, (gasto / t.budget) * 100)} aria-label="Gasto em relação ao previsto" />}
                               </div>
-                              {t.budget > 0 && <Progress value={Math.min(100, (gasto / t.budget) * 100)} aria-label="Gasto em relação ao previsto" />}
                             </div>
                           </CardContent>
                         </Card>
                       </Link>
-                      <IconButton label={`Opções de ${t.name}`} className="absolute top-3 right-3 size-9" onClick={() => setEditando(t)}><MoreHorizontal aria-hidden /></IconButton>
+                      <IconButton label={`Opções de ${t.name}`} className="absolute top-2.5 right-2.5 size-9" onClick={() => setEditando(t)}><MoreHorizontal aria-hidden /></IconButton>
                     </li>
                   )})}
                 </ul>

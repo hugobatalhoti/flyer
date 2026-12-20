@@ -358,8 +358,8 @@ html.modal-aberto, html.modal-aberto body { overflow: hidden !important; overscr
 
 /* Celular: evita palavra sozinha na última linha e título torto; nada de palavra partida no meio */
 @media (max-width: 767px) {
-  p, li, dd, dt, label, td { text-wrap: pretty; }
-  h1, h2, h3, [data-slot="card-title"], [data-slot="card-description"] { text-wrap: balance; }
+  p, li, dd, dt, label, td { text-wrap-style: pretty; } /* só o estilo: "text-wrap" curto também zeraria o whitespace-nowrap */
+  h1, h2, h3, [data-slot="card-title"], [data-slot="card-description"] { text-wrap-style: balance; }
   p, li, dd, dt, label, td, h1, h2, h3 { overflow-wrap: break-word; hyphens: none; }
 }
 /* Celular: item de grade nunca estica a coluna além da tela */

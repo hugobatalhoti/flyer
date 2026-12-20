@@ -14,7 +14,7 @@ import { completarCoordenadas } from '@/lib/data/geocode'
 import { Flag, nomePais } from '@/components/Flag'
 import { destinosDisponiveis, rotuloLugar } from '@/lib/destinos'
 import { sincronizarStatusDestinos } from '@/lib/data/statusDestinos'
-import { destinations, itinerary, notificarParceiro, trips } from '@/lib/data/store'
+import { destinations, garantirVinculos, itinerary, notificarParceiro, trips } from '@/lib/data/store'
 import { diasDoPeriodo, foraDoPeriodo } from '@/lib/itinerary'
 import { currencies, labels, type Currency, type Trip, type TripStatus } from '@/lib/types'
 import { ExcluirViagem } from './ExcluirViagem'
@@ -90,6 +90,7 @@ function Formulario({ trip, modo, destinoId, aoFechar, aoExcluir }: Props & { ao
       const nova = trips.insert({ ...dados, budget: 0, latitude: null, longitude: null, coords_ok: false, checklist_seeded: false, lodging_name: null, lodging_address: null, lodging_lat: null, lodging_lng: null, ...coords })
       notificarParceiro('viagem', 'Nova viagem', `${dados.name} foi criada.`, `/viagens/${nova.id}`)
     }
+    garantirVinculos() // viagem sem destino escolhido: liga ao destino de mesmo nome (ou cria), para a capa vir sempre de Destinos
     // O status do destino (planejando / visitado) é automático: veja sincronizarStatusDestinos
     sincronizarStatusDestinos()
     aoFechar()

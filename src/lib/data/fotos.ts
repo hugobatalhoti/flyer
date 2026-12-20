@@ -1,3 +1,4 @@
+import { caminhoDaMiniaturaDoDestino } from '../capa'
 import { buscarCapa, prepararImagem } from '../foto'
 import { destinations } from './store'
 import { supabase } from './supabase'
@@ -39,6 +40,8 @@ export async function enviarFotoDoDestino(id: string, arquivo: File) {
     const caminho = `${id}-${Date.now()}.webp` // nome novo a cada envio: sem "upsert" (que exigiria permissão de leitura no bucket)
     const { error } = await supabase.storage.from('destinos').upload(caminho, blob, { contentType: 'image/webp' })
     if (error) throw new Error(error.message)
+    // miniatura (~480 px) para listas e metas; se falhar, o app usa a foto inteira
+    try { await supabase.storage.from('destinos').upload(caminhoDaMiniaturaDoDestino(caminho), await prepararImagem(arquivo, 480), { contentType: 'image/webp' }) } catch { /* sem miniatura */ }
     url = supabase.storage.from('destinos').getPublicUrl(caminho).data.publicUrl
   } else url = await comoDataUrl(blob)
   destinations.update(id, { cover_url: url, cover_source: 'upload', cover_attribution: null })

@@ -7,6 +7,7 @@ import { db, tableNames, type QueueOp, type TableName } from './local'
 import { supabase, supabaseConfigurado } from './supabase'
 import { migrarOrcamentoAntigo } from '../budgets'
 import { destinosIniciais } from './seed'
+import { planejarVinculos } from '../vinculos'
 
 // ---------- Estado de sincronização (indicador de pendências, carregamento e erro) ----------
 export type Status = { carregado: boolean; pendentes: number; sincronizando: boolean; online: boolean; erro: string | null }
@@ -42,6 +43,16 @@ function criarTabela<T extends Row>(nome: TableName) {
       const agora = em ?? new Date().toISOString()
       const r = { ...dados, id: crypto.randomUUID(), created_at: agora, updated_at: agora } as T
       rows = [...rows, r]
+      avisar()
+      void persistir(r)
+      void enfileirar({ op: 'upsert', table: nome, row: r as never })
+      return r
+    },
+    /** Como `insert`, mas com id escolhido: dois aparelhos que criam o mesmo registro geram a MESMA linha (o envio é um upsert). */
+    inserirComId(id: string, dados: Omit<T, keyof Row>): T {
+      const agora = new Date().toISOString()
+      const r = { ...dados, id, created_at: agora, updated_at: agora } as T
+      rows = [...rows.filter((x) => x.id !== id), r]
       avisar()
       void persistir(r)
       void enfileirar({ op: 'upsert', table: nome, row: r as never })
@@ -238,6 +249,7 @@ async function executar() {
       await tx.done
       for (const [id, capa] of baixadas.reenviar) memories.update(id, capa as Partial<Memory>) // as colunas já existem: manda o que tinha ficado para trás
     }
+    garantirVinculos() // com os dados do servidor em mãos: toda viagem precisa de um destino (a capa vem dele)
   } catch (e) {
     setStatus({ erro: e instanceof Error ? e.message : 'Falha ao sincronizar' })
   } finally {
@@ -273,7 +285,7 @@ export async function iniciar() {
     ;(porNome[nome] as { _definir(r: Row[]): void })._definir(linhas.map((l) => l.row as Row))
   }
   await normalizarLocal(d)
-  if (!supabaseConfigurado) await prepararModoLocal(d)
+  if (!supabaseConfigurado) { await prepararModoLocal(d); garantirVinculos() }
   setStatus({ carregado: true, pendentes: await d.count('queue') })
   addEventListener('online', () => (setStatus({ online: true }), void sincronizar()))
   addEventListener('offline', () => setStatus({ online: false }))
@@ -322,6 +334,21 @@ async function normalizarLocal(d: Awaited<ReturnType<typeof db>>) {
     }
     await d.put('meta', true, 'mig-orcamentos-v2')
   }
+}
+
+/**
+ * Toda viagem aponta para um destino, e é a capa dele que aparece em todas as telas.
+ * Casa pelo nome as viagens sem vínculo, cria o destino que faltar (ex.: Ilha do Mel) e nunca apaga nem troca uma capa existente. Idempotente.
+ */
+export function garantirVinculos() {
+  const plano = planejarVinculos(trips.all(), destinations.all())
+  for (const c of plano.criar) {
+    destinations.inserirComId(c.id, c.dados)
+    for (const tripId of c.tripIds) trips.update(tripId, { destination_id: c.id })
+  }
+  for (const l of plano.ligar) trips.update(l.tripId, { destination_id: l.destinoId })
+  for (const c of plano.copiarCapa) destinations.update(c.destinoId, { cover_url: c.url, cover_source: 'link', cover_attribution: null })
+  if (plano.criar.length) void import('./fotos').then((m) => m.completarFotos()) // destino novo sem capa: tenta a foto da Wikipédia (dá para trocar em Destinos)
 }
 
 /** Quem está logado (definido pelo AuthProvider). Usado para notificar o parceiro. */

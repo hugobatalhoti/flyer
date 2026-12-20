@@ -14,6 +14,7 @@ import { contributions, goals, trips } from '@/lib/data/store'
 import { formatarData, formatarMoeda, hojeISO } from '@/lib/finance'
 import { guardadoPorPessoa, percentual, progressoQuantidade, rotuloSituacao, situacaoFinanceira, situacaoQuantidade, totalGuardado, valorMensalNecessario, type Situacao } from '@/lib/goals'
 import type { Goal } from '@/lib/types'
+import { CapaDaMeta } from '@/features/destinos/CapasLigadas'
 import { ContributionFormDialog } from './ContributionForm'
 import { GoalFormDialog } from './GoalForm'
 import { ListaAportes } from './ListaAportes'
@@ -70,8 +71,9 @@ export function GoalCard({ meta }: { meta: Goal }) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <div className="flex items-start justify-between gap-2">
-          <div className="grid min-w-0 gap-1">
+        <div className="flex items-start gap-3 sm:gap-4">
+          <CapaDaMeta meta={meta} tamanho="mini" zoom={false} className="size-12 shrink-0 rounded-md sm:size-16 sm:rounded-lg" alt="" />
+          <div className="grid min-w-0 flex-1 gap-1">
             <p className="text-xs font-medium text-muted-foreground">{meta.kind === 'quantidade' ? 'Meta do casal · quantidade' : 'Meta do casal'}</p>
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle className="text-base">{meta.title}</CardTitle>
