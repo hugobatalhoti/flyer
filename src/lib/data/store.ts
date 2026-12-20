@@ -5,7 +5,7 @@ import type {
 } from '../types'
 import { db, tableNames, type QueueOp, type TableName } from './local'
 import { supabase, supabaseConfigurado } from './supabase'
-import { migrarOrcamentoAntigo } from '../budgets'
+import { migrarOrcamentoAntigo, previstoDaViagem } from '../budgets'
 import { destinosIniciais } from './seed'
 import { planejarVinculos } from '../vinculos'
 
@@ -348,6 +348,8 @@ export function garantirVinculos() {
   }
   for (const l of plano.ligar) trips.update(l.tripId, { destination_id: l.destinoId })
   for (const c of plano.copiarCapa) destinations.update(c.destinoId, { cover_url: c.url, cover_source: 'link', cover_attribution: null })
+  // O previsto da viagem é só a soma dos orçamentos escolhidos: valor antigo sem orçamento escolhido vira zero (estava sobrando)
+  for (const t of trips.all()) { const total = previstoDaViagem(budgets.all().filter((b) => b.trip_id === t.id)); if (t.budget !== total) trips.update(t.id, { budget: total }) }
   if (plano.criar.length) void import('./fotos').then((m) => m.completarFotos()) // destino novo sem capa: tenta a foto da Wikipédia (dá para trocar em Destinos)
 }
 
