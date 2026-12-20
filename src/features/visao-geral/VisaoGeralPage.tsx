@@ -19,7 +19,7 @@ import { ordenarItens, progressoGeral } from '@/lib/checklist'
 import { capitalizar } from '@/lib/lugar'
 import { rotuloDaViagem } from '@/lib/destinos'
 import { checklist, contributions, destinations, expenses, goals, itinerary, settlements, trips } from '@/lib/data/store'
-import { calcularSaldo, formatarData, formatarMoeda, hojeISO } from '@/lib/finance'
+import { calcularSaldo, formatarData, formatarMoeda, hojeISO, totalGasto } from '@/lib/finance'
 import { diasAte } from '@/lib/notificacoes'
 import { tempoRelativo } from '@/lib/notificacoes'
 import { proximaViagem } from '@/lib/trips'
@@ -34,9 +34,9 @@ function Secao({ children, className = '' }: { children: React.ReactNode; classN
 function Titulo({ icone: Icone, children }: { icone: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>; children: React.ReactNode }) {
   return <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Icone className="size-4" aria-hidden />{children}</h2>
 }
-function Bloco({ rotulo, valor, detalhe }: { rotulo: string; valor: React.ReactNode; detalhe?: string }) {
+function Bloco({ rotulo, valor, detalhe, className = '' }: { rotulo: string; valor: React.ReactNode; detalhe?: string; className?: string }) {
   return (
-    <div className="rounded-lg border p-4">
+    <div className={`rounded-lg border p-4 ${className}`}>
       <p className="text-sm text-muted-foreground">{rotulo}</p>
       <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{valor}</p>
       {detalhe && <p className="mt-0.5 text-xs text-muted-foreground">{detalhe}</p>}
@@ -105,15 +105,15 @@ export function VisaoGeralPage() {
               </Secao>
               <Separator />
               <Secao>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                   <Bloco rotulo="Dias restantes" valor={<AnimatedNumber valor={dias > 0 ? dias : 0} formato="inteiro" />} detalhe={dias === 0 ? 'começa hoje ou já começou' : dias === 1 ? 'dia para a viagem' : 'dias para a viagem'} />
                   <Bloco rotulo="Orçamento previsto" valor={proxima.budget > 0 ? <AnimatedNumber valor={proxima.budget} /> : '—'} detalhe={proxima.budget > 0 ? 'soma dos orçamentos escolhidos' : 'nenhum orçamento escolhido'} />
-                  <Bloco rotulo="Valor guardado" valor={metaDaViagem ? <AnimatedNumber valor={progMeta.atual} /> : '—'} detalhe={metaDaViagem ? `de ${formatarMoeda(progMeta.alvo)}` : 'sem meta'} />
+                  <Bloco className="max-md:hidden" rotulo="Valor guardado" valor={metaDaViagem ? <AnimatedNumber valor={progMeta.atual} /> : '—'} detalhe={metaDaViagem ? `de ${formatarMoeda(progMeta.alvo)}` : 'sem meta'} />
                 </div>
               </Secao>
               <Separator />
               <Secao className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:flex-nowrap">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 max-md:hidden">
                   {metaDaViagem ? (<div className="grid gap-1.5">
                     <ProgressoDaMeta meta={metaDaViagem} p={progMeta} />
                     <p className="text-sm text-muted-foreground"><TextoProgresso p={progMeta} />{metaDaViagem.status === 'ativa' && progMeta.situacao === 'atrasada' && <span className="ml-2 inline-flex items-center gap-1 font-medium text-warning"><Clock className="size-3.5" aria-hidden />Atrasada</span>}</p>
@@ -129,7 +129,7 @@ export function VisaoGeralPage() {
             )}
           </Card>
 
-          <Card className="entrada gap-0 py-0" style={entrada(1)}>
+          <Card className="entrada gap-0 py-0 max-md:hidden" style={entrada(1)}>{/* Metas: escondido no celular por enquanto (código e dados mantidos) */}
             <Secao><Titulo icone={Target}>Metas ativas</Titulo></Secao>
             <Separator />
             <Secao className="flex-1">
@@ -191,15 +191,19 @@ export function VisaoGeralPage() {
             </>)}
           </Card>
 
-          <Card className="entrada gap-0 py-0" style={entrada(4)}>
-            <Secao><Titulo icone={Receipt}>Acerto de contas</Titulo></Secao>
-            <Separator />
-            <Secao>
-              <p className="text-3xl font-semibold tabular-nums">{saldo ? <AnimatedNumber valor={saldo.valor} /> : 'Em dia'}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{saldo ? `${pessoas[saldo.devedor]} deve a ${pessoas[saldo.credor]}.` : 'Ninguém deve nada.'}</p>
-            </Secao>
-            {saldo && (<><Separator /><Secao className="py-3 sm:py-3"><Button variant="ghost" asChild className="-ml-3"><Link to="/viagens">Acertar<ArrowRight aria-hidden /></Link></Button></Secao></>)}
-          </Card>
+          <Link to="/acerto" aria-label="Saldo entre vocês: abrir o acerto de contas" className="entrada block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring" style={entrada(4)}>
+            <Card className="h-full gap-0 py-0 transition-colors hover:bg-accent/40">
+              <Secao><Titulo icone={Receipt}>Saldo entre vocês</Titulo></Secao>
+              <Separator />
+              <Secao>
+                <p className="text-3xl font-semibold tabular-nums">{saldo ? <AnimatedNumber valor={saldo.valor} /> : 'Em dia'}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{saldo ? `${pessoas[saldo.devedor]} deve a ${pessoas[saldo.credor]}.` : 'Ninguém deve nada.'}</p>
+                <p className="mt-3 text-xs text-muted-foreground">Total gasto nas viagens: <span className="font-medium text-foreground tabular-nums">{formatarMoeda(totalGasto(gastos))}</span></p>
+              </Secao>
+              <Separator />
+              <Secao className="flex items-center justify-between py-3 text-sm font-medium sm:py-3">Ver acerto de contas<ArrowRight className="size-4" aria-hidden /></Secao>
+            </Card>
+          </Link>
 
           <Card className="entrada gap-0 py-0 lg:col-span-2" style={entrada(5)}>
             <Secao><Titulo icone={Activity}>Atividade recente</Titulo></Secao>

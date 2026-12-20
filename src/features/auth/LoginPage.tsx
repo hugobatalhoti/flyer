@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { AvisosPush } from '@/components/layout/AvisosPush'
 import { Logo } from '@/components/layout/Logo'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -39,6 +40,7 @@ export function LoginPage() {
               </Button>
             </form>
           </Form>
+          <AvisosPush className="mt-4" />
         </CardContent>
       </Card>
     </div>

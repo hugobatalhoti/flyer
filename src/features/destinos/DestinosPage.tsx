@@ -1,4 +1,4 @@
-import { ArrowDownUp, CalendarDays, Compass, LayoutGrid, List, ListFilter, Plus, SearchX, Wallet } from 'lucide-react'
+import { CalendarDays, Compass, LayoutGrid, List, ListFilter, Plus, SearchX, Wallet } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
@@ -10,19 +10,17 @@ import { Flag, nomePais } from '@/components/Flag'
 import { PageHeader } from '@/components/PageHeader'
 import { Carregavel, EmptyState } from '@/components/States'
 import { Badge } from '@/components/ui/badge'
+import { BotaoSegmentado, Segmentado } from '@/components/Segmentado'
+import { ResponsiveDialog, RodapeForm } from '@/components/ResponsiveDialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useAuth } from '@/lib/auth'
 import { destinations } from '@/lib/data/store'
-import { contarFiltros, filtrarDestinos, filtrosVazios, meses, rotuloLugar, type FiltrosDestinos, type Ordem } from '@/lib/destinos'
+import { contarFiltros, filtrarDestinos, filtrosVazios, meses, rotuloLugar, type FiltrosDestinos } from '@/lib/destinos'
 import { formatarMoeda } from '@/lib/finance'
 import { labels, type Destination, type DestinationStatus } from '@/lib/types'
 import { DestinoCapa } from './DestinoCapa'
@@ -134,61 +132,30 @@ export function DestinosPage() {
   // a foto que acabou de voltar para o card perde o nome de transição depois de pousar
   useEffect(() => { if (!capaVoltando()) return; const t = setTimeout(() => { limparCapaVoltando(); redesenhar((x) => x + 1) }, 800); return () => clearTimeout(t) }, [])
   const mudar = (p: Partial<FiltrosDestinos>) => setF((x) => ({ ...x, ...p }))
-  const alternarStatus = (s: DestinationStatus, on: boolean) => mudar({ status: on ? [...f.status, s] : f.status.filter((x) => x !== s) })
+  const todosStatus = Object.keys(labels.destinationStatus) as DestinationStatus[]
+  const statusAtual = f.status.length === 0 ? 'ativos' : f.status.length === todosStatus.length ? 'todos' : f.status.length === 1 && f.status[0] === 'visitado' ? 'visitados' : ''
+  const escolherStatus = (v: string) => mudar({ status: v === 'todos' ? todosStatus : v === 'visitados' ? ['visitado'] : [] })
+  const nExtras = (f.pais !== 'todos' ? 1 : 0) + (f.mes !== 'todos' ? 1 : 0)
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false)
 
   return (
-    <div className="flex flex-col max-md:h-[calc(100dvh-11.25rem-var(--reserva-inf))] max-md:overflow-hidden">
+    <div className="flex flex-col max-md:h-[calc(100dvh-var(--topo)-3rem-var(--reserva-inf))] max-md:overflow-hidden">
       <PageHeader compacto titulo="Destinos" descricao={desktop ? 'Os lugares que vocês sonham em conhecer.' : undefined}
         acao={<div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => setNovo(true)}><Plus aria-hidden />Novo destino</Button>
         </div>} />
       <Carregavel>
         {lista.length > 0 && (
-          <Tabs value={visao} onValueChange={(v) => setVisao(v as Visao)} className="mb-3 shrink-0 md:mb-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <TabsList aria-label="Modo de visualização">
-                {visoes.map(({ v, rotulo, icone: Icone }) => <TabsTrigger key={v} value={v} className="gap-1.5 px-3"><Icone aria-hidden />{rotulo}</TabsTrigger>)}
-              </TabsList>
-              <div className="flex items-center gap-2">
-                <Popover>
-                  <PopoverTrigger asChild><Button variant="outline"><ListFilter aria-hidden />Filtrar{nFiltros > 0 && <Badge variant="secondary" className="ml-1 px-1.5">{nFiltros}</Badge>}</Button></PopoverTrigger>
-                  <PopoverContent align="end" collisionPadding={12} className="grid max-h-[min(34rem,var(--radix-popover-content-available-height))] w-[min(20rem,calc(100vw-1.5rem))] gap-4 overflow-y-auto overscroll-contain">
-                    <fieldset className="grid gap-2">
-                      <legend className="mb-1 text-sm font-medium">Status <span className="font-normal text-muted-foreground">· {f.status.length ? 'mostrando os marcados' : 'mostrando os ativos'}</span></legend>
-                      {(Object.keys(labels.destinationStatus) as DestinationStatus[]).map((s) => (
-                        <div key={s} className="flex items-center gap-2"><Checkbox id={`st-${s}`} checked={f.status.includes(s)} onCheckedChange={(on) => alternarStatus(s, on === true)} /><Label htmlFor={`st-${s}`} className="font-normal">{labels.destinationStatus[s]}</Label></div>
-                      ))}
-                    </fieldset>
-                    <div className="grid gap-1.5">
-                      <Label htmlFor="f-pais">País</Label>
-                      <Select value={f.pais} onValueChange={(v) => mudar({ pais: v })}>
-                        <SelectTrigger id="f-pais" className="w-full"><SelectValue /></SelectTrigger>
-                        <SelectContent><SelectItem value="todos">Todos os países</SelectItem>{paises.map((c) => <SelectItem key={c} value={c}>{nomePais(c)}</SelectItem>)}</SelectContent>
-                      </Select>
-                    </div>
-                    <div className="grid gap-1.5">
-                      <Label htmlFor="f-epoca">Época ideal</Label>
-                      <Select value={f.mes} onValueChange={(v) => mudar({ mes: v })}>
-                        <SelectTrigger id="f-epoca" className="w-full"><SelectValue /></SelectTrigger>
-                        <SelectContent><SelectItem value="todos">Qualquer época</SelectItem>{meses.map((m, i) => <SelectItem key={m} value={String(i)} className="capitalize">{m}</SelectItem>)}</SelectContent>
-                      </Select>
-                    </div>
-                    <Button variant="outline" size="sm" disabled={nFiltros === 0} onClick={() => mudar({ status: [], pais: 'todos', mes: 'todos' })}>Limpar</Button>
-                  </PopoverContent>
-                </Popover>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild><Button variant="outline"><ArrowDownUp aria-hidden />Ordenar</Button></DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuRadioGroup value={f.ordem} onValueChange={(v) => mudar({ ordem: v as Ordem })}>
-                      <DropdownMenuRadioItem value="nome">Nome</DropdownMenuRadioItem>
-                      <DropdownMenuRadioItem value="orcamento">Orçamento</DropdownMenuRadioItem>
-                      <DropdownMenuRadioItem value="epoca">Época</DropdownMenuRadioItem>
-                    </DropdownMenuRadioGroup>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+          <div className="mb-3 grid shrink-0 gap-2 md:mb-5 md:flex md:flex-wrap md:items-center">
+            <div className="flex items-center gap-2">
+              <Segmentado className="w-24 shrink-0" rotulo="Modo de visualização" valor={visao} aoMudar={setVisao} opcoes={visoes.map(({ v, rotulo, icone: Icone }) => ({ valor: v, rotulo, icone: <Icone aria-hidden />, soIcone: true }))} />
+              <Segmentado className="min-w-0 flex-1 md:w-72 md:flex-none" rotulo="Ordenar por" valor={f.ordem} aoMudar={(v) => mudar({ ordem: v })} opcoes={[{ valor: 'nome', rotulo: 'Nome' }, { valor: 'orcamento', rotulo: 'Orçamento' }, { valor: 'epoca', rotulo: 'Época' }]} />
             </div>
-          </Tabs>
+            <div className="flex items-center gap-2">
+              <Segmentado className="min-w-0 flex-1 md:w-72 md:flex-none" rotulo="Mostrar destinos" valor={statusAtual} aoMudar={escolherStatus} opcoes={[{ valor: 'ativos', rotulo: 'Ativos' }, { valor: 'visitados', rotulo: 'Visitados' }, { valor: 'todos', rotulo: 'Todos' }]} />
+              <BotaoSegmentado className="shrink-0" onClick={() => setFiltrosAbertos(true)} rotulo={nExtras > 0 ? `Filtros (${nExtras})` : 'Filtros'} icone={<ListFilter aria-hidden />} />
+            </div>
+          </div>
         )}
         {lista.length === 0 ? (
           <EmptyState icone={Compass} titulo="Lista de desejos vazia" texto="Adicione os lugares que sonham em conhecer." acao={<Button variant="outline" onClick={() => setNovo(true)}>Adicionar o primeiro</Button>} />
@@ -196,6 +163,25 @@ export function DestinosPage() {
           <EmptyState icone={SearchX} titulo="Nenhum destino com esses filtros" texto={f.status.length === 0 ? 'Por padrão só aparecem os destinos ativos. Marque “Visitado” em Status para ver os que já conheceram.' : 'Ajuste ou limpe os filtros para ver mais destinos.'} acao={nFiltros > 0 ? <Button variant="outline" onClick={() => mudar({ status: [], pais: "todos", mes: "todos" })}>Limpar filtros</Button> : undefined} />
         ) : visao === 'quadro' ? <div className="min-h-0 flex-1"><Quadro lista={visiveis} carrossel={!desktop} /></div> : <div className="min-h-0 flex-1 max-md:overflow-y-auto"><Lista lista={visiveis} /></div>}
       </Carregavel>
+      <ResponsiveDialog aberto={filtrosAbertos} aoMudar={setFiltrosAbertos} titulo="Filtros" descricao="Refine a lista por país e época ideal.">
+        <div className="grid gap-4 pt-1">
+          <div className="grid gap-1.5">
+            <Label htmlFor="f-pais">País</Label>
+            <Select value={f.pais} onValueChange={(v) => mudar({ pais: v })}>
+              <SelectTrigger id="f-pais" className="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="todos">Todos os países</SelectItem>{paises.map((c) => <SelectItem key={c} value={c}>{nomePais(c)}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="f-epoca">Época ideal</Label>
+            <Select value={f.mes} onValueChange={(v) => mudar({ mes: v })}>
+              <SelectTrigger id="f-epoca" className="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="todos">Qualquer época</SelectItem>{meses.map((m, i) => <SelectItem key={m} value={String(i)} className="capitalize">{m}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+        </div>
+        <RodapeForm><Button variant="outline" className="h-11" disabled={nExtras === 0} onClick={() => mudar({ pais: 'todos', mes: 'todos' })}>Limpar</Button><Button className="h-11" onClick={() => setFiltrosAbertos(false)}>Pronto</Button></RodapeForm>
+      </ResponsiveDialog>
       <DestinoFormDialog aberto={novo} aoMudar={setNovo} />
     </div>
   )

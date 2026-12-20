@@ -1,5 +1,5 @@
 import { BookHeart, Plus, X } from 'lucide-react'
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { Flag } from '@/components/Flag'
@@ -11,48 +11,21 @@ import { destinations, memories, memoryPhotos, trips } from '@/lib/data/store'
 import { formatPlace } from '@/lib/lugar'
 import { livrosDoLugar, localDoLivro } from '@/lib/recordacoes'
 import type { Memory, MemoryPhoto } from '@/lib/types'
-import { anoDe, couro, textoDaCapa } from './cores'
+import { anoDe } from './cores'
+import { CapaDoLivro } from './CapaDoLivro'
 import { LivroFormDialog } from './LivroForm'
 
-/**
- * Capa de livro: lombada na esquerda (sulco e sombra), bordas de páginas na direita, a primeira foto do livro numa moldura
- * e o título em serifa. Sem foto, o título ocupa a capa com uma moldura fina. Só levanta um pouco ao passar o mouse.
- */
 function Capa({ livro, fotos, pais, aoAbrir }: { livro: Memory; fotos: MemoryPhoto[]; pais: string | null; aoAbrir: () => void }) {
-  const cor = textoDaCapa(livro.color)
   const ano = anoDe(livro)
-  const primeira = fotos[0]
+  const daCapa = livro.cover_url ? fotos.find((f) => f.url === livro.cover_url) : undefined
   return (
     <button type="button" onClick={aoAbrir} title={livro.title} aria-label={`Abrir o livro ${livro.title}${ano ? `, ${ano}` : ''}, ${fotos.length} ${fotos.length === 1 ? 'foto' : 'fotos'}`}
       className="group/livro block w-full cursor-pointer text-left outline-none">
-      <span className="relative block aspect-[3/4] overflow-hidden rounded-l-[5px] rounded-r-[10px] shadow-[0_1px_2px_rgba(0,0,0,.25),0_14px_22px_-12px_rgba(0,0,0,.55)] ring-1 ring-black/10 transition-transform duration-300 ease-out group-hover/livro:-translate-y-1 group-focus-visible/livro:-translate-y-1 group-focus-visible/livro:ring-2 group-focus-visible/livro:ring-ring motion-reduce:transition-none"
-        style={{ background: couro(livro.color), color: cor } as CSSProperties}>
-        {/* lombada: faixa mais escura, sulco e brilho */}
-        <span aria-hidden className="absolute inset-y-0 left-0 w-[9%] bg-gradient-to-r from-black/35 via-black/15 to-transparent" />
-        <span aria-hidden className="absolute inset-y-0 left-[9%] w-px bg-white/30" />
-        <span aria-hidden className="absolute inset-y-0 left-[10%] w-px bg-black/20" />
-        {/* páginas na borda direita */}
-        <span aria-hidden className="absolute inset-y-[2%] right-0 w-[3%] bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,.55)_0_1px,rgba(0,0,0,.12)_1px_3px)] opacity-60" />
-        {primeira ? (
-          <>
-            <span className="absolute inset-x-[15%] top-[8%] bottom-[37%] overflow-hidden rounded-[3px] bg-black/10 shadow-[0_0_0_1px_rgba(0,0,0,.18),0_0_0_4px_rgba(255,255,255,.22)]">
-              <img src={miniaturaDe(primeira)} alt="" loading="lazy" decoding="async" className="size-full object-cover" onError={(e) => { if (e.currentTarget.src !== primeira.url) e.currentTarget.src = primeira.url }} />
-            </span>
-            <span className="absolute inset-x-[15%] bottom-[7%] block">
-              <span className="block font-serif text-[clamp(0.85rem,3.9vw,1.1rem)] leading-tight font-semibold tracking-wide [text-wrap:balance]">{livro.title}</span>
-            </span>
-          </>
-        ) : (
-          <span className="absolute inset-[7%_6%_7%_15%] grid place-items-center rounded-[3px] border border-current/30 p-3 text-center">
-            <span>
-              <span className="block font-serif text-[clamp(1.1rem,6vw,1.6rem)] leading-snug font-semibold tracking-wide [text-wrap:balance]">{livro.title}</span>
-              {livro.subtitle && <span className="mt-2 block text-xs leading-5 opacity-80">{livro.subtitle}</span>}
-            </span>
-          </span>
-        )}
+      <span className="block transition-transform duration-300 ease-out group-hover/livro:-translate-y-1 group-focus-visible/livro:-translate-y-1 motion-reduce:transition-none">
+        <CapaDoLivro titulo={livro.title} subtitulo={livro.subtitle} cor={livro.color} fonte={livro.cover_font} foto={livro.cover_url} miniatura={daCapa ? miniaturaDe(daCapa) : null} className="group-focus-visible/livro:ring-2 group-focus-visible/livro:ring-ring" />
       </span>
       <span className="mt-2.5 flex items-center justify-between gap-2 px-0.5 text-xs leading-5 text-muted-foreground">
-        <span className="flex min-w-0 items-center gap-1.5">{pais && <Flag code={pais} />}<span className="truncate">{ano ?? 'Sem data'}</span></span>
+        <span className="flex min-w-0 items-center gap-1.5">{pais && <Flag code={pais} />}<span className="truncate">{ano || 'Sem data'}</span></span>
         <span className="shrink-0 tabular-nums">{fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}</span>
       </span>
     </button>

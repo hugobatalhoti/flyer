@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LoginPage } from '@/features/auth/LoginPage'
+import { AcertoPage } from '@/features/acerto/AcertoPage'
 import { ConfigPage } from '@/features/config/ConfigPage'
 import { DestinosPage } from '@/features/destinos/DestinosPage'
 import { GoalWatcher } from '@/features/metas/GoalWatcher'
@@ -35,7 +36,9 @@ export function App() {
         <Route path="mapa" element={<MapaPage />} />
         <Route path="recordacoes" element={<RecordacoesPage />} />
         <Route path="recordacoes/:id" element={<LivroPage />} />
+        <Route path="acerto" element={<AcertoPage />} />
         <Route path="config" element={<ConfigPage />} />
+        <Route path="config/:secao" element={<ConfigPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

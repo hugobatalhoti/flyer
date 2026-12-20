@@ -35,6 +35,11 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallback: 'index.html',
+        // atualização imediata: o app instalado pega a versão nova na próxima abertura, sem reinstalar
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

@@ -56,7 +56,7 @@ export function PerfilMenu() {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild className={item}><Link to="/config?aba=perfil"><UserRound aria-hidden />Perfil</Link></DropdownMenuItem>
+          <DropdownMenuItem asChild className={item}><Link to="/config/conta"><UserRound aria-hidden />Perfil</Link></DropdownMenuItem>
           <div className="grid gap-2 px-3 py-2 text-sm">
             <span className="flex items-center gap-3"><Moon className="size-4 text-muted-foreground" aria-hidden />Aparência</span>
             <Segmentado rotulo="Aparência" valor={(theme ?? 'light') as 'light' | 'dark' | 'system'} aoMudar={setTheme} opcoes={temas.map(([v, rotulo, Icone]) => ({ valor: v, rotulo, icone: <Icone aria-hidden /> }))} />

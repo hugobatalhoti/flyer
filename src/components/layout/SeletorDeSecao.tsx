@@ -7,7 +7,7 @@ export function SeletorDeSecao() {
   const { pathname } = useLocation()
   const navegar = useNavigate()
   const secao = secaoDe(pathname)
-  if (!secao || !ehRaizDeAba(pathname)) return null
+  if (!secao?.seletor || !ehRaizDeAba(pathname)) return null
   return (
     <div className="flex h-[4.25rem] items-center border-b bg-background px-4 md:hidden [&>*]:w-full">
       <Segmentado rotulo={`Telas de ${secao.rotulo}`} valor={pathname} aoMudar={(v) => navegar(v)} opcoes={secao.abas.map((a) => ({ valor: a.to, rotulo: a.rotulo }))} />

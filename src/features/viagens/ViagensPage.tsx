@@ -1,4 +1,4 @@
-import { CalendarDays, HandCoins, Luggage, MoreHorizontal, Plus } from 'lucide-react'
+import { CalendarDays, Compass, Luggage, MoreHorizontal, Plus } from 'lucide-react'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { useState } from 'react'
 import { useNovoPorUrl } from '@/hooks/use-novo'
@@ -9,50 +9,29 @@ import { PageHeader } from '@/components/PageHeader'
 import { Carregavel, EmptyState } from '@/components/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { usePeople } from '@/hooks/use-people'
-import { expenses, settlements, trips } from '@/lib/data/store'
-import { calcularSaldo, formatarData, gastoDaViagem, hojeISO } from '@/lib/finance'
+import { Card, CardContent } from '@/components/ui/card'
+import { expenses, trips } from '@/lib/data/store'
+import { formatarData, gastoDaViagem } from '@/lib/finance'
 import { labels, type Trip } from '@/lib/types'
 import { TripFormDialog } from './TripForm'
 
 export function ViagensPage() {
   const lista = trips.useRows()
   const gastos = expenses.useRows()
-  const acertos = settlements.useRows()
-  const pessoas = usePeople()
   const [params, setParams] = useSearchParams()
   const destinoParam = params.get('destino') ?? undefined
   const [novo, setNovo] = useNovoPorUrl()
   const [editando, setEditando] = useState<Trip>()
   const aberto = novo || !!destinoParam
-  const saldo = calcularSaldo(gastos, acertos)
 
   const proximas = lista.filter((t) => t.status !== 'concluida').sort((a, b) => a.start_date.localeCompare(b.start_date))
   const passadas = lista.filter((t) => t.status === 'concluida').sort((a, b) => b.start_date.localeCompare(a.start_date))
 
-  function quitarGeral() {
-    if (!saldo) return
-    settlements.insert({ trip_id: null, from_person: saldo.devedor, to_person: saldo.credor, amount: saldo.valor, paid_on: hojeISO() })
-  }
-
   return (
     <>
-      <PageHeader titulo="Viagens" descricao="Cada viagem reúne gastos, acerto de contas, orçamento, meta, roteiro e checklist."
-        acao={<Button onClick={() => setNovo(true)}><Plus aria-hidden />Nova viagem</Button>} />
+      <PageHeader titulo="Viagens" descricao="Cada viagem reúne gastos, orçamento, roteiro e checklist."
+        acao={<div className="flex items-center gap-2 max-md:w-full"><Button className="max-md:h-11 max-md:flex-1" onClick={() => setNovo(true)}><Plus aria-hidden />Nova viagem</Button><Button variant="outline" className="max-md:h-11 max-md:flex-1" asChild><Link to="/destinos"><Compass aria-hidden />Destinos</Link></Button></div>} />
       <Carregavel>
-        {saldo && (
-          <Card className="mb-6">
-            <CardHeader>
-              <CardDescription>Acerto de contas geral (todas as viagens)</CardDescription>
-              <CardTitle className="text-2xl"><AnimatedNumber valor={saldo.valor} /></CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">{pessoas[saldo.devedor]} deve a {pessoas[saldo.credor]}.</p>
-              <Button variant="outline" onClick={quitarGeral}><HandCoins aria-hidden />Marcar como pago</Button>
-            </CardContent>
-          </Card>
-        )}
         {lista.length === 0 ? (
           <EmptyState icone={Luggage} titulo="Nenhuma viagem por aqui" texto="Crie a primeira viagem para registrar gastos, roteiro e metas." acao={<Button variant="outline" onClick={() => setNovo(true)}>Criar viagem</Button>} />
         ) : (

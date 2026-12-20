@@ -62,3 +62,26 @@ export function removerFotoDoLivro(f: MemoryPhoto) {
 }
 
 export const fotosDoLivro = (todas: MemoryPhoto[], memoryId: string) => todas.filter((f) => f.memory_id === memoryId).sort((a, b) => a.sort_order - b.sort_order || a.created_at.localeCompare(b.created_at))
+
+/** Foto de capa enviada do aparelho (fica no bucket das recordações, separada das fotos do livro). */
+export async function enviarCapa(memoryId: string, arquivo: File): Promise<{ url: string; path: string | null }> {
+  if (!arquivo.type.startsWith('image/')) throw new Error('Escolha um arquivo de imagem.')
+  const blob = await prepararImagem(arquivo, 1200)
+  if (!supabase) return { url: await comoDataUrl(blob), path: null }
+  const path = `${memoryId}/capa-${crypto.randomUUID()}.webp`
+  const { error } = await supabase.storage.from('recordacoes').upload(path, blob, { contentType: 'image/webp' })
+  if (error) throw new Error(error.message)
+  return { url: supabase.storage.from('recordacoes').getPublicUrl(path).data.publicUrl, path }
+}
+export function removerCapaEnviada(path: string | null | undefined) {
+  if (supabase && path) void supabase.storage.from('recordacoes').remove([path])
+}
+
+/** Move uma foto uma posição para cima (-1) ou para baixo (+1) e renumera a ordem do livro inteiro. */
+export function moverFoto(todas: MemoryPhoto[], memoryId: string, fotoId: string, passo: -1 | 1) {
+  const lista = fotosDoLivro(todas, memoryId)
+  const i = lista.findIndex((f) => f.id === fotoId), j = i + passo
+  if (i < 0 || j < 0 || j >= lista.length) return
+  ;[lista[i], lista[j]] = [lista[j], lista[i]]
+  lista.forEach((f, n) => { if (f.sort_order !== n) memoryPhotos.update(f.id, { sort_order: n }) })
+}

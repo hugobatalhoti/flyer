@@ -131,6 +131,19 @@ async function enfileirar(op: QueueOp) {
   void sincronizar()
 }
 
+/** Colunas novas que só existem depois de rodar a migração no Supabase. Enquanto faltarem, o envio segue sem elas (nada trava). */
+const COLUNAS_NOVAS: Record<string, string[]> = { memories: ['cover_url', 'cover_path', 'cover_font'] }
+async function enviarLinha(cli: NonNullable<typeof supabase>, tabela: string, linha: Record<string, unknown>) {
+  const r = await cli.from(tabela).upsert(linha)
+  const extras = COLUNAS_NOVAS[tabela]
+  if (r.error && extras && /column|schema cache/i.test(r.error.message)) {
+    const sem = { ...linha }
+    for (const c of extras) delete sem[c]
+    return cli.from(tabela).upsert(sem)
+  }
+  return r
+}
+
 let emVoo: Promise<void> | null = null
 export function sincronizar(): Promise<void> {
   if (!supabase || !navigator.onLine) return Promise.resolve()
@@ -160,7 +173,7 @@ async function executar() {
         const r =
           op.table === 'profiles'
             ? await cli.from('profiles').update({ name: op.row.name, avatar_url: op.row.avatar_url ?? null, hide_values: !!op.row.hide_values, notify_expenses: op.row.notify_expenses !== false, notify_goals: op.row.notify_goals !== false, notify_trips: op.row.notify_trips !== false, notify_reminders: op.row.notify_reminders !== false, color_key: op.row.color_key ?? op.row.person }).eq('id', op.row.id)
-            : await cli.from(op.table).upsert(op.row)
+            : await enviarLinha(cli, op.table, op.row)
         erro = r.error
       } else if (op.op === 'delete') {
         erro = (await cli.from(op.table).delete().eq('id', op.id)).error
@@ -258,6 +271,7 @@ async function normalizarLocal(d: Awaited<ReturnType<typeof db>>) {
   ajustar(budgets, (r) => ({ extras: [], schedule: {}, ...r }))
   ajustar(notifications, (r) => ({ kind: 'sistema', milestone_key: null, ...r, ...(r.kind === 'manual' ? { kind: 'sistema' } : {}) })) // mensagens manuais antigas viram avisos comuns (nada é apagado)
   ajustar(profiles, (r) => ({ notify_reminders: true, color_key: r.person, ...r }))
+  ajustar(memories, (r) => ({ cover_url: null, cover_path: null, cover_font: 'padrao', ...r }))
   if (!(await d.get('meta', 'mig-orcamentos-v2'))) {
     // Orçamentos antigos (com itens) viram orçamentos por categoria, preservando valores, nome e observações.
     for (const antigo of budgets.all().filter((x) => !(x as Partial<Budget>).category)) {
@@ -282,7 +296,7 @@ let eu: Person | null = null
 export const definirEu = (p: Person | null) => { eu = p }
 export const quemSouEu = () => eu
 
-const prefDe = { gasto: 'notify_expenses', meta: 'notify_goals', viagem: 'notify_trips' } as const
+const prefDe = { gasto: 'notify_expenses', meta: 'notify_goals', viagem: 'notify_trips', recordacao: 'notify_trips' } as const
 /** Avisa o parceiro sobre uma ação (gasto, aporte, viagem). Respeita as preferências de notificação dele. */
 export function notificarParceiro(tipo: keyof typeof prefDe, titulo: string, mensagem: string, link: string | null = null) {
   const de = eu ?? 'hugo'

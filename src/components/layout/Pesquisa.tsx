@@ -10,8 +10,10 @@ import { nav } from './nav'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
-import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
+import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { IconButton } from '@/components/IconButton'
+import { TelaCheia } from '@/components/TelaCheia'
+import { useDesktop } from '@/hooks/use-media-query'
 import { destinations, expenses, goals, memories, trips } from '@/lib/data/store'
 import { rotuloLugar } from '@/lib/destinos'
 import { formatarData, formatarMoeda } from '@/lib/finance'
@@ -28,7 +30,7 @@ export function CampoPesquisa() {
   )
 }
 export function IconePesquisa({ className }: { className?: string }) {
-  return <IconButton label="Pesquisar" className={cn('md:hidden', className)} onClick={abrirPesquisa}><Search aria-hidden /></IconButton>
+  return <IconButton label="Pesquisar" className={cn('size-11 md:hidden [&_svg]:size-6', className)} onClick={abrirPesquisa}><Search className="size-6" aria-hidden /></IconButton>
 }
 
 /** Janela da pesquisa global (Ctrl/Cmd + K): destinos, viagens, metas e gastos. */
@@ -56,6 +58,7 @@ export function Pesquisa() {
   }, [])
 
   const ir = (to: string) => { setAberto(false); navegar(to) }
+  const desktop = useDesktop()
   const [gasto, setGasto] = useState(false)
   const { theme, setTheme } = useTheme()
   const discreto = useDiscreto()
@@ -70,35 +73,47 @@ export function Pesquisa() {
     { rotulo: 'Exportar planilha', icone: Download, fazer: () => void exportarPlanilha() },
     { rotulo: 'Baixar backup (.json)', icone: DatabaseBackup, fazer: () => void baixarBackup() },
   ]
+  const grupos = (
+    <>
+      <CommandEmpty>Nada encontrado.</CommandEmpty>
+      <CommandGroup heading="Ações rápidas">
+        {acoes.map((a) => <CommandItem key={a.rotulo} value={`ação ${a.rotulo}`} onSelect={() => { setAberto(false); a.fazer() }}><a.icone aria-hidden />{a.rotulo}</CommandItem>)}
+      </CommandGroup>
+      <CommandGroup heading="Telas">
+        {nav.map((n) => <CommandItem key={n.to} value={`tela ${n.label}`} onSelect={() => ir(n.to)}><n.icon aria-hidden />{n.label}</CommandItem>)}
+      </CommandGroup>
+      <CommandGroup heading="Destinos">
+        {dests.map((d) => <CommandItem key={d.id} value={`destino ${d.place}`} onSelect={() => ir(`/destinos/${d.id}`)}><Compass aria-hidden />{rotuloLugar(d)}<span className="ml-auto text-xs text-muted-foreground">{labels.destinationStatus[d.status]}</span></CommandItem>)}
+      </CommandGroup>
+      <CommandGroup heading="Viagens">
+        {viagens.map((t) => <CommandItem key={t.id} value={`viagem ${t.name} ${t.place}`} onSelect={() => ir(`/viagens/${t.id}`)}><Luggage aria-hidden />{t.name}<span className="ml-auto text-xs text-muted-foreground">{formatarData(t.start_date)}</span></CommandItem>)}
+      </CommandGroup>
+      <CommandGroup heading="Recordações">
+        {livros.map((m) => <CommandItem key={m.id} value={`livro recordação ${m.title} ${m.subtitle}`} onSelect={() => ir(`/recordacoes/${m.id}`)}><BookOpen aria-hidden />{m.title}</CommandItem>)}
+      </CommandGroup>
+      <CommandGroup heading="Metas">
+        {metas.map((m) => <CommandItem key={m.id} value={`meta ${m.title}`} onSelect={() => ir(m.trip_id ? `/viagens/${m.trip_id}` : '/metas')}><Target aria-hidden />{m.title}</CommandItem>)}
+      </CommandGroup>
+      <CommandGroup heading="Gastos">
+        {gastos.map((g) => <CommandItem key={g.id} value={`gasto ${g.description} ${labels.category[g.category]} ${g.amount}`} onSelect={() => ir(`/viagens/${g.trip_id}`)}><Receipt aria-hidden />{g.description || labels.category[g.category]}<span className="ml-auto text-xs text-muted-foreground">{formatarMoeda(g.amount, g.currency)}</span></CommandItem>)}
+      </CommandGroup>
+    </>
+  )
   return (
     <>
-      <CommandDialog open={aberto} onOpenChange={setAberto} title="Pesquisar" description="Destinos, viagens, metas e gastos">
-        <CommandInput placeholder="Pesquisar destinos, viagens, metas e gastos…" />
-        <CommandList>
-          <CommandEmpty>Nada encontrado.</CommandEmpty>
-          <CommandGroup heading="Ações rápidas">
-            {acoes.map((a) => <CommandItem key={a.rotulo} value={`ação ${a.rotulo}`} onSelect={() => { setAberto(false); a.fazer() }}><a.icone aria-hidden />{a.rotulo}</CommandItem>)}
-          </CommandGroup>
-          <CommandGroup heading="Telas">
-            {nav.map((n) => <CommandItem key={n.to} value={`tela ${n.label}`} onSelect={() => ir(n.to)}><n.icon aria-hidden />{n.label}</CommandItem>)}
-          </CommandGroup>
-          <CommandGroup heading="Destinos">
-            {dests.map((d) => <CommandItem key={d.id} value={`destino ${d.place}`} onSelect={() => ir(`/destinos/${d.id}`)}><Compass aria-hidden />{rotuloLugar(d)}<span className="ml-auto text-xs text-muted-foreground">{labels.destinationStatus[d.status]}</span></CommandItem>)}
-          </CommandGroup>
-          <CommandGroup heading="Viagens">
-            {viagens.map((t) => <CommandItem key={t.id} value={`viagem ${t.name} ${t.place}`} onSelect={() => ir(`/viagens/${t.id}`)}><Luggage aria-hidden />{t.name}<span className="ml-auto text-xs text-muted-foreground">{formatarData(t.start_date)}</span></CommandItem>)}
-          </CommandGroup>
-          <CommandGroup heading="Recordações">
-            {livros.map((m) => <CommandItem key={m.id} value={`livro recordação ${m.title} ${m.subtitle}`} onSelect={() => ir(`/recordacoes/${m.id}`)}><BookOpen aria-hidden />{m.title}</CommandItem>)}
-          </CommandGroup>
-          <CommandGroup heading="Metas">
-            {metas.map((m) => <CommandItem key={m.id} value={`meta ${m.title}`} onSelect={() => ir(m.trip_id ? `/viagens/${m.trip_id}` : '/metas')}><Target aria-hidden />{m.title}</CommandItem>)}
-          </CommandGroup>
-          <CommandGroup heading="Gastos">
-            {gastos.map((g) => <CommandItem key={g.id} value={`gasto ${g.description} ${labels.category[g.category]} ${g.amount}`} onSelect={() => ir(`/viagens/${g.trip_id}`)}><Receipt aria-hidden />{g.description || labels.category[g.category]}<span className="ml-auto text-xs text-muted-foreground">{formatarMoeda(g.amount, g.currency)}</span></CommandItem>)}
-          </CommandGroup>
-        </CommandList>
-      </CommandDialog>
+      {desktop ? (
+        <CommandDialog open={aberto} onOpenChange={setAberto} title="Pesquisar" description="Destinos, viagens, metas e gastos">
+          <CommandInput placeholder="Pesquisar destinos, viagens, metas e gastos…" />
+          <CommandList>{grupos}</CommandList>
+        </CommandDialog>
+      ) : (
+        <Command className="hidden">
+          <TelaCheia aberto={aberto} aoFechar={() => setAberto(false)} titulo="Pesquisar"
+            cabecalho={<div className="min-w-0 flex-1 [&_[data-slot=command-input-wrapper]]:h-12 [&_[data-slot=command-input-wrapper]]:border-0"><CommandInput autoFocus placeholder="Pesquisar no Flyer" /></div>}>
+            <CommandList className="max-h-none overscroll-contain">{grupos}</CommandList>
+          </TelaCheia>
+        </Command>
+      )}
       <ExpenseFormDialog aberto={gasto} aoMudar={setGasto} />
     </>
   )

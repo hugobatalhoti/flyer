@@ -143,10 +143,14 @@ export type LegacyBudgetItem = Row & {
 }
 /** Um "livro" da estante de Recordações: a história de um lugar visitado. */
 export type SpineColor = 'branco' | 'cinza_claro' | 'cinza' | 'grafite' | 'preto' | 'aqua' | 'azul_acinzentado' | 'verde_salvia' | 'rosa_antigo' | 'lilas' | 'vinho' | 'verde' | 'azul' | 'mostarda' | 'ameixa' // as 5 últimas são antigas (só nos livros que já as têm)
+export type CapaFonte = 'padrao' | 'classica' | 'elegante' | 'manuscrita' | 'caderno' | 'moderna'
 export type Memory = Row & {
   trip_id: string | null; destination_id: string | null
   title: string; subtitle: string; story: string
   color: SpineColor
+  cover_url: string | null // foto da capa (opcional): uma das fotos do livro ou enviada do aparelho
+  cover_path: string | null // caminho no bucket quando a foto foi enviada só para a capa
+  cover_font: CapaFonte
   happened_on: string | null // "YYYY-MM-DD" do começo da viagem (ordena a estante)
 }
 export type MemoryPhoto = Row & {
@@ -157,7 +161,7 @@ export type MemoryPhoto = Row & {
   sort_order: number
 }
 
-export type NotificationKind = 'gasto' | 'meta' | 'viagem' | 'lembrete' | 'sistema'
+export type NotificationKind = 'gasto' | 'meta' | 'viagem' | 'lembrete' | 'sistema' | 'recordacao'
 export type Notification = Row & {
   from_person: Person | null // null: aviso do sistema (lembretes)
   to_person: Person; kind: NotificationKind; title: string; message: string; link: string | null; read_at: string | null

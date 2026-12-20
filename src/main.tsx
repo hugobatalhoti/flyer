@@ -9,12 +9,19 @@ import { AuthProvider } from '@/lib/auth'
 import { completarCoordenadas } from '@/lib/data/geocode'
 import { instalarTransicaoDoNavegador } from '@/lib/transicao'
 import { iniciar } from '@/lib/data/store'
-import { instalarVisualViewport } from '@/lib/viewport'
+import { bloquearZoom, instalarVisualViewport } from '@/lib/viewport'
+import '@fontsource/playfair-display/latin-600.css'
+import '@fontsource/cormorant-garamond/latin-600.css'
+import '@fontsource/dancing-script/latin-600.css'
+import '@fontsource/caveat/latin-600.css'
 import './index.css'
 
 instalarTransicaoDoNavegador()
 instalarVisualViewport()
+bloquearZoom()
 void iniciar().then(() => completarCoordenadas())
+// App instalado fica aberto por dias: ao voltar para ele, procura versão nova (o service worker novo assume na hora)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => undefined) })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

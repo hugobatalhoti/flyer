@@ -1,4 +1,4 @@
-import type { Memory, SpineColor } from '@/lib/types'
+import type { CapaFonte, Memory, SpineColor } from '@/lib/types'
 
 /**
  * Cores de capa e lombada. As do seletor são discretas (sem marrom); as "antigas" continuam valendo só para os livros que já têm essa cor.
@@ -50,3 +50,14 @@ export function hashDe(id: string): number {
 
 export const anoDe = (m: Pick<Memory, 'happened_on'>) => (m.happened_on ? m.happened_on.slice(0, 4) : '')
 export const corPadrao = (n: number): SpineColor => listaCores[n % listaCores.length]
+
+/** Fontes do título da capa: todas vêm empacotadas no app (funcionam offline). `escala` compensa o tamanho visual das manuscritas. */
+export const fontesDeCapa: Record<CapaFonte, { rotulo: string; familia: string; escala: number }> = {
+  padrao: { rotulo: 'Padrão', familia: "ui-serif, Georgia, 'Times New Roman', serif", escala: 1 },
+  classica: { rotulo: 'Clássica', familia: "'Playfair Display', Georgia, serif", escala: 1 },
+  elegante: { rotulo: 'Elegante', familia: "'Cormorant Garamond', Georgia, serif", escala: 1.15 },
+  manuscrita: { rotulo: 'Manuscrita', familia: "'Dancing Script', cursive", escala: 1.2 },
+  caderno: { rotulo: 'Caderno', familia: "'Caveat', cursive", escala: 1.3 },
+  moderna: { rotulo: 'Moderna', familia: "'Inter Variable', system-ui, sans-serif", escala: 0.92 },
+}
+export const listaFontes = Object.keys(fontesDeCapa) as CapaFonte[]

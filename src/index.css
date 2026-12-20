@@ -333,7 +333,7 @@ html[data-vt] #conteudo { view-transition-name: conteudo; }
 @keyframes vt-entra { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---------- Celular: modais e teclado ---------- */
-:root { --vvh: 100dvh; --kb: 0px; --reserva-inf: 0px; }
+:root { --vvh: 100dvh; --kb: 0px; --reserva-inf: 0px; --topo: calc(4rem + env(safe-area-inset-top)); }
 /* Celular: espaço da barra flutuante de baixo (4,25 rem de barra + 0,75 rem de folga) + área segura do iPhone */
 @media (max-width: 767px) { :root { --reserva-inf: calc(5.25rem + env(safe-area-inset-bottom)); } }
 /* Gaveta do celular: fica sempre inteira na área visível, acima do teclado (variáveis de lib/viewport.ts) */
@@ -353,3 +353,26 @@ html.modal-aberto, html.modal-aberto body { overflow: hidden !important; overscr
 }
 /* Celular: item de grade nunca estica a coluna além da tela */
 @media (max-width: 767px) { #conteudo .grid > * { min-width: 0; } }
+
+/* ===== Comportamento de app nativo (celular e telas de toque) ===== */
+html, body { touch-action: manipulation; overscroll-behavior-y: none; }
+@media (max-width: 767px), (pointer: coarse) {
+  body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  /* seleção continua valendo nos campos de texto e na área da história */
+  input, textarea, [contenteditable="true"], .selecionavel, .selecionavel * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+  img { -webkit-user-drag: none; }
+}
+/* Fotos no visualizador têm zoom próprio */
+[data-zoom-foto] { touch-action: none; }
+
+/* ===== Vidro (blur) ===== */
+.vidro { background-color: color-mix(in oklab, var(--background) 62%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); }
+.vidro-leve { background-color: color-mix(in oklab, var(--background) 78%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+.barra-flutuante { box-shadow: 0 10px 32px -8px rgb(0 0 0 / .22), 0 2px 8px -2px rgb(0 0 0 / .10), inset 0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent), inset 0 1px 0 0 rgb(255 255 255 / .35); }
+html.dark .barra-flutuante { box-shadow: 0 10px 32px -8px rgb(0 0 0 / .6), 0 2px 8px -2px rgb(0 0 0 / .4), inset 0 0 0 1px rgb(255 255 255 / .10), inset 0 1px 0 0 rgb(255 255 255 / .08); }
+/* atrás de folhas e modais */
+[data-slot="drawer-overlay"], [data-slot="dialog-overlay"] { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* ===== Puxar para atualizar ===== */
+.ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 4.25rem); z-index: 45; transform: translate(-50%, calc(var(--ptr, 0) * 1px - 3rem)); opacity: calc(var(--ptr, 0) / 70); pointer-events: none; }
+.ptr[data-solto] { transition: transform .25s ease, opacity .25s ease; }

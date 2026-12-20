@@ -13,11 +13,13 @@ import { sincronizarStatusDestinos, sincronizarStatusNoServidor } from '@/lib/da
 import { destinations, trips } from '@/lib/data/store'
 import { definirDiscreto, useDiscreto } from '@/lib/privacidade'
 import { AppSidebar } from './AppSidebar'
-import { Migalhas } from './Migalhas'
+import { Migalhas, VoltarMobile } from './Migalhas'
 import { Notificacoes } from './Notificacoes'
 import { PerfilMenu } from './PerfilMenu'
 import { BarraInferior } from './BarraInferior'
 import { SeletorDeSecao } from './SeletorDeSecao'
+import { OfertaPush } from './OfertaPush'
+import { PuxarParaAtualizar } from './PuxarParaAtualizar'
 import { CampoPesquisa, IconePesquisa, Pesquisa } from './Pesquisa'
 
 export function AppShell() {
@@ -44,16 +46,16 @@ export function AppShell() {
       <AppSidebar />
       <SidebarInset className="min-w-0">
         {/* Três zonas: menu e caminho à esquerda, pesquisa centralizada, ações à direita */}
-        <header className="sticky top-0 z-30 grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b bg-background px-3 pt-[env(safe-area-inset-top)] md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] md:px-4">
+        <header className="sticky top-0 z-30 grid min-h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b vidro-leve px-3 pt-[env(safe-area-inset-top)] md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] md:px-4">
           <div className="flex min-w-0 items-center gap-2 overflow-hidden">
-            {/* Celular: a lupa ocupa o lugar do antigo hambúrguer */}
-            <IconePesquisa className="-ml-1 size-11" />
+            <VoltarMobile />
             <SidebarTrigger aria-label="Abrir ou recolher o menu" className="max-md:hidden" />
             <Separator orientation="vertical" className="mr-1 hidden h-5 sm:block" />
             <Migalhas />
           </div>
           <CampoPesquisa />
           <div className="flex items-center justify-end gap-1">
+            <IconePesquisa />
             <Notificacoes />
             <div className="max-md:hidden"><PerfilMenu /></div>
           </div>
@@ -66,6 +68,8 @@ export function AppShell() {
         </div>
       </SidebarInset>
       <BarraInferior />
+      <PuxarParaAtualizar />
+      <OfertaPush />
     </SidebarProvider>
   )
 }
