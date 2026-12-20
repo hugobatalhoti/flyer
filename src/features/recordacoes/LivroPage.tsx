@@ -1,25 +1,22 @@
-import { ArrowLeft, CalendarDays, ImagePlus, MapPin, Pencil, Trash2, Wallet, X } from 'lucide-react'
+import { ArrowLeft, CalendarDays, ImagePlus, MapPin, Pencil, Wallet } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { AnimatedText } from '@/components/AnimatedText'
-import { ConfirmDelete } from '@/components/ConfirmDelete'
 import { Flag, nomePais } from '@/components/Flag'
 import { IconButton } from '@/components/IconButton'
 import { Carregavel, EmptyState } from '@/components/States'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { adicionarFotos, fotosDoLivro, removerFotoDoLivro } from '@/lib/data/recordacoes'
+import { adicionarFotos, fotosDoLivro } from '@/lib/data/recordacoes'
 import { rotuloDaViagem } from '@/lib/destinos'
 import { destinations, expenses, memories, memoryPhotos, trips } from '@/lib/data/store'
 import { formatarData, totalGasto } from '@/lib/finance'
 import { countTripDays } from '@/lib/datas'
 import { labels } from '@/lib/types'
-import { CarrosselPolaroid } from './CarrosselPolaroid'
-import { couro, textoDaCapa } from './cores'
+import { GradeDeFotos, VisualizadorDeFotos } from './Album'
+import { couro } from './cores'
 import { LivroFormDialog } from './LivroForm'
 
 export function LivroPage() {
@@ -54,12 +51,11 @@ export function LivroPage() {
   const total = totalGasto(gastosDaViagem)
   const dias = viagem ? countTripDays(viagem.start_date, viagem.end_date).dias : 0
   const passeios = [...new Set(gastosDaViagem.filter((g) => g.category === 'passeios' && g.description).map((g) => g.description))]
-  const foto = aberta != null ? fotos[aberta] : undefined
 
   return (
     <Carregavel>
       <Button variant="ghost" size="sm" asChild className="-ml-3 mb-2"><Link to="/recordacoes"><ArrowLeft aria-hidden />Estante</Link></Button>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-end gap-4">
           <span aria-hidden className="mb-1 hidden h-16 w-3 shrink-0 rounded-[2px] shadow-md sm:block" style={{ background: couro(livro.color) }} />
           <div>
@@ -77,22 +73,17 @@ export function LivroPage() {
         </div>
       </div>
 
-      <div className="relative -mx-4 overflow-hidden rounded-2xl border bg-muted/30 px-4 pt-6 pb-4 sm:mx-0 md:px-6"
+      <div className="relative"
         onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setArrastando(true) } }}
         onDragLeave={() => setArrastando(false)}
         onDrop={(e) => { e.preventDefault(); setArrastando(false); void enviar([...e.dataTransfer.files]) }}>
-        {/* a capa abre uma vez, ao chegar na página */}
-        <div aria-hidden className="livro-capa pointer-events-none absolute inset-0 z-30 grid place-items-center rounded-2xl" style={{ background: couro(livro.color) }}>
-          <span className="max-w-[80%] text-center font-serif text-3xl font-semibold tracking-wide sm:text-5xl" style={{ color: textoDaCapa(livro.color) }}>{livro.title}</span>
-        </div>
         {fotos.length === 0 ? (
-          <button type="button" onClick={() => entrada.current?.click()} className="mx-auto grid w-full max-w-sm cursor-pointer place-items-center gap-3 rounded-lg border-2 border-dashed border-border bg-background/60 px-6 py-14 text-center transition-colors outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring">
-            <ImagePlus className="size-8 text-muted-foreground" aria-hidden />
-            <span className="font-medium">Este livro ainda não tem fotos</span>
-            <span className="text-sm text-muted-foreground">Toque para escolher, ou arraste as fotos para cá.</span>
-          </button>
-        ) : <CarrosselPolaroid fotos={fotos} aoAbrir={setAberta} />}
-        {arrastando && <div className="pointer-events-none absolute inset-2 z-40 grid place-items-center rounded-xl border-2 border-dashed border-foreground/60 bg-background/80 text-lg font-medium">Solte as fotos para colocar no livro</div>}
+          <div className="grid place-items-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center">
+            <p className="text-sm text-muted-foreground">Este livro ainda não tem fotos</p>
+            <Button variant="outline" onClick={() => entrada.current?.click()} disabled={enviando}><ImagePlus aria-hidden />Adicionar fotos</Button>
+          </div>
+        ) : <GradeDeFotos fotos={fotos} aoAbrir={setAberta} />}
+        {arrastando && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-xl border-2 border-dashed border-foreground/60 bg-background/80 text-lg font-medium">Solte as fotos para colocar no livro</div>}
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
@@ -126,22 +117,7 @@ export function LivroPage() {
       </div>
 
       <LivroFormDialog aberto={editando} aoMudar={setEditando} livro={livro} aoExcluir={() => navegar('/recordacoes')} />
-      <Dialog open={aberta != null} onOpenChange={(a) => !a && setAberta(null)}>
-        <DialogContent className="gap-3 sm:max-w-3xl" showCloseButton={false}>
-          <DialogTitle className="sr-only">Foto {aberta != null ? aberta + 1 : ''} de {fotos.length}</DialogTitle>
-          <DialogDescription className="sr-only">Veja a foto em tamanho grande, mude a legenda ou exclua.</DialogDescription>
-          {foto && (<>
-            <img src={foto.url} alt={foto.caption || 'Foto do livro'} className="max-h-[65dvh] w-full rounded-md bg-muted object-contain" />
-            <div className="flex items-center gap-2">
-              <Input key={foto.id} defaultValue={foto.caption} placeholder="Escreva uma legenda" aria-label="Legenda da foto" maxLength={120} onBlur={(e) => { if (e.target.value !== foto.caption) memoryPhotos.update(foto.id, { caption: e.target.value.trim() }) }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
-              <ConfirmDelete titulo="Excluir esta foto?" descricao="Ela sai do livro. Isso não pode ser desfeito." aoConfirmar={() => { removerFotoDoLivro(foto); setAberta(null); toast.success('Foto excluída.') }}>
-                <IconButton label="Excluir foto" variant="outline"><Trash2 aria-hidden /></IconButton>
-              </ConfirmDelete>
-              <IconButton label="Fechar" variant="outline" onClick={() => setAberta(null)}><X aria-hidden /></IconButton>
-            </div>
-          </>)}
-        </DialogContent>
-      </Dialog>
+      <VisualizadorDeFotos fotos={fotos} indice={aberta} aoMudar={setAberta} aoFechar={() => setAberta(null)} />
     </Carregavel>
   )
 }

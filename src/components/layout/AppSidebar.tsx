@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail, useSidebar } from '@/components/ui/sidebar'
 import { Logo } from './Logo'
@@ -28,6 +29,19 @@ export function AppSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
+        {/* Só no celular: o menu do hambúrguer reúne tudo que não cabe na barra inferior */}
+        <SidebarGroup className="md:hidden">
+          <SidebarGroupLabel>Conta</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu aria-label="Conta" className="gap-1">
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={pathname.startsWith('/config')}>
+                  <Link to="/config" onClick={() => setOpenMobile(false)}><Settings className="size-5" strokeWidth={2} aria-hidden /><span>Configurações</span></Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
       </SidebarContent>
       <SidebarRail />
     </Sidebar>

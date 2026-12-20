@@ -48,7 +48,7 @@ export function useGoalProgress(meta: Goal) {
 /** "R$ 100 de R$ 1.162 (9%)" com os números animados; metas de quantidade usam o texto simples. */
 export function TextoProgresso({ p }: { p: ReturnType<typeof useGoalProgress> }) {
   if (!p.financeira) return <>{p.texto}</>
-  return <><AnimatedNumber valor={p.atual} /> de <AnimatedNumber valor={p.alvo} /> (<AnimatedNumber valor={p.pct} formato="percentual" />)</>
+  return <><span className="whitespace-nowrap"><AnimatedNumber valor={p.atual} /></span> de <span className="whitespace-nowrap"><AnimatedNumber valor={p.alvo} /></span> <span className="whitespace-nowrap">(<AnimatedNumber valor={p.pct} formato="percentual" />)</span></>
 }
 
 /** Progresso da meta: segmentado por pessoa nas financeiras; simples nas de quantidade. */

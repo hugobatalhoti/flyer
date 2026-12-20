@@ -1,13 +1,18 @@
-import { CircleHelp, Download, LogOut, Monitor, Moon, Settings, Sun, UserRound } from 'lucide-react'
+import { CircleHelp, CloudOff, Download, Eye, EyeOff, Loader2, LogOut, Monitor, Moon, RefreshCw, Settings, Sun, UserRound } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PessoaAvatar } from '@/components/PessoaAvatar'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAuth } from '@/lib/auth'
+import { atualizarTudo } from '@/lib/data/atualizar'
 import { exportarPlanilha } from '@/lib/data/exportarDados'
+import { supabaseConfigurado } from '@/lib/data/supabase'
+import { useStatus } from '@/lib/data/store'
+import { useDiscreto } from '@/lib/privacidade'
+import { useAlternarDiscreto } from './BotaoDiscreto'
 import { cn } from '@/lib/utils'
 import { AtalhosDialog } from './AtalhosDialog'
 
@@ -19,7 +24,15 @@ export function PerfilMenu() {
   const { nome, email, modoLocal, sair, pessoa } = useAuth()
   const { theme, setTheme } = useTheme()
   const [atalhos, setAtalhos] = useState(false)
-
+  const [girando, setGirando] = useState(false)
+  const discreto = useDiscreto()
+  const alternarDiscreto = useAlternarDiscreto()
+  const { pendentes, online, sincronizando } = useStatus()
+  async function atualizar() {
+    setGirando(true)
+    try { await atualizarTudo() } finally { setGirando(false) }
+  }
+  const sync = !supabaseConfigurado ? null : !online ? { Icone: CloudOff, texto: pendentes ? `Offline, ${pendentes} pendente${pendentes > 1 ? 's' : ''}` : 'Offline' } : sincronizando ? { Icone: Loader2, texto: 'Sincronizando' } : pendentes ? { Icone: RefreshCw, texto: `${pendentes} pendente${pendentes > 1 ? 's' : ''}` } : null
 
   return (
     <>
@@ -55,6 +68,10 @@ export function PerfilMenu() {
               ))}
             </div>
           </div>
+          <DropdownMenuSeparator />
+          <DropdownMenuCheckboxItem checked={discreto} onCheckedChange={alternarDiscreto} className={item}>{discreto ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}Modo discreto</DropdownMenuCheckboxItem>
+          <DropdownMenuItem className={item} disabled={girando} onSelect={(e) => { e.preventDefault(); void atualizar() }}><RefreshCw className={girando ? 'animate-spin' : ''} aria-hidden />Atualizar dados</DropdownMenuItem>
+          {sync && <p role="status" className="flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground"><sync.Icone className={`size-3.5 ${sincronizando ? 'animate-spin' : ''}`} aria-hidden />{sync.texto}</p>}
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild className={item}><Link to="/config"><Settings aria-hidden />Configurações</Link></DropdownMenuItem>
           <DropdownMenuItem className={item} onSelect={() => setAtalhos(true)}><CircleHelp aria-hidden />Atalhos e ajuda</DropdownMenuItem>

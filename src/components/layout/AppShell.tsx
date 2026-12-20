@@ -1,12 +1,11 @@
-import { RefreshCw } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Menu } from 'lucide-react'
+import { useEffect } from 'react'
 import { useAtalhosDeNavegacao } from '@/hooks/use-atalhos'
 import { useMeuPerfil } from '@/hooks/use-meu-perfil'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { IconButton } from '@/components/IconButton'
 import { Separator } from '@/components/ui/separator'
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
-import { atualizarTudo } from '@/lib/data/atualizar'
+import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import { completarFotos } from '@/lib/data/fotos'
 import { garantirLembretes } from '@/lib/data/lembretes'
 import { completarCoordenadasDoRoteiro } from '@/lib/data/geocodeRoteiro'
@@ -19,14 +18,13 @@ import { AppSidebar } from './AppSidebar'
 import { Migalhas } from './Migalhas'
 import { Notificacoes } from './Notificacoes'
 import { PerfilMenu } from './PerfilMenu'
-import { BotaoDiscreto } from './BotaoDiscreto'
+import { BarraInferior } from './BarraInferior'
 import { CampoPesquisa, IconePesquisa, Pesquisa } from './Pesquisa'
-import { SyncIndicator } from './SyncIndicator'
 
 export function AppShell() {
   useAtalhosDeNavegacao()
-  const [girando, setGirando] = useState(false)
   const discreto = useDiscreto()
+  const cheio = useLocation().pathname === '/mapa' // o mapa ocupa a tela toda, sem margem
   const perfil = useMeuPerfil()
   // o modo discreto do perfil (guardado no servidor) vale em qualquer aparelho
   useEffect(() => { if (perfil) definirDiscreto(perfil.hide_values) }, [perfil?.id, perfil?.hide_values]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -41,10 +39,6 @@ export function AppShell() {
   useEffect(() => { const t = setTimeout(() => semearRoteiroCuritiba(), 800); return () => clearTimeout(t) }, [viagensAgora])
   useEffect(() => { const t = setTimeout(() => void completarCoordenadasDoRoteiro(), 4000); return () => clearTimeout(t) }, [viagensAgora])
   useEffect(() => { void sincronizarStatusNoServidor(); const t = setTimeout(() => void completarFotos(), 3000); return () => clearTimeout(t) }, [])
-  async function atualizar() {
-    setGirando(true)
-    try { await atualizarTudo() } finally { setGirando(false) }
-  }
   return (
     <SidebarProvider>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:shadow">Ir para o conteúdo</a>
@@ -53,26 +47,31 @@ export function AppShell() {
         {/* Três zonas: menu e caminho à esquerda, pesquisa centralizada, ações à direita */}
         <header className="sticky top-0 z-30 grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b bg-background px-3 pt-[env(safe-area-inset-top)] md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] md:px-4">
           <div className="flex min-w-0 items-center gap-2 overflow-hidden">
-            <SidebarTrigger aria-label="Abrir ou recolher o menu" />
+            <Hamburguer />
+            <SidebarTrigger aria-label="Abrir ou recolher o menu" className="max-md:hidden" />
             <Separator orientation="vertical" className="mr-1 hidden h-5 sm:block" />
             <Migalhas />
           </div>
           <CampoPesquisa />
-          <div className="flex items-center justify-end gap-0.5 sm:gap-1">
-            <SyncIndicator />
+          <div className="flex items-center justify-end gap-1">
             <IconePesquisa />
-            <IconButton label="Atualizar dados" onClick={() => void atualizar()} disabled={girando}><RefreshCw className={girando ? 'animate-spin' : ''} aria-hidden /></IconButton>
-            <BotaoDiscreto />
             <Notificacoes />
             <PerfilMenu />
           </div>
         </header>
         <Pesquisa />
         {/* A chave troca com o modo discreto para os valores serem redesenhados */}
-        <div id="conteudo" key={String(discreto)} className="w-full flex-1 px-4 py-6 pb-24 md:px-6 md:pb-10 lg:px-8">
+        <div id="conteudo" key={String(discreto)} className={cheio ? 'w-full flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0' : 'w-full flex-1 px-4 py-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:px-6 md:pb-10 lg:px-8'}>
           <Outlet />
         </div>
       </SidebarInset>
+      <BarraInferior />
     </SidebarProvider>
   )
+}
+
+/** Celular: o ícone de hambúrguer abre o menu completo (inclui o Mapa), que não cabe na barra inferior. */
+function Hamburguer() {
+  const { toggleSidebar } = useSidebar()
+  return <IconButton label="Abrir o menu" onClick={toggleSidebar} className="size-11 md:hidden"><Menu className="size-6" aria-hidden /></IconButton>
 }

@@ -319,23 +319,11 @@
 
 /* ===== Recordações ===== */
 @keyframes lombada-entra { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
-/* Livros: entram em sequência (70 ms), levantam 6 px no hover (450 ms, sem quique) e o aberto sobe devagar (700 ms) */
+/* Livros: entram em sequência (70 ms) e levantam 6 px no hover (450 ms, sem quique) */
 .lombada { transform-origin: 50% 100%; animation: lombada-entra 700ms cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(min(var(--i, 0), 14) * 70ms); transition: transform 450ms cubic-bezier(.22, 1, .36, 1), opacity 450ms ease, filter 450ms ease; }
 .lombada:hover, .lombada:focus-visible { transform: translateY(-6px); }
-.estante-abrindo .lombada:not([data-abrindo]) { opacity: .25; transform: none; }
-.lombada[data-abrindo] { transform: translateY(-14px) scale(1.03); transition-duration: 700ms; }
 
-@keyframes polaroid-cai { from { opacity: 0; transform: translateY(-46px) rotate(calc(var(--base, 0deg) + 9deg)) } to { opacity: 1; transform: rotate(var(--base, 0deg)) } }
-@keyframes polaroid-balanca { from { transform: rotate(calc(var(--base, 0deg) - var(--sway, 1.5deg))) } to { transform: rotate(calc(var(--base, 0deg) + var(--sway, 1.5deg))) } }
-.polaroid-cai { transform-origin: 50% 0; animation: polaroid-cai 760ms cubic-bezier(.34, 1.3, .64, 1) calc(650ms + min(var(--i, 0), 8) * 90ms) backwards; transform: rotate(var(--base, 0deg)); }
-@media (prefers-reduced-motion: no-preference) {
-  .polaroid-cai { animation: polaroid-cai 760ms cubic-bezier(.34, 1.3, .64, 1) calc(650ms + min(var(--i, 0), 8) * 90ms) backwards, polaroid-balanca var(--dur, 4s) ease-in-out calc(1410ms + min(var(--i, 0), 8) * 90ms) infinite alternate; }
-}
-.polaroid { transition: transform 200ms cubic-bezier(.22, 1, .36, 1), box-shadow 200ms; }
-.polaroid:hover { transform: translateY(4px) scale(1.02); box-shadow: 0 16px 30px -8px rgba(0,0,0,.6); }
 
-@keyframes capa-abre { 0% { transform: perspective(1600px) rotateY(0); opacity: 1; visibility: visible } 65% { opacity: 1 } 100% { transform: perspective(1600px) rotateY(-102deg); opacity: 0; visibility: hidden } }
-.livro-capa { transform-origin: left center; animation: capa-abre 1100ms cubic-bezier(.65, 0, .35, 1) 250ms forwards; }
 
 /* ===== Destinos: foto compartilhada entre a lista e o destino (View Transitions API) =====
    500 ms, curva suave sem quique. O conteúdo faz fade com ~8 px de deslocamento; o menu e o cabeçalho não se mexem. */
@@ -346,3 +334,23 @@ html[data-vt] #conteudo { view-transition-name: conteudo; }
 ::view-transition-new(conteudo) { animation: vt-entra 500ms cubic-bezier(.22, 1, .36, 1) both; }
 @keyframes vt-sai { to { opacity: 0; transform: translateY(-8px); } }
 @keyframes vt-entra { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- Celular: modais e teclado ---------- */
+:root { --vvh: 100dvh; --kb: 0px; }
+/* Gaveta do celular: fica sempre inteira na área visível, acima do teclado (variáveis de lib/viewport.ts) */
+.drawer-vv { bottom: var(--kb, 0px) !important; max-height: calc(var(--vvh, 100dvh) - 1rem) !important; }
+/* Rolagem da página travada enquanto há modal aberto */
+html.modal-aberto, html.modal-aberto body { overflow: hidden !important; overscroll-behavior: none; }
+/* iOS dá zoom em campos com menos de 16px */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select { font-size: 16px; }
+}
+
+/* Celular: evita palavra sozinha na última linha e título torto; nada de palavra partida no meio */
+@media (max-width: 767px) {
+  p, li, dd, dt, label, td { text-wrap: pretty; }
+  h1, h2, h3, [data-slot="card-title"], [data-slot="card-description"] { text-wrap: balance; }
+  p, li, dd, dt, label, td, h1, h2, h3 { overflow-wrap: break-word; hyphens: none; }
+}
+/* Celular: item de grade nunca estica a coluna além da tela */
+@media (max-width: 767px) { #conteudo .grid > * { min-width: 0; } }

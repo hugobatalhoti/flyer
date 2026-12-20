@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { useDesktop } from '@/hooks/use-media-query'
+import { levarCampoParaVisivel, useTravarRolagem } from '@/lib/viewport'
 import { cn } from '@/lib/utils'
 
 /**
@@ -10,6 +11,7 @@ import { cn } from '@/lib/utils'
  */
 export function ResponsiveDialog({ aberto, aoMudar, titulo, descricao, children, largo }: { aberto: boolean; aoMudar: (a: boolean) => void; titulo: string; descricao?: string; children: ReactNode; largo?: boolean }) {
   const desktop = useDesktop()
+  useTravarRolagem(aberto && !desktop)
   if (desktop) {
     return (
       <Dialog open={aberto} onOpenChange={aoMudar}>
@@ -24,13 +26,13 @@ export function ResponsiveDialog({ aberto, aoMudar, titulo, descricao, children,
     )
   }
   return (
-    <Drawer open={aberto} onOpenChange={aoMudar}>
-      <DrawerContent className="max-h-[92dvh] overflow-hidden">
+    <Drawer open={aberto} onOpenChange={aoMudar} repositionInputs={false}>
+      <DrawerContent className="drawer-vv overflow-hidden">
         <DrawerHeader className="text-left">
           <DrawerTitle>{titulo}</DrawerTitle>
           <DrawerDescription>{descricao ?? 'Preencha os campos e salve.'}</DrawerDescription>
         </DrawerHeader>
-        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 [--rd-px:1rem]" data-vaul-no-drag>{children}</div>
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 [--rd-px:1rem]" data-vaul-no-drag onFocusCapture={levarCampoParaVisivel}>{children}</div>
       </DrawerContent>
     </Drawer>
   )

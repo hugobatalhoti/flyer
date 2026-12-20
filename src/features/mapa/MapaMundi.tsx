@@ -76,8 +76,29 @@ export function MapaMundi({ lugares, destaque, selecionado, aoDestacar, aoSeleci
     return () => { sel.on('.zoom', null) }
   }, [tam])
 
+  // Vista inicial: em tela alta (celular) o mundo ficaria pequeno no meio do oceano; começa aproximado, centrado nos lugares visitados
+  const vistaInicial = useMemo(() => {
+    if (!tam.w) return zoomIdentity
+    const alto = tam.h > tam.w * 1.1
+    if (!alto) return zoomIdentity
+    const pts = lugares.map((l) => (coordenadasValidas(l.latitude, l.longitude) ? proj([l.longitude, l.latitude]) : null)).filter((p): p is [number, number] => !!p)
+    const k = Math.min(2.6, Math.max(1.6, (tam.h / (tam.w / 1.97)) * 0.55))
+    const cx = pts.length ? pts.reduce((s, p) => s + p[0], 0) / pts.length : tam.w / 2
+    const cy = pts.length ? pts.reduce((s, p) => s + p[1], 0) / pts.length : tam.h / 2
+    const x = Math.min(0, Math.max(tam.w - tam.w * k, tam.w / 2 - cx * k))
+    const y = Math.min(0, Math.max(tam.h - tam.h * k, tam.h / 2 - cy * k))
+    return zoomIdentity.translate(x, y).scale(k)
+  }, [tam, lugares, proj])
+  const iniciou = useRef(false)
+  useEffect(() => {
+    const c = comportamento.current
+    if (iniciou.current || !c || !tam.w || !paises.length) return
+    iniciou.current = true
+    select(svg.current!).call(c.transform, vistaInicial)
+  }, [tam, paises.length, vistaInicial])
+
   const aproximar = (fator: number) => { const c = comportamento.current; if (c) select(svg.current!).transition().duration(250).call(c.scaleBy, fator) }
-  const restaurar = useCallback(() => { const c = comportamento.current; if (c) select(svg.current!).transition().duration(500).call(c.transform, zoomIdentity) }, [])
+  const restaurar = useCallback(() => { const c = comportamento.current; if (c) select(svg.current!).transition().duration(500).call(c.transform, vistaInicial) }, [vistaInicial])
 
   // Selecionar um país: aproxima dos lugares dele
   useEffect(() => {
@@ -116,7 +137,7 @@ export function MapaMundi({ lugares, destaque, selecionado, aoDestacar, aoSeleci
       tabIndex={0}
       onKeyDown={teclado}
       data-zoom={z.k.toFixed(2)}
-      className="relative aspect-[2/1] min-h-56 w-full touch-none overflow-hidden rounded-lg border bg-map-ocean select-none focus-visible:outline-offset-2"
+      className="absolute inset-0 touch-none overflow-hidden bg-map-ocean select-none focus-visible:outline-offset-[-2px]"
     >
       {!paises.length && <Skeleton className="absolute inset-0 rounded-none" />}
       {tam.w > 0 && paises.length > 0 && (
@@ -163,15 +184,15 @@ export function MapaMundi({ lugares, destaque, selecionado, aoDestacar, aoSeleci
         </svg>
       )}
 
-      <div className="absolute top-2 right-2 flex flex-col gap-1">
-        <IconButton label="Aproximar" variant="outline" className="bg-card" onClick={() => aproximar(1.6)}><Plus aria-hidden /></IconButton>
-        <IconButton label="Afastar" variant="outline" className="bg-card" onClick={() => aproximar(1 / 1.6)}><Minus aria-hidden /></IconButton>
-        <IconButton label="Restaurar visão geral" variant="outline" className="bg-card" onClick={() => (aoSelecionar(null), restaurar())}><RotateCcw aria-hidden /></IconButton>
+      <div className="absolute top-3 right-3 flex flex-col gap-2">
+        <IconButton label="Aproximar" variant="outline" className="size-11 bg-card shadow-sm md:size-9" onClick={() => aproximar(1.6)}><Plus aria-hidden /></IconButton>
+        <IconButton label="Afastar" variant="outline" className="size-11 bg-card shadow-sm md:size-9" onClick={() => aproximar(1 / 1.6)}><Minus aria-hidden /></IconButton>
+        <IconButton label="Restaurar visão geral" variant="outline" className="size-11 bg-card shadow-sm md:size-9" onClick={() => (aoSelecionar(null), restaurar())}><RotateCcw aria-hidden /></IconButton>
       </div>
-      <p className="pointer-events-none absolute bottom-2 left-3 flex items-center gap-1.5 rounded bg-map-ocean/80 px-1.5 text-xs text-muted-foreground">
+      <p className="pointer-events-none absolute bottom-1.5 left-3 flex items-center gap-1.5 rounded bg-map-ocean/80 px-1.5 text-xs text-muted-foreground">
         <span className="inline-block size-2.5 rounded-full border-2 border-marker-outline bg-marker" aria-hidden />Lugar visitado
       </p>
-      <p className="pointer-events-none absolute right-3 bottom-2 rounded bg-map-ocean/80 px-1.5 text-xs text-muted-foreground">Cartografia: Natural Earth</p>
+      <p className="pointer-events-none absolute right-3 bottom-1.5 rounded bg-map-ocean/80 px-1.5 text-xs text-muted-foreground">Cartografia: Natural Earth</p>
     </div>
   )
 }

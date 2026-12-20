@@ -1,4 +1,4 @@
-import { BookHeart, ImagePlus, Plus, X } from 'lucide-react'
+import { BookHeart, Plus, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
@@ -19,7 +19,7 @@ const LARGURA_BASE = 62, VAO = 12
 const escalaPara = (largura: number) => (largura < 640 ? 1.3 : 1.8)
 
 /** Lombada minimalista: capa lisa, título na vertical lido de baixo para cima, sem animação própria no texto. */
-function Lombada({ livro, fotos, indice, k, aoAbrir, abrindo }: { livro: Memory; fotos: number; indice: number; k: number; aoAbrir: () => void; abrindo: boolean }) {
+function Lombada({ livro, fotos, indice, k, aoAbrir }: { livro: Memory; fotos: number; indice: number; k: number; aoAbrir: () => void }) {
   const h = hashDe(livro.id)
   const altura = Math.round((214 + h * 46) * k)
   const largura = Math.round((52 + Math.min(18, livro.title.length / 2) + h * 6) * k)
@@ -31,7 +31,6 @@ function Lombada({ livro, fotos, indice, k, aoAbrir, abrindo }: { livro: Memory;
       onClick={aoAbrir}
       title={livro.title}
       aria-label={`Abrir o livro ${livro.title}${ano ? `, ${ano}` : ''}, ${fotos} ${fotos === 1 ? 'foto' : 'fotos'}`}
-      data-abrindo={abrindo || undefined}
       className="lombada relative shrink-0 cursor-pointer rounded-t-[3px] border border-b-0 border-foreground/15 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
       style={{ width: largura, height: altura, '--i': indice, background: couro(livro.color), color: cor } as CSSProperties}
     >
@@ -79,7 +78,6 @@ export function RecordacoesPage() {
   const [params] = useSearchParams()
   const pais = params.get('pais'), lugar = params.get('lugar')
   const [criando, setCriando] = useState(false)
-  const [abrindo, setAbrindo] = useState<string | null>(null)
   const [ref, largura] = useLargura()
   const k = escalaPara(largura)
   const porPrateleira = Math.max(2, Math.floor((largura - 48) / (Math.round(LARGURA_BASE * k) + VAO)))
@@ -95,12 +93,7 @@ export function RecordacoesPage() {
   const lugares = new Set(todos.map((l) => l.destination_id ?? l.trip_id ?? l.id)).size
   const filtro = lugar ? ordenados[0] ? viagens.find((t) => t.id === ordenados[0].trip_id) ?? dests.find((d) => d.id === ordenados[0].destination_id) : null : null
 
-  function abrir(l: Memory) {
-    if (abrindo) return
-    setAbrindo(l.id)
-    const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.setTimeout(() => navegar(`/recordacoes/${l.id}`), reduzir ? 0 : 700)
-  }
+  const abrir = (l: Memory) => navegar(`/recordacoes/${l.id}`)
 
   return (
     <>
@@ -120,7 +113,7 @@ export function RecordacoesPage() {
           </p>
         )}
 
-        <div ref={ref} className={`estante rounded-2xl border bg-card px-3 pt-10 pb-4 sm:px-6${abrindo ? ' estante-abrindo' : ''}`}>
+        <div ref={ref} className="estante rounded-2xl border bg-card px-3 pt-10 pb-4 sm:px-6">
           {todos.length === 0 && (
             <div className="mb-6 flex items-center gap-3 rounded-lg border bg-muted/40 p-4">
               <BookHeart className="size-6 shrink-0 text-muted-foreground" aria-hidden />
@@ -133,7 +126,7 @@ export function RecordacoesPage() {
                 {linha.map((it, i) => (
                   <li key={it.tipo === 'livro' ? it.l.id : 'novo'} className="flex">
                     {it.tipo === 'livro'
-                      ? <Lombada livro={it.l} fotos={fotosDoLivro(fotos, it.l.id).length} indice={p * porPrateleira + i} k={k} abrindo={abrindo === it.l.id} aoAbrir={() => abrir(it.l)} />
+                      ? <Lombada livro={it.l} fotos={fotosDoLivro(fotos, it.l.id).length} indice={p * porPrateleira + i} k={k} aoAbrir={() => abrir(it.l)} />
                       : <NovoLivro indice={p * porPrateleira + i} k={k} aoCriar={() => setCriando(true)} />}
                   </li>
                 ))}
@@ -143,7 +136,6 @@ export function RecordacoesPage() {
             </div>
           ))}
         </div>
-        <p className="mt-3 flex items-center gap-1.5 text-sm text-muted-foreground"><ImagePlus className="size-4" aria-hidden />Abra um livro para ver o álbum e adicionar as fotos.</p>
       </Carregavel>
       <LivroFormDialog aberto={criando} aoMudar={setCriando} aoCriar={(m) => navegar(`/recordacoes/${m.id}`)} />
     </>

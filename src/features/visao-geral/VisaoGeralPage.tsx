@@ -95,7 +95,7 @@ export function VisaoGeralPage() {
     <>
       <PageHeader titulo={`Olá, ${nome || 'vocês'}`} acao={<RegistrarGasto tripId={proxima?.id} />} />
       <Carregavel>
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card className="entrada gap-0 py-0 lg:col-span-2" style={entrada(0)}>
             {proxima ? (<>
               <Secao>

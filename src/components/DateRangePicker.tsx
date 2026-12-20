@@ -85,7 +85,7 @@ export function DateRangePicker({ valor, aoMudar, id }: { valor: Periodo; aoMuda
     <>
       {gatilho}
       <Vaul.NestedRoot open={aberto} onOpenChange={setAberto}>
-        <DrawerContent className="max-h-[92dvh]">
+        <DrawerContent className="drawer-vv">
           <DrawerHeader className="text-left">
             <DrawerTitle>Período da viagem</DrawerTitle>
             <DrawerDescription>Toque no primeiro e no último dia.</DrawerDescription>

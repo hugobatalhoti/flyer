@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { AcessoCard } from './AcessoCard'
 import { baixarBackup } from '@/lib/data/backup'
 import { exportarPlanilha } from '@/lib/data/exportarDados'
 import { usePeople } from '@/hooks/use-people'
@@ -79,13 +80,13 @@ export function ConfigPage() {
           </Alert>
         )}
         <Tabs value={aba} onValueChange={(v) => setParams({ aba: v }, { replace: true })} className="gap-4">
-          <TabsList className="h-auto w-full justify-start overflow-x-auto [scrollbar-width:none] sm:w-fit [&::-webkit-scrollbar]:hidden" aria-label="Seções das configurações">
+          <TabsList className="grid h-auto w-full grid-cols-5 select-none sm:w-fit sm:grid-cols-none sm:grid-flow-col" aria-label="Seções das configurações">
             {([['perfil', 'Perfil', UserRound], ['aparencia', 'Aparência', Palette], ['notificacoes', 'Notificações', Bell], ['privacidade', 'Privacidade', Eye], ['dados', 'Dados', Database]] as const).map(([v, r, Icone]) => (
-              <TabsTrigger key={v} value={v} className="min-h-11 flex-none px-3 md:min-h-8"><Icone aria-hidden />{r}</TabsTrigger>
+              <TabsTrigger key={v} value={v} className="min-h-11 min-w-0 px-0 text-[10.5px] tracking-tight sm:flex-none sm:px-3 sm:text-sm sm:tracking-normal md:min-h-8"><Icone aria-hidden className="max-sm:hidden" /><span className="truncate">{r}</span></TabsTrigger>
             ))}
           </TabsList>
 
-          <TabsContent value="perfil" className="max-w-2xl">
+          <TabsContent value="perfil" className="grid max-w-2xl gap-4">
             <Card>
               <CardHeader><CardTitle>Perfil</CardTitle><CardDescription>Foto e nomes. Aparecem no acerto de contas, nos gastos e nas metas.</CardDescription></CardHeader>
               <CardContent className="grid gap-4">
@@ -102,6 +103,7 @@ export function ConfigPage() {
                 <div><Button variant="secondary" onClick={salvarNomes}>Salvar nomes</Button></div>
               </CardContent>
             </Card>
+            <AcessoCard />
           </TabsContent>
 
           <TabsContent value="aparencia" className="max-w-2xl">

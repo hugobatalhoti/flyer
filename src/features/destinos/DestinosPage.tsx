@@ -5,6 +5,7 @@ import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { capitalizar } from '@/lib/lugar'
 import { abrirDestinoComTransicao, capaVoltando, limparCapaVoltando, nomeDaCapa } from '@/lib/transicao'
 import { useNovoPorUrl } from '@/hooks/use-novo'
+import { useDesktop } from '@/hooks/use-media-query'
 import { Flag, nomePais } from '@/components/Flag'
 import { PageHeader } from '@/components/PageHeader'
 import { Carregavel, EmptyState } from '@/components/States'
@@ -59,15 +60,15 @@ const Info = ({ d }: { d: Destination }) => (
 const carregarDestino = () => import('@/features/destinos/DestinoPage')
 const LinkCard = ({ d }: { d: Destination }) => { const navegar = useNavigate(); return <Link to={`/destinos/${d.id}`} onClick={(e) => abrirDestinoComTransicao(e, d.id, navegar, carregarDestino)} onPointerEnter={() => void carregarDestino()} className="outline-none after:absolute after:inset-0 after:z-[1] after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring">{rotuloLugar(d)}<span className="sr-only">, {nomePais(d.country_code)}</span></Link> }
 
-function Quadro({ lista }: { lista: Destination[] }) {
+function Quadro({ lista, carrossel }: { lista: Destination[]; carrossel: boolean }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={carrossel ? '-mx-4 flex h-full snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
       {lista.map((d) => (
-        <li key={d.id}>
+        <li key={d.id} className={carrossel ? 'h-full w-[86%] shrink-0 snap-center' : undefined}>
           <Card className="group/capa relative h-full gap-0 overflow-hidden py-0 transition-colors hover:bg-accent/40">
-            <DestinoCapa destino={d} className="aspect-video" nomeTransicao={capaVoltando() === d.id ? nomeDaCapa(d.id) : undefined} />
+            <DestinoCapa destino={d} className={carrossel ? 'min-h-0 flex-1' : 'aspect-video'} nomeTransicao={capaVoltando() === d.id ? nomeDaCapa(d.id) : undefined} />
             <MenuDestino destino={d} className="absolute top-2 right-2" />
-            <CardContent className="grid gap-3 p-5">
+            <CardContent className={carrossel ? 'grid shrink-0 gap-3 p-4' : 'grid gap-3 p-5'}>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
                   <Flag code={d.country_code} className="h-5 w-7" />
@@ -120,6 +121,7 @@ function Lista({ lista }: { lista: Destination[] }) {
 }
 
 export function DestinosPage() {
+  const desktop = useDesktop()
   const { pessoa } = useAuth()
   const lista = destinations.useRows()
   const [visao, setVisao] = useVisao(pessoa)
@@ -135,14 +137,14 @@ export function DestinosPage() {
   const alternarStatus = (s: DestinationStatus, on: boolean) => mudar({ status: on ? [...f.status, s] : f.status.filter((x) => x !== s) })
 
   return (
-    <>
-      <PageHeader titulo="Destinos" descricao="Os lugares que vocês sonham em conhecer."
+    <div className="flex flex-col max-md:h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] max-md:overflow-hidden">
+      <PageHeader compacto titulo="Destinos" descricao={desktop ? 'Os lugares que vocês sonham em conhecer.' : undefined}
         acao={<div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => setNovo(true)}><Plus aria-hidden />Novo destino</Button>
         </div>} />
       <Carregavel>
         {lista.length > 0 && (
-          <Tabs value={visao} onValueChange={(v) => setVisao(v as Visao)} className="mb-5">
+          <Tabs value={visao} onValueChange={(v) => setVisao(v as Visao)} className="mb-3 shrink-0 md:mb-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <TabsList aria-label="Modo de visualização">
                 {visoes.map(({ v, rotulo, icone: Icone }) => <TabsTrigger key={v} value={v} className="gap-1.5 px-3"><Icone aria-hidden />{rotulo}</TabsTrigger>)}
@@ -192,9 +194,9 @@ export function DestinosPage() {
           <EmptyState icone={Compass} titulo="Lista de desejos vazia" texto="Adicione os lugares que sonham em conhecer." acao={<Button variant="outline" onClick={() => setNovo(true)}>Adicionar o primeiro</Button>} />
         ) : visiveis.length === 0 ? (
           <EmptyState icone={SearchX} titulo="Nenhum destino com esses filtros" texto={f.status.length === 0 ? 'Por padrão só aparecem os destinos ativos. Marque “Visitado” em Status para ver os que já conheceram.' : 'Ajuste ou limpe os filtros para ver mais destinos.'} acao={nFiltros > 0 ? <Button variant="outline" onClick={() => mudar({ status: [], pais: "todos", mes: "todos" })}>Limpar filtros</Button> : undefined} />
-        ) : visao === 'quadro' ? <Quadro lista={visiveis} /> : <Lista lista={visiveis} />}
+        ) : visao === 'quadro' ? <div className="min-h-0 flex-1"><Quadro lista={visiveis} carrossel={!desktop} /></div> : <div className="min-h-0 flex-1 max-md:overflow-y-auto"><Lista lista={visiveis} /></div>}
       </Carregavel>
       <DestinoFormDialog aberto={novo} aoMudar={setNovo} />
-    </>
+    </div>
   )
 }
