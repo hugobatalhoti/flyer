@@ -114,7 +114,7 @@ function Formulario({ viagem, orcamento, categoria: catInicial, aoFechar }: Prop
         <div className="grid gap-2">
           <Label id="rot-cat">Categoria</Label>
           <Tabs value={categoria} onValueChange={(v) => trocarCategoria(v as BudgetCategory)}>
-            <TabsList aria-labelledby="rot-cat" className="w-full">
+            <TabsList aria-labelledby="rot-cat" className="w-full justify-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {categoriasOrcamento.map((c) => <TabsTrigger key={c} value={c}>{labels.budgetCategory[c]}</TabsTrigger>)}
             </TabsList>
           </Tabs>

@@ -133,14 +133,41 @@ async function enfileirar(op: QueueOp) {
 
 /** Colunas novas que só existem depois de rodar a migração no Supabase. Enquanto faltarem, o envio segue sem elas (nada trava). */
 const COLUNAS_NOVAS: Record<string, string[]> = { memories: ['cover_url', 'cover_path', 'cover_font'] }
+/**
+ * Capas dos livros (cor da fonte, foto) que ainda não puderam ir para o servidor porque a migração das colunas não foi rodada.
+ * Ficam guardadas aqui para (1) não sumirem quando o app baixa os dados do servidor e (2) serem enviadas assim que as colunas existirem.
+ */
+const CHAVE_CAPAS = 'flyer:capas-pendentes'
+type CapaPendente = { cover_url: string | null; cover_path: string | null; cover_font: string }
+const lerCapas = (): Record<string, CapaPendente> => { try { return JSON.parse(localStorage.getItem(CHAVE_CAPAS) ?? '{}') } catch { return {} } }
+const gravarCapas = (m: Record<string, CapaPendente>) => { try { Object.keys(m).length ? localStorage.setItem(CHAVE_CAPAS, JSON.stringify(m)) : localStorage.removeItem(CHAVE_CAPAS) } catch { /* sem armazenamento */ } }
+function guardarCapaPendente(linha: Record<string, unknown>) {
+  const m = lerCapas()
+  m[String(linha.id)] = { cover_url: (linha.cover_url as string | null) ?? null, cover_path: (linha.cover_path as string | null) ?? null, cover_font: String(linha.cover_font ?? 'padrao') }
+  gravarCapas(m)
+}
+/** Junta o que veio do servidor com as capas pendentes: sem as colunas, a capa local vale; com as colunas, reenvia o que ficou para trás. */
+function mesclarCapas(rows: Row[]): { rows: Row[]; reenviar: [string, CapaPendente][] } {
+  const pend = lerCapas()
+  if (rows.length === 0 || Object.keys(pend).length === 0) return { rows, reenviar: [] }
+  const servidorTemColunas = 'cover_font' in rows[0]
+  if (!servidorTemColunas) return { rows: rows.map((r) => (pend[r.id] ? { ...r, ...pend[r.id] } : r)), reenviar: [] }
+  const reenviar = rows.flatMap((r) => { const c = pend[r.id]; const x = r as unknown as CapaPendente; return c && (x.cover_font !== c.cover_font || x.cover_url !== c.cover_url) ? [[r.id, c] as [string, CapaPendente]] : [] })
+  gravarCapas({})
+  return { rows, reenviar }
+}
+
 async function enviarLinha(cli: NonNullable<typeof supabase>, tabela: string, linha: Record<string, unknown>) {
   const r = await cli.from(tabela).upsert(linha)
   const extras = COLUNAS_NOVAS[tabela]
   if (r.error && extras && /column|schema cache/i.test(r.error.message)) {
+    if (tabela === 'memories') guardarCapaPendente(linha)
     const sem = { ...linha }
     for (const c of extras) delete sem[c]
     return cli.from(tabela).upsert(sem)
   }
+  // Aviso de um tipo que o servidor ainda não conhece (migração pendente): entra como aviso comum, em vez de travar a fila inteira
+  if (r.error && tabela === 'notifications' && /check constraint|violates/i.test(r.error.message)) return cli.from(tabela).upsert({ ...linha, kind: 'sistema' })
   return r
 }
 
@@ -168,7 +195,7 @@ async function executar() {
     // 1) envia o que está na fila, na ordem em que foi criado
     for (const chave of await d.getAllKeys('queue')) {
       const op = (await d.get('queue', chave))!
-      let erro: { message: string } | null = null
+      let erro: { message: string; code?: string } | null = null
       if (op.op === 'upsert') {
         const r =
           op.table === 'profiles'
@@ -181,6 +208,8 @@ async function executar() {
         const blob = await d.get('blobs', op.path)
         if (blob) erro = (await cli.storage.from('receipts').upload(op.path, blob, { upsert: true })).error
       }
+      // Recusa definitiva do servidor (restrição, coluna inexistente...): repetir não adianta e travaria tudo o que vem depois. Descarta só esta operação.
+      if (erro && /^(23|42|PGRST)/.test(erro.code ?? '')) { console.warn('Flyer: alteração recusada pelo servidor e descartada:', erro.message, op); erro = null }
       if (erro) throw new Error(erro.message)
       await d.delete('queue', chave)
       setStatus({ pendentes: await d.count('queue') })
@@ -201,11 +230,13 @@ async function executar() {
       const { data, error } = await cli.from(nome).select('*')
       if (error) throw new Error(error.message)
       const tabela = porNome[nome] as { _definir(r: Row[]): void }
-      tabela._definir((data ?? []) as Row[])
+      const baixadas = nome === 'memories' ? mesclarCapas((data ?? []) as Row[]) : { rows: (data ?? []) as Row[], reenviar: [] as [string, CapaPendente][] }
+      tabela._definir(baixadas.rows)
       await d.delete('rows', IDBKeyRange.bound([nome, ''], [nome, '\uffff']))
       const tx = d.transaction('rows', 'readwrite')
-      for (const r of data ?? []) tx.store.put({ table: nome, id: (r as Row).id, row: r })
+      for (const r of baixadas.rows) tx.store.put({ table: nome, id: r.id, row: r })
       await tx.done
+      for (const [id, capa] of baixadas.reenviar) memories.update(id, capa as Partial<Memory>) // as colunas já existem: manda o que tinha ficado para trás
     }
   } catch (e) {
     setStatus({ erro: e instanceof Error ? e.message : 'Falha ao sincronizar' })

@@ -3,11 +3,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 const mac = typeof navigator !== 'undefined' && /mac/i.test(navigator.platform)
 const Ctrl = mac ? '⌘' : 'Ctrl'
 const atalhos: [string[], string][] = [
-  [[Ctrl, 'K'], 'Pesquisar e ações rápidas (registrar gasto, nova viagem, tema, exportar…)'],
   [[Ctrl, 'B'], 'Recolher ou abrir o menu lateral'],
   [['G', 'depois V'], 'Ir para Viagens (M: Metas, D: Destinos, P: Mapa, R: Recordações, I: Visão geral, C: Configurações)'],
   [['Enter'], 'Adicionar o item digitado no checklist'],
-  [['Esc'], 'Fechar janelas, menus e a pesquisa'],
+  [['Esc'], 'Fechar janelas e menus'],
   [['Tab'], 'Ir ao próximo campo ou botão'],
   [['+', '−'], 'Aproximar ou afastar o mapa (com o mapa selecionado)'],
   [['←', '↑', '→', '↓'], 'Mover o mapa (com o mapa selecionado)'],

@@ -32,23 +32,15 @@ export async function buscarOriginal(perfilId: string, avatarUrl: string): Promi
 }
 
 /**
- * Guarda a foto de perfil já enquadrada (`recorte`) e, ao lado, a original reduzida (`original`).
- * Cada envio usa um nome novo: o upload com "upsert" exigiria permissão de leitura no bucket e a foto antiga ficaria em cache.
+ * Guarda a foto de perfil já enquadrada (`recorte`) dentro do próprio perfil, como imagem pequena (320 px, cerca de 20 KB).
+ * Assim a foto vai junto com a linha do perfil que os DOIS leem (a Cecília vê a do Hugo e o Hugo vê a da Cecília), sem depender de
+ * arquivo em bucket, de link público, de permissão de leitura ou de cache. A original reduzida fica neste aparelho, só para reenquadrar.
  */
 export async function salvarFotoDePerfil(perfilId: string, recorte: Blob, original: Blob): Promise<void> {
-  let url: string
-  if (supabase) {
-    const base = `${perfilId}-${Date.now()}`
-    const envio = (nome: string, b: Blob) => supabase!.storage.from('avatars').upload(nome, b, { contentType: 'image/jpeg' })
-    const r1 = await envio(`${base}.jpg`, recorte)
-    if (r1.error) throw new Error(r1.error.message)
-    await envio(`${base}-orig.jpg`, original) // a original é um extra: se falhar, só não dá para reenquadrar do zero
-    url = supabase.storage.from('avatars').getPublicUrl(`${base}.jpg`).data.publicUrl
-    const antigo = nomeDoArquivo(profiles.all().find((p) => p.id === perfilId)?.avatar_url)
-    if (antigo) void supabase.storage.from('avatars').remove([antigo, antigo.replace(/\.jpg$/, '-orig.jpg')]).catch(() => {})
-  } else {
-    url = await comoDataUrl(recorte)
-    try { localStorage.setItem(chaveLocal(perfilId), await comoDataUrl(original)) } catch { /* sem espaço: só não reenquadra do zero */ }
-  }
+  const url = await comoDataUrl(await reduzir(recorte, 320, 0.86))
+  try { localStorage.setItem(chaveLocal(perfilId), await comoDataUrl(original)) } catch { /* sem espaço: só não reenquadra do zero */ }
+  const antigo = supabase ? nomeDoArquivo(profiles.all().find((p) => p.id === perfilId)?.avatar_url) : null
   profiles.update(perfilId, { avatar_url: url })
+  // limpa o arquivo da versão antiga (que guardava a foto no bucket), se ainda existir
+  if (supabase && antigo) void supabase.storage.from('avatars').remove([antigo, antigo.replace(/\.jpg$/, '-orig.jpg')]).catch(() => {})
 }

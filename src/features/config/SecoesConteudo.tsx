@@ -1,9 +1,7 @@
-import { Camera, Crop, DatabaseBackup, Download, FileSpreadsheet, Monitor, Moon, RefreshCw, Sun } from 'lucide-react'
-import { useTheme } from 'next-themes'
+import { Camera, Crop, DatabaseBackup, Download, FileSpreadsheet, RefreshCw } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { PessoaAvatar } from '@/components/PessoaAvatar'
-import { Segmentado } from '@/components/Segmentado'
 import { AvisosPush } from '@/components/layout/AvisosPush'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -25,6 +23,7 @@ import { definirDiscreto, useDiscreto } from '@/lib/privacidade'
 import { currencies, type Currency, type Profile } from '@/lib/types'
 import { AcessoCard } from './AcessoCard'
 import { EditorDeFoto } from './EditorDeFoto'
+import { OpcoesDeTema } from './OpcoesDeTema'
 
 function Preferencia({ id, titulo, texto, valor, aoMudar }: { id: string; titulo: string; texto: string; valor: boolean; aoMudar: (v: boolean) => void }) {
   return (
@@ -79,15 +78,13 @@ export function ContaSecao() {
   </>)
 }
 
-const temas = [['light', 'Claro', Sun], ['dark', 'Escuro', Moon], ['system', 'Sistema', Monitor]] as const
 export function AparenciaSecao() {
-  const { theme, setTheme } = useTheme()
   const moeda = useDefaultCurrency()
   return (
     <Card>
       <CardHeader><CardTitle>Aparência</CardTitle><CardDescription>A escolha fica salva neste aparelho.</CardDescription></CardHeader>
       <CardContent className="grid gap-4">
-        <Segmentado rotulo="Tema" valor={(theme ?? 'light') as 'light' | 'dark' | 'system'} aoMudar={setTheme} opcoes={temas.map(([valor, rotulo, I]) => ({ valor, rotulo, icone: <I aria-hidden /> }))} />
+        <OpcoesDeTema />
         <div className="grid gap-1.5">
           <Label htmlFor="moeda">Moeda padrão das viagens novas</Label>
           <Select value={moeda} onValueChange={(v) => setDefaultCurrency(v as Currency)}>
@@ -124,7 +121,7 @@ export function PrivacidadeSecao() {
     <Card>
       <CardHeader><CardTitle>Privacidade</CardTitle></CardHeader>
       <CardContent>
-        <Preferencia id="discreto" titulo="Modo discreto" texto="Esconde os valores em R$ nas telas (aparecem como •,••)." valor={discreto} aoMudar={(v) => { definirDiscreto(v); if (eu) profiles.update(eu.id, { hide_values: v }) }} />
+        <Preferencia id="discreto" titulo="Ocultar valores" texto="Esconde os valores em R$ nas telas (aparecem como •,••). Também fica no olho do topo." valor={discreto} aoMudar={(v) => { definirDiscreto(v); if (eu) profiles.update(eu.id, { hide_values: v }) }} />
       </CardContent>
     </Card>
   )

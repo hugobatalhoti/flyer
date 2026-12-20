@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Check, ImagePlus, MoreHorizontal, Trash2, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookText, CalendarDays, Check, ChevronRight, Image, ImagePlus, MoreHorizontal, Palette, Trash2, Upload, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { IconButton } from '@/components/IconButton'
@@ -37,11 +37,11 @@ export async function enviarFotosDoLivro(livro: Memory, arquivos: File[]) {
 type Etapa = 'titulo' | 'historia' | 'capa' | 'fotos' | 'excluir' | null
 type Props = { livro: Memory; aoExcluido: () => void }
 
-const itens: { etapa: Exclude<Etapa, null>; rotulo: string; detalhe: string }[] = [
-  { etapa: 'titulo', rotulo: 'Título e data', detalhe: 'Nome, subtítulo, viagem e data' },
-  { etapa: 'historia', rotulo: 'História', detalhe: 'Escrever ou editar o texto do livro' },
-  { etapa: 'capa', rotulo: 'Cores e capa', detalhe: 'Cor, foto da capa e fonte do título' },
-  { etapa: 'fotos', rotulo: 'Fotos', detalhe: 'Adicionar, remover e reordenar' },
+const itens: { etapa: Exclude<Etapa, null>; rotulo: string; detalhe: string; icone: LucideIcon }[] = [
+  { etapa: 'titulo', rotulo: 'Título e data', detalhe: 'Nome, subtítulo, viagem e data', icone: CalendarDays },
+  { etapa: 'historia', rotulo: 'História', detalhe: 'Escrever ou editar o texto do livro', icone: BookText },
+  { etapa: 'capa', rotulo: 'Cores e capa', detalhe: 'Cor, foto da capa e fonte do título', icone: Palette },
+  { etapa: 'fotos', rotulo: 'Fotos', detalhe: 'Adicionar, remover e reordenar', icone: Image },
 ]
 
 /** Menu ⋯ do livro: cada opção abre uma etapa separada e simples. Menu no desktop, folha de baixo no celular. */
@@ -68,12 +68,24 @@ export function MenuDoLivro({ livro, aoExcluido }: Props) {
           <Drawer open={menu} onOpenChange={setMenu}>
             <DrawerContent>
               <DrawerHeader className="text-left"><DrawerTitle>{livro.title}</DrawerTitle><DrawerDescription>O que você quer mudar neste livro?</DrawerDescription></DrawerHeader>
-              <ul className="grid gap-1 px-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                {itens.map((i) => (
-                  <li key={i.etapa}><button type="button" onClick={() => abrir(i.etapa)} className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl px-4 text-left active:bg-accent"><span className="font-medium">{i.rotulo}</span><span className="text-sm text-muted-foreground">{i.detalhe}</span></button></li>
-                ))}
-                <li><button type="button" onClick={() => abrir('excluir')} className="flex min-h-14 w-full items-center rounded-xl px-4 text-left font-medium text-destructive active:bg-accent">Excluir livro</button></li>
-              </ul>
+              <div className="overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]" data-vaul-no-drag>
+                <ul className="divide-y border-y">
+                  {itens.map((i) => (
+                    <li key={i.etapa}>
+                      <button type="button" onClick={() => abrir(i.etapa)} className="flex min-h-16 w-full items-center gap-4 px-4 py-3 text-left outline-none transition-colors active:bg-accent focus-visible:bg-accent">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted"><i.icone className="size-5" aria-hidden /></span>
+                        <span className="min-w-0 flex-1"><span className="block font-medium">{i.rotulo}</span><span className="block text-sm text-muted-foreground">{i.detalhe}</span></span>
+                        <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-8 border-y">
+                  <button type="button" onClick={() => abrir('excluir')} className="flex min-h-14 w-full items-center gap-4 px-4 text-left font-medium text-destructive outline-none transition-colors active:bg-accent focus-visible:bg-accent">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-destructive-soft"><Trash2 className="size-5" aria-hidden /></span>Excluir livro
+                  </button>
+                </div>
+              </div>
             </DrawerContent>
           </Drawer>
         </>

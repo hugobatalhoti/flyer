@@ -16,51 +16,73 @@ import { secoesConfig, type SecaoConfig } from './secoes'
 const conteudo: Record<string, () => React.JSX.Element> = { conta: ContaSecao, aparencia: AparenciaSecao, notificacoes: NotificacoesSecao, privacidade: PrivacidadeSecao, dados: DadosSecao }
 const antigas: Record<string, string> = { perfil: 'conta' } // links antigos: /config?aba=perfil
 
-/** Linha da lista no estilo do WhatsApp: ícone, título, detalhe e seta. */
-function Linha({ to, icone: Icone, titulo, detalhe, ativa }: { to: string; icone: SecaoConfig['icone']; titulo: string; detalhe: string; ativa?: boolean }) {
+/** Linha da lista (celular): ícone cinza simples, título, detalhe e seta; só uma divisória fina entre as linhas. */
+function Linha({ to, icone: Icone, titulo, detalhe }: { to: string; icone: SecaoConfig['icone']; titulo: string; detalhe: string }) {
   return (
-    <Link to={to} aria-current={ativa ? 'page' : undefined} className={cn('flex min-h-16 items-center gap-4 px-4 py-3 outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent active:bg-accent', ativa && 'bg-accent')}>
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-foreground"><Icone className="size-5" aria-hidden /></span>
+    <Link to={to} className="flex min-h-16 items-center gap-4 py-3 outline-none transition-colors focus-visible:bg-accent active:bg-accent">
+      <Icone className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="block text-base leading-5 font-medium">{titulo}</span>
         <span className="mt-0.5 block truncate text-sm leading-5 text-muted-foreground">{detalhe}</span>
       </span>
-      <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+      <ChevronRight className="size-5 shrink-0 text-muted-foreground/70" aria-hidden />
     </Link>
   )
 }
 
-function Lista({ atual }: { atual?: string }) {
-  const { sair, modoLocal } = useAuth()
-  const grupos: { titulo: string; itens: (SecaoConfig | { id: string; to: string; titulo: string; detalhe: string; icone: SecaoConfig['icone'] })[] }[] = [
-    { titulo: 'Conta', itens: secoesConfig.filter((s) => s.grupo === 'Conta') },
+const gruposDaLista = (): { titulo: string; itens: { id: string; to: string; titulo: string; detalhe: string; icone: SecaoConfig['icone'] }[] }[] => {
+  const de = (g: SecaoConfig['grupo']) => secoesConfig.filter((s) => s.grupo === g).map((s) => ({ id: s.id, to: `/config/${s.id}`, titulo: s.titulo, detalhe: s.detalhe, icone: s.icone }))
+  return [
+    { titulo: 'Conta', itens: de('Conta') },
     { titulo: 'Finanças', itens: [{ id: 'acerto', to: '/acerto', titulo: 'Acerto de contas', detalhe: 'Quem deve a quem, por viagem', icone: HandCoins }] },
-    { titulo: 'Preferências', itens: secoesConfig.filter((s) => s.grupo === 'Preferências') },
-    { titulo: 'Dados', itens: secoesConfig.filter((s) => s.grupo === 'Dados') },
+    { titulo: 'Preferências', itens: de('Preferências') },
+    { titulo: 'Dados', itens: de('Dados') },
   ]
+}
+
+function ListaMobile() {
+  const { sair, modoLocal } = useAuth()
   return (
-    <nav aria-label="Perfil e configurações" className="grid gap-5">
-      {grupos.map((g) => (
+    <nav aria-label="Perfil e configurações" className="grid gap-7">
+      {gruposDaLista().map((g) => (
         <section key={g.titulo} aria-label={g.titulo}>
-          <h2 className="mb-1.5 px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{g.titulo}</h2>
-          <div className="divide-y overflow-hidden rounded-2xl border bg-card">
-            {g.itens.map((s) => <Linha key={s.id} to={'to' in s ? s.to : `/config/${s.id}`} icone={s.icone} titulo={s.titulo} detalhe={s.detalhe} ativa={atual === s.id} />)}
-          </div>
+          <h2 className="mb-1 text-xs font-medium text-muted-foreground">{g.titulo}</h2>
+          <div className="divide-y border-y">{g.itens.map((s) => <Linha key={s.id} to={s.to} icone={s.icone} titulo={s.titulo} detalhe={s.detalhe} />)}</div>
         </section>
       ))}
-      {!modoLocal && <Button variant="outline" className="h-12 w-full justify-start gap-4 rounded-2xl px-4 text-destructive" onClick={() => void sair()}><LogOut aria-hidden />Sair da conta</Button>}
+      {!modoLocal && <button type="button" onClick={() => void sair()} className="flex min-h-14 items-center gap-4 border-y text-left font-medium text-destructive outline-none focus-visible:bg-accent active:bg-accent"><LogOut className="size-5" aria-hidden />Sair da conta</button>}
+    </nav>
+  )
+}
+
+/** Navegação lateral do desktop: itens com ícone; o ativo fica em destaque neutro. */
+function NavegacaoLateral({ atual }: { atual: string }) {
+  const { sair, modoLocal } = useAuth()
+  return (
+    <nav aria-label="Configurações" className="grid content-start gap-5 p-3">
+      {gruposDaLista().map((g) => (
+        <section key={g.titulo} aria-label={g.titulo} className="grid gap-0.5">
+          <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">{g.titulo}</h2>
+          {g.itens.map((s) => (
+            <Link key={s.id} to={s.to} aria-current={atual === s.id ? 'page' : undefined} className={cn('flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring', atual === s.id ? 'bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+              <s.icone className="size-4 shrink-0" aria-hidden />{s.titulo}
+            </Link>
+          ))}
+        </section>
+      ))}
+      {!modoLocal && <Button variant="ghost" className="justify-start gap-3 px-3 text-destructive hover:text-destructive" onClick={() => void sair()}><LogOut aria-hidden />Sair da conta</Button>}
     </nav>
   )
 }
 
 /** Topo do perfil: foto grande, nome e e-mail. Leva à tela da conta. */
-function Topo() {
+function Topo({ compacto }: { compacto?: boolean }) {
   const { nome, email, pessoa } = useAuth()
   return (
-    <Link to="/config/conta" className="mb-6 flex items-center gap-4 rounded-2xl p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <PessoaAvatar person={pessoa ?? 'hugo'} className="size-20 text-2xl" />
+    <Link to="/config/conta" className={cn('flex items-center rounded-2xl p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring', compacto ? 'mb-2 gap-3' : 'mb-8 gap-4')}>
+      <PessoaAvatar person={pessoa ?? 'hugo'} className={compacto ? 'size-12 text-base' : 'size-20 text-2xl'} />
       <span className="min-w-0">
-        <span className="block truncate text-xl font-semibold">{nome}</span>
+        <span className={cn('block truncate font-semibold', compacto ? 'text-base' : 'text-xl')}>{nome}</span>
         <span className="block truncate text-sm text-muted-foreground">{email ?? 'Modo local, sem login'}</span>
       </span>
     </Link>
@@ -92,7 +114,7 @@ export function ConfigPage() {
         <PageHeader titulo={secao ? secoesConfig.find((s) => s.id === secao)?.titulo ?? 'Perfil' : 'Perfil'} />
         <Carregavel>
           {aviso}
-          {secao ? <div className="grid gap-4"><Painel /></div> : <><Topo /><Lista /></>}
+          {secao ? <div className="painel-plano grid gap-6"><Painel /></div> : <><Topo /><ListaMobile /></>}
         </Carregavel>
       </>
     )
@@ -102,9 +124,14 @@ export function ConfigPage() {
       <PageHeader titulo="Configurações" descricao="Conta, aparência, notificações, privacidade e dados." />
       <Carregavel>
         {aviso}
-        <div className="grid items-start gap-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
-          <div><Topo /><Lista atual={secao ?? 'conta'} /></div>
-          <div className="grid max-w-2xl gap-4"><Painel /></div>
+        <div className="grid min-h-[32rem] max-w-5xl overflow-hidden rounded-2xl border bg-card text-card-foreground md:grid-cols-[16rem_minmax(0,1fr)]">
+          <aside className="border-r bg-muted/40">
+            <div className="p-3 pb-0"><Topo compacto /></div>
+            <NavegacaoLateral atual={secao ?? 'conta'} />
+          </aside>
+          <section aria-label={secoesConfig.find((x) => x.id === (secao ?? 'conta'))?.titulo} className="min-w-0 p-6 lg:p-8">
+            <div className="painel-plano grid max-w-2xl gap-6"><Painel /></div>
+          </section>
         </div>
       </Carregavel>
     </>

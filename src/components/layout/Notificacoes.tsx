@@ -16,13 +16,13 @@ import type { Notification, NotificationKind } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { AvisosPush } from './AvisosPush'
 
-/** Ícone e cor semântica por tipo de aviso (as cores só indicam o tipo; o título sempre diz o que é). */
+/** Ícone por tipo de aviso, em tons de cinza (o título sempre diz o que é). */
 const tipos: Record<NotificationKind, { icone: LucideIcon; cor: string }> = {
-  gasto: { icone: Receipt, cor: 'bg-info-soft text-info' },
-  meta: { icone: Target, cor: 'bg-success-soft text-success' },
-  viagem: { icone: Luggage, cor: 'bg-info-soft text-info' },
-  recordacao: { icone: BookOpen, cor: 'bg-success-soft text-success' },
-  lembrete: { icone: BellRing, cor: 'bg-warning-soft text-warning' },
+  gasto: { icone: Receipt, cor: 'bg-muted text-foreground' },
+  meta: { icone: Target, cor: 'bg-muted text-foreground' },
+  viagem: { icone: Luggage, cor: 'bg-muted text-foreground' },
+  recordacao: { icone: BookOpen, cor: 'bg-muted text-foreground' },
+  lembrete: { icone: BellRing, cor: 'bg-muted text-foreground' },
   sistema: { icone: Sparkles, cor: 'bg-muted text-muted-foreground' },
 }
 

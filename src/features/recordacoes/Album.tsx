@@ -141,3 +141,31 @@ export function VisualizadorDeFotos({ fotos, indice, aoMudar, aoFechar }: { foto
     </Dialog>
   )
 }
+
+/**
+ * Desktop: grade editorial. A primeira foto abre larga (16:9) e as outras seguem em colunas, cada uma na sua proporção natural.
+ * Clique abre o visualizador em tela cheia (setas e teclado trocam de foto).
+ */
+export function GradeEditorial({ fotos, aoAbrir }: { fotos: MemoryPhoto[]; aoAbrir: (indice: number) => void }) {
+  const [primeira, ...resto] = fotos
+  const botao = 'group block w-full cursor-pointer overflow-hidden rounded-2xl bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+  return (
+    <div className="grid gap-3">
+      <button type="button" onClick={() => aoAbrir(0)} aria-label={`Abrir a foto 1 de ${fotos.length}${primeira.caption ? `: ${primeira.caption}` : ''}`} className={cn(botao, 'aspect-[16/9]')}>
+        <img src={primeira.url} alt={primeira.caption || 'Foto 1'} loading="eager" decoding="async" draggable={false} className="size-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.01] motion-reduce:transition-none" />
+      </button>
+      {resto.length > 0 && (
+        <ul className="columns-2 gap-3 lg:columns-3">
+          {resto.map((f, i) => (
+            <li key={f.id} className="mb-3 break-inside-avoid">
+              <button type="button" onClick={() => aoAbrir(i + 1)} aria-label={`Abrir a foto ${i + 2} de ${fotos.length}${f.caption ? `: ${f.caption}` : ''}`} className={botao}>
+                <img src={miniaturaDe(f)} alt={f.caption || `Foto ${i + 2}`} loading="lazy" decoding="async" draggable={false} className="h-auto w-full transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transition-none"
+                  onError={(e) => { if (e.currentTarget.src !== f.url) e.currentTarget.src = f.url }} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

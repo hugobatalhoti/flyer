@@ -1,19 +1,17 @@
-import { CircleHelp, CloudOff, Download, Eye, EyeOff, Loader2, LogOut, Monitor, Moon, RefreshCw, Settings, Sun, UserRound } from 'lucide-react'
+import { CircleHelp, CloudOff, Download, Loader2, LogOut, Monitor, Moon, RefreshCw, Settings, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PessoaAvatar } from '@/components/PessoaAvatar'
 import { Segmentado } from '@/components/Segmentado'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAuth } from '@/lib/auth'
 import { atualizarTudo } from '@/lib/data/atualizar'
 import { exportarPlanilha } from '@/lib/data/exportarDados'
 import { supabaseConfigurado } from '@/lib/data/supabase'
 import { useStatus } from '@/lib/data/store'
-import { useDiscreto } from '@/lib/privacidade'
-import { useAlternarDiscreto } from './BotaoDiscreto'
 import { AtalhosDialog } from './AtalhosDialog'
 
 const temas = [['light', 'Claro', Sun], ['dark', 'Escuro', Moon], ['system', 'Sistema', Monitor]] as const
@@ -25,8 +23,6 @@ export function PerfilMenu() {
   const { theme, setTheme } = useTheme()
   const [atalhos, setAtalhos] = useState(false)
   const [girando, setGirando] = useState(false)
-  const discreto = useDiscreto()
-  const alternarDiscreto = useAlternarDiscreto()
   const { pendentes, online, sincronizando } = useStatus()
   async function atualizar() {
     setGirando(true)
@@ -56,13 +52,11 @@ export function PerfilMenu() {
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild className={item}><Link to="/config/conta"><UserRound aria-hidden />Perfil</Link></DropdownMenuItem>
           <div className="grid gap-2 px-3 py-2 text-sm">
             <span className="flex items-center gap-3"><Moon className="size-4 text-muted-foreground" aria-hidden />Aparência</span>
             <Segmentado rotulo="Aparência" valor={(theme ?? 'light') as 'light' | 'dark' | 'system'} aoMudar={setTheme} opcoes={temas.map(([v, rotulo, Icone]) => ({ valor: v, rotulo, icone: <Icone aria-hidden /> }))} />
           </div>
           <DropdownMenuSeparator />
-          <DropdownMenuCheckboxItem checked={discreto} onCheckedChange={alternarDiscreto} className={item}>{discreto ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}Modo discreto</DropdownMenuCheckboxItem>
           <DropdownMenuItem className={item} disabled={girando} onSelect={(e) => { e.preventDefault(); void atualizar() }}><RefreshCw className={girando ? 'animate-spin' : ''} aria-hidden />Atualizar dados</DropdownMenuItem>
           {sync && <p role="status" className="flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground"><sync.Icone className={`size-3.5 ${sincronizando ? 'animate-spin' : ''}`} aria-hidden />{sync.texto}</p>}
           <DropdownMenuSeparator />

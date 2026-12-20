@@ -34,3 +34,15 @@ export function rotuloPeriodo(inicio: string, fim?: string | null): string {
   const fimOk = fim && fim >= inicio ? fim : inicio
   return `${f(inicio)} - ${f(fimOk)} (${textoDias(countTripDays(inicio, fimOk))})`
 }
+
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+/** Período numa linha só e compacto: "26 a 29 mar 2027", "26 mar a 3 abr 2027" ou "28 dez 2026 a 3 jan 2027". */
+export function periodoCompacto(inicio: string, fim?: string | null): string {
+  if (!inicio) return ''
+  const a = lerData(inicio), b = fim && fim >= inicio ? lerData(fim) : a
+  const [da, ma, ya] = [a.getDate(), a.getMonth(), a.getFullYear()], [db, mb, yb] = [b.getDate(), b.getMonth(), b.getFullYear()]
+  if (da === db && ma === mb && ya === yb) return `${da} ${MES[ma]} ${ya}`
+  if (ya === yb && ma === mb) return `${da} a ${db} ${MES[ma]} ${ya}`
+  if (ya === yb) return `${da} ${MES[ma]} a ${db} ${MES[mb]} ${ya}`
+  return `${da} ${MES[ma]} ${ya} a ${db} ${MES[mb]} ${yb}`
+}

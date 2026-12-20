@@ -15,14 +15,15 @@ export const nav: NavItem[] = grupos.flatMap((g) => g.itens)
 
 /**
  * Celular: as telas se juntam em três seções, cada uma com abas internas.
- * Visão geral (Visão geral e Metas), Viagens (Viagens e Destinos) e Recordações (Livros e Mapa). O perfil é o quarto item da barra.
+ * Visão geral (Visão geral e Metas), Viagens, Destinos e Recordações (Livros e Mapa). A conta é o quinto item da barra.
  */
-export type Secao = { id: 'visao' | 'viagens' | 'recordacoes'; to: string; rotulo: string; abas: { to: string; rotulo: string }[]; seletor?: boolean }
+export type Secao = { id: 'visao' | 'viagens' | 'destinos' | 'recordacoes'; to: string; rotulo: string; abas: { to: string; rotulo: string }[]; seletor?: boolean }
 export const secoes: Secao[] = [
   // Metas fica fora do celular por enquanto (o código e os dados continuam; a rota /metas existe no desktop)
   { id: 'visao', to: '/', rotulo: 'Visão geral', abas: [{ to: '/', rotulo: 'Visão geral' }, { to: '/metas', rotulo: 'Metas' }, { to: '/acerto', rotulo: 'Acerto de contas' }] },
-  // Destinos se abre pelo botão [Destinos] da tela de Viagens (sem seletor)
-  { id: 'viagens', to: '/viagens', rotulo: 'Viagens', abas: [{ to: '/viagens', rotulo: 'Viagens' }, { to: '/destinos', rotulo: 'Destinos' }] },
+  { id: 'viagens', to: '/viagens', rotulo: 'Viagens', abas: [{ to: '/viagens', rotulo: 'Viagens' }] },
+  // Destinos tem aba própria na barra inferior
+  { id: 'destinos', to: '/destinos', rotulo: 'Destinos', abas: [{ to: '/destinos', rotulo: 'Destinos' }] },
   { id: 'recordacoes', to: '/recordacoes', rotulo: 'Recordações', seletor: true, abas: [{ to: '/recordacoes', rotulo: 'Livros' }, { to: '/mapa', rotulo: 'Mapa' }] },
 ]
 /** Seção a que o caminho pertence (inclusive as telas de detalhe, como /viagens/123). */

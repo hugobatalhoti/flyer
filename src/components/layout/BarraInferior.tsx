@@ -1,36 +1,40 @@
-import { BookOpen, LayoutDashboard, Luggage } from 'lucide-react'
+import type { ComponentType, SVGProps } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { PessoaAvatar } from '@/components/PessoaAvatar'
 import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
+import { IconeDestinos, IconeRecordacoes, IconeViagens, IconeVisaoGeral } from './IconesDaBarra'
 import { secaoDe } from './nav'
 
-const LADO = 52 // px de cada item (≥ 48)
-const FOLGA = 4
+type Icone = ComponentType<SVGProps<SVGSVGElement> & { cheio?: boolean }>
 
-/** Barra flutuante em vidro (só ícones): Visão geral, Viagens, Recordações e Perfil. O fundo do item ativo desliza entre os itens. */
+/**
+ * Barra inferior do celular: flutua com o mesmo recuo lateral do conteúdo, em vidro com blur forte, só com ícones.
+ * Item ativo = ícone preenchido em preto (claro) ou branco (escuro); inativos = traço cinza. Nada de cor da marca aqui.
+ */
 export function BarraInferior() {
   const { pathname } = useLocation()
   const { pessoa, nome } = useAuth()
   const secao = secaoDe(pathname)?.id
-  const itens = [
-    { to: '/', rotulo: 'Visão geral', icone: LayoutDashboard, ativo: secao === 'visao' },
-    { to: '/viagens', rotulo: 'Viagens', icone: Luggage, ativo: secao === 'viagens' },
-    { to: '/recordacoes', rotulo: 'Recordações', icone: BookOpen, ativo: secao === 'recordacoes' },
-    { to: '/config', rotulo: nome ? `Perfil de ${nome}` : 'Perfil', icone: null, ativo: pathname.startsWith('/config') },
+  const itens: { to: string; rotulo: string; icone: Icone | null; ativo: boolean }[] = [
+    { to: '/', rotulo: 'Visão geral', icone: IconeVisaoGeral, ativo: secao === 'visao' },
+    { to: '/viagens', rotulo: 'Viagens', icone: IconeViagens, ativo: secao === 'viagens' },
+    { to: '/destinos', rotulo: 'Destinos', icone: IconeDestinos, ativo: secao === 'destinos' },
+    { to: '/recordacoes', rotulo: 'Recordações', icone: IconeRecordacoes, ativo: secao === 'recordacoes' },
+    { to: '/config', rotulo: nome ? `Conta de ${nome}` : 'Conta', icone: null, ativo: pathname.startsWith('/config') },
   ]
-  const indice = itens.findIndex((i) => i.ativo)
   return (
-    <nav aria-label="Navegação principal" className="vidro barra-flutuante fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-full p-1.5 md:hidden">
-      <ul className="relative flex items-center" style={{ gap: FOLGA }}>
-        <span aria-hidden className={cn('absolute top-0 left-0 rounded-full bg-brand/15 transition-[transform,opacity] duration-300 ease-[cubic-bezier(.32,.72,0,1)]', indice < 0 && 'opacity-0')}
-          style={{ width: LADO, height: LADO, transform: `translateX(${Math.max(indice, 0) * (LADO + FOLGA)}px)` }} />
+    <nav aria-label="Navegação principal" className="vidro-forte barra-flutuante fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 h-16 rounded-[28px] md:hidden">
+      <ul className="grid h-full grid-cols-5">
         {itens.map((i) => (
-          <li key={i.to}>
-            <Link to={i.to} aria-label={i.rotulo} aria-current={i.ativo ? 'page' : undefined} style={{ width: LADO, height: LADO }}
-              className={cn('relative grid place-items-center rounded-full outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring active:scale-95', i.ativo ? 'text-brand' : 'text-muted-foreground')}>
-              {i.icone ? <i.icone className={cn('size-6 transition-transform duration-200', i.ativo && 'scale-105')} strokeWidth={i.ativo ? 2.25 : 1.75} aria-hidden />
-                : <span aria-hidden className={cn('grid place-items-center rounded-full transition-opacity', !i.ativo && 'opacity-80')}><PessoaAvatar person={pessoa ?? 'hugo'} className="size-[26px] text-[10px]" /></span>}
+          <li key={i.to} className="min-w-0">
+            <Link to={i.to} aria-label={i.rotulo} aria-current={i.ativo ? 'page' : undefined}
+              className={cn('group grid h-full place-items-center rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-ring', i.ativo ? 'text-foreground' : 'text-muted-foreground')}>
+              <span className="grid size-11 place-items-center transition-transform duration-200 ease-out group-active:scale-90">
+                {i.icone
+                  ? <i.icone cheio={i.ativo} className={cn('size-[26px] transition-[transform,opacity] duration-200', i.ativo && 'scale-105')} />
+                  : <PessoaAvatar person={pessoa ?? 'hugo'} className={cn('size-[28px] text-[10px] transition-opacity', !i.ativo && 'opacity-70')} />}
+              </span>
             </Link>
           </li>
         ))}

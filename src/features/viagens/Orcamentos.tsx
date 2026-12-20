@@ -78,9 +78,9 @@ export function Orcamentos({ viagem, gasto }: { viagem: Trip; gasto: number }) {
       </Card>
 
       <Tabs value={categoria} onValueChange={(v) => { setCategoria(v as BudgetCategory); setComparar(false) }}>
-        <TabsList aria-label="Categoria do orçamento" className="w-full sm:w-fit">
+        <TabsList aria-label="Categoria do orçamento" className="w-full justify-start overflow-x-auto [scrollbar-width:none] sm:w-fit [&::-webkit-scrollbar]:hidden">
           {categoriasOrcamento.map((c) => (
-            <TabsTrigger key={c} value={c} className="gap-1.5 sm:px-4">
+            <TabsTrigger key={c} value={c} className="flex-none gap-1.5 sm:px-4">
               {labels.budgetCategory[c]}<Badge variant="secondary" className="px-1.5">{todos.filter((b) => b.category === c).length}</Badge>
             </TabsTrigger>
           ))}

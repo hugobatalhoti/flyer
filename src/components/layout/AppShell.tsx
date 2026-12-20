@@ -20,7 +20,8 @@ import { BarraInferior } from './BarraInferior'
 import { SeletorDeSecao } from './SeletorDeSecao'
 import { OfertaPush } from './OfertaPush'
 import { PuxarParaAtualizar } from './PuxarParaAtualizar'
-import { CampoPesquisa, IconePesquisa, Pesquisa } from './Pesquisa'
+import { BotaoDiscreto } from './BotaoDiscreto'
+import { BotaoRegistrarGasto } from './BotaoRegistrarGasto'
 
 export function AppShell() {
   useAtalhosDeNavegacao()
@@ -45,22 +46,21 @@ export function AppShell() {
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:shadow">Ir para o conteúdo</a>
       <AppSidebar />
       <SidebarInset className="min-w-0">
-        {/* Três zonas: menu e caminho à esquerda, pesquisa centralizada, ações à direita */}
-        <header className="sticky top-0 z-30 grid min-h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b vidro-leve px-3 pt-[env(safe-area-inset-top)] md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] md:px-4">
+        {/* Duas zonas: menu e caminho à esquerda; ocultar valores, avisos (e perfil ou +) à direita */}
+        <header className="sticky top-0 z-30 grid min-h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b vidro-leve px-3 pt-[env(safe-area-inset-top)] md:px-4">
           <div className="flex min-w-0 items-center gap-2 overflow-hidden">
             <VoltarMobile />
             <SidebarTrigger aria-label="Abrir ou recolher o menu" className="max-md:hidden" />
             <Separator orientation="vertical" className="mr-1 hidden h-5 sm:block" />
             <Migalhas />
           </div>
-          <CampoPesquisa />
-          <div className="flex items-center justify-end gap-1">
-            <IconePesquisa />
+          <div className="flex items-center justify-end gap-1 max-md:gap-2">
+            <BotaoDiscreto />
             <Notificacoes />
+            <BotaoRegistrarGasto />
             <div className="max-md:hidden"><PerfilMenu /></div>
           </div>
         </header>
-        <Pesquisa />
         <SeletorDeSecao />
         {/* A chave troca com o modo discreto para os valores serem redesenhados */}
         <div id="conteudo" key={String(discreto)} className={cheio ? 'w-full flex-1 pb-[var(--reserva-inf)] md:pb-0' : 'w-full flex-1 px-4 py-6 pb-[calc(var(--reserva-inf)+1.5rem)] md:px-6 md:pb-10 lg:px-8'}>

@@ -15,8 +15,9 @@ export function VoltarMobile() {
   const { pathname } = useLocation()
   const navegar = useNavigate()
   const partes = pathname.split('/').filter(Boolean)
-  if (partes.length < 2 && pathname !== '/acerto' && pathname !== '/destinos') return null
-  const pai = pathname === '/acerto' ? '/config' : pathname === '/destinos' ? '/viagens' : `/${partes[0]}`
+  if (partes.length < 2 && pathname !== '/acerto') return null
+  if (partes[0] === 'recordacoes' && partes.length === 2) return null // o livro tem a própria barra com voltar
+  const pai = pathname === '/acerto' ? '/config' : `/${partes[0]}`
   return <IconButton label="Voltar" className="-ml-1 size-11 md:hidden" onClick={() => (window.history.state?.idx > 0 ? navegar(-1) : navegar(pai, { replace: true }))}><ArrowLeft className="size-6" aria-hidden /></IconButton>
 }
 

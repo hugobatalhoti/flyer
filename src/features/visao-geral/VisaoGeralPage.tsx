@@ -1,7 +1,10 @@
-import { Activity, ArrowRight, CalendarDays, Clock, Flag as FlagIcon, ListChecks, Luggage, Plane, Receipt, Target } from 'lucide-react'
+import { Activity, ArrowRight, ChevronDown, CalendarDays, Clock, Flag as FlagIcon, ListChecks, Luggage, Plane, Receipt, Target } from 'lucide-react'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { TextoProgresso } from '@/features/metas/GoalCard'
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { useDesktop } from '@/hooks/use-media-query'
 import { Flag, nomePais } from '@/components/Flag'
 import { PageHeader } from '@/components/PageHeader'
 import { PessoaAvatar } from '@/components/PessoaAvatar'
@@ -34,15 +37,21 @@ function Secao({ children, className = '' }: { children: React.ReactNode; classN
 function Titulo({ icone: Icone, children }: { icone: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>; children: React.ReactNode }) {
   return <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Icone className="size-4" aria-hidden />{children}</h2>
 }
-function Bloco({ rotulo, valor, detalhe, className = '' }: { rotulo: string; valor: React.ReactNode; detalhe?: string; className?: string }) {
+/** Linha de dado: rótulo e legenda à esquerda, valor à direita (nunca quebra nem passa da largura). */
+function Linha({ rotulo, valor, detalhe, className = '' }: { rotulo: string; valor: React.ReactNode; detalhe?: string; className?: string }) {
   return (
-    <div className={`rounded-lg border p-4 ${className}`}>
-      <p className="text-sm text-muted-foreground">{rotulo}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl">{valor}</p>
-      {detalhe && <p className="mt-0.5 text-xs text-muted-foreground">{detalhe}</p>}
+    <div className={`flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0 ${className}`}>
+      <div className="min-w-0">
+        <p className="text-sm font-medium">{rotulo}</p>
+        {detalhe && <p className="mt-0.5 text-xs text-muted-foreground">{detalhe}</p>}
+      </div>
+      <p className="shrink-0 text-right text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">{valor}</p>
     </div>
   )
 }
+
+const chaveAtividade = (pessoa: string | null) => `flyer-secao:${pessoa ?? 'local'}:atividade-recente`
+function lidoAtividade(pessoa: string | null): boolean | null { try { const v = localStorage.getItem(chaveAtividade(pessoa)); return v === '1' ? true : v === '0' ? false : null } catch { return null } }
 
 function MetaResumo({ meta }: { meta: Goal }) {
   const p = useGoalProgress(meta)
@@ -67,7 +76,9 @@ const diaCurto = (d: string, hoje: string) => {
 }
 
 export function VisaoGeralPage() {
-  const { nome } = useAuth()
+  const { nome, pessoa: euPessoa } = useAuth()
+  const desktop = useDesktop()
+  const [atividadeAberta, setAtividadeAberta] = useState(() => lidoAtividade(euPessoa) ?? desktop)
   const pessoas = usePeople()
   const viagens = trips.useRows()
   const gastos = expenses.useRows()
@@ -105,10 +116,10 @@ export function VisaoGeralPage() {
               </Secao>
               <Separator />
               <Secao>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-                  <Bloco rotulo="Dias restantes" valor={<AnimatedNumber valor={dias > 0 ? dias : 0} formato="inteiro" />} detalhe={dias === 0 ? 'começa hoje ou já começou' : dias === 1 ? 'dia para a viagem' : 'dias para a viagem'} />
-                  <Bloco rotulo="Orçamento previsto" valor={proxima.budget > 0 ? <AnimatedNumber valor={proxima.budget} /> : '—'} detalhe={proxima.budget > 0 ? 'soma dos orçamentos escolhidos' : 'nenhum orçamento escolhido'} />
-                  <Bloco className="max-md:hidden" rotulo="Valor guardado" valor={metaDaViagem ? <AnimatedNumber valor={progMeta.atual} /> : '—'} detalhe={metaDaViagem ? `de ${formatarMoeda(progMeta.alvo)}` : 'sem meta'} />
+                <div className="divide-y">
+                  <Linha rotulo="Dias restantes" valor={<AnimatedNumber valor={dias > 0 ? dias : 0} formato="inteiro" />} detalhe={dias === 0 ? 'começa hoje ou já começou' : dias === 1 ? 'dia para a viagem' : 'dias para a viagem'} />
+                  <Linha rotulo="Orçamento previsto" valor={proxima.budget > 0 ? <AnimatedNumber valor={proxima.budget} /> : '—'} detalhe={proxima.budget > 0 ? 'soma dos orçamentos escolhidos' : 'nenhum orçamento escolhido'} />
+                  <Linha className="max-md:hidden" rotulo="Valor guardado" valor={metaDaViagem ? <AnimatedNumber valor={progMeta.atual} /> : '—'} detalhe={metaDaViagem ? `de ${formatarMoeda(progMeta.alvo)}` : 'sem meta'} />
                 </div>
               </Secao>
               <Separator />
@@ -206,7 +217,12 @@ export function VisaoGeralPage() {
           </Link>
 
           <Card className="entrada gap-0 py-0 lg:col-span-2" style={entrada(5)}>
-            <Secao><Titulo icone={Activity}>Atividade recente</Titulo></Secao>
+          <Collapsible open={atividadeAberta} onOpenChange={(v) => { setAtividadeAberta(v); try { localStorage.setItem(chaveAtividade(euPessoa), v ? '1' : '0') } catch { /* sem armazenamento */ } }}>
+            <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 p-5 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-6">
+              <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground"><Activity className="size-4 shrink-0" aria-hidden />Atividade recente</span>
+              <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">{atividade.length > 0 && <span>{Math.min(atividade.length, LIMITE_ATIVIDADES)} {Math.min(atividade.length, LIMITE_ATIVIDADES) === 1 ? 'atividade' : 'atividades'}</span>}<ChevronDown className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden /></span>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
             <Separator />
             <Secao className="py-2 sm:py-2">
               {atividade.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Quando vocês registrarem gastos, guardarem valores ou marcarem itens, aparece aqui.</p> : (
@@ -230,6 +246,8 @@ export function VisaoGeralPage() {
                 </ul>
               )}
             </Secao>
+            </CollapsibleContent>
+          </Collapsible>
           </Card>
         </div>
       </Carregavel>

@@ -92,7 +92,7 @@
   --primary-hover: oklch(76% 0.075 199.1);
   --primary-foreground: oklch(0.205 0 0);
   --primary-border: oklch(0.5 0.07 203);
-  --brand: oklch(0.5 0.07 203);
+  --brand: oklch(0.205 0 0); /* neutro: navegação, abas e destaques (preto no claro, branco no escuro) */
 
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -111,22 +111,22 @@
   --success-soft: oklch(0.96 0.04 150);
   --warning: oklch(0.47 0.11 70);
   --warning-soft: oklch(0.97 0.05 85);
-  --info: oklch(0.45 0.12 255);
-  --info-soft: oklch(0.96 0.03 255);
+  --info: oklch(0.32 0 0);
+  --info-soft: oklch(0.955 0 0);
 
   /* Cor de cada pessoa (Hugo: aqua escuro; Cecília: azul-acinzentado). Sempre junto do nome ou das iniciais. */
-  --person-hugo: oklch(0.5 0.17 255);
-  --person-cecilia: oklch(0.5 0.19 300);
+  --person-hugo: oklch(0.3 0 0);
+  --person-cecilia: oklch(0.62 0 0);
 
   --border: oklch(0.922 0 0);
   --input: oklch(0.62 0 0);
-  --ring: oklch(0.5 0.07 203);
+  --ring: oklch(0.55 0 0);
 
-  --chart-1: oklch(0.5 0.07 203);
-  --chart-2: oklch(0.25 0 0);
-  --chart-3: oklch(0.45 0 0);
-  --chart-4: oklch(0.62 0 0);
-  --chart-5: oklch(0.38 0.05 203);
+  --chart-1: oklch(0.2 0 0);
+  --chart-2: oklch(0.6 0 0);
+  --chart-3: oklch(0.4 0 0);
+  --chart-4: oklch(0.5 0 0);
+  --chart-5: oklch(0.3 0 0);
 
   --map-ocean: oklch(0.985 0 0);
   --map-land: oklch(0.9 0 0);
@@ -143,7 +143,7 @@
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.5 0.07 203);
+  --sidebar-ring: oklch(0.55 0 0);
 }
 
 .dark {
@@ -163,7 +163,7 @@
   --primary-hover: oklch(85% 0.07 199.1);
   --primary-foreground: oklch(0.145 0 0);
   --primary-border: oklch(80.5% 0.073 199.1);
-  --brand: oklch(80.5% 0.073 199.1);
+  --brand: oklch(0.985 0 0);
 
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -181,21 +181,21 @@
   --success-soft: oklch(0.27 0.05 150);
   --warning: oklch(0.84 0.13 85);
   --warning-soft: oklch(0.29 0.05 85);
-  --info: oklch(0.8 0.1 255);
-  --info-soft: oklch(0.27 0.05 255);
+  --info: oklch(0.9 0 0);
+  --info-soft: oklch(0.27 0 0);
 
-  --person-hugo: oklch(0.72 0.13 250);
-  --person-cecilia: oklch(0.72 0.14 305);
+  --person-hugo: oklch(0.92 0 0);
+  --person-cecilia: oklch(0.55 0 0);
 
   --border: oklch(0.3 0 0);
   --input: oklch(0.58 0 0);
-  --ring: oklch(80.5% 0.073 199.1);
+  --ring: oklch(0.7 0 0);
 
-  --chart-1: oklch(80.5% 0.073 199.1);
-  --chart-2: oklch(0.93 0 0);
-  --chart-3: oklch(0.75 0 0);
-  --chart-4: oklch(0.58 0 0);
-  --chart-5: oklch(0.66 0.1 203);
+  --chart-1: oklch(0.97 0 0);
+  --chart-2: oklch(0.67 0 0);
+  --chart-3: oklch(0.87 0 0);
+  --chart-4: oklch(0.57 0 0);
+  --chart-5: oklch(0.77 0 0);
 
   --map-ocean: oklch(0.17 0 0);
   --map-land: oklch(0.32 0 0);
@@ -212,7 +212,7 @@
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.3 0 0);
-  --sidebar-ring: oklch(80.5% 0.073 199.1);
+  --sidebar-ring: oklch(0.7 0 0);
 }
 
 @keyframes collapsible-down { from { height: 0; opacity: 0 } to { height: var(--radix-collapsible-content-height); opacity: 1 } }
@@ -317,6 +317,11 @@
 #conteudo .grid > [data-slot="card"]:nth-child(11){--i:10}
 #conteudo .grid > [data-slot="card"]:nth-child(12){--i:11}
 
+/* ===== Configurações: painéis planos (sem caixa em volta de cada bloco), para a tela ficar leve ===== */
+.painel-plano [data-slot="card"] { border: 0; box-shadow: none; background: transparent; padding: 0; gap: 1rem; }
+.painel-plano [data-slot="card-header"], .painel-plano [data-slot="card-content"] { padding-inline: 0; }
+.painel-plano > [data-slot="card"] + [data-slot="card"] { border-top: 1px solid var(--border); padding-top: 1.5rem; }
+
 /* ===== Recordações ===== */
 
 
@@ -370,6 +375,8 @@ html, body { touch-action: manipulation; overscroll-behavior-y: none; }
 .vidro-leve { background-color: color-mix(in oklab, var(--background) 78%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
 .barra-flutuante { box-shadow: 0 10px 32px -8px rgb(0 0 0 / .22), 0 2px 8px -2px rgb(0 0 0 / .10), inset 0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent), inset 0 1px 0 0 rgb(255 255 255 / .35); }
 html.dark .barra-flutuante { box-shadow: 0 10px 32px -8px rgb(0 0 0 / .6), 0 2px 8px -2px rgb(0 0 0 / .4), inset 0 0 0 1px rgb(255 255 255 / .10), inset 0 1px 0 0 rgb(255 255 255 / .08); }
+/* barra inferior do celular: blur mais forte e fundo mais translúcido que o vidro comum */
+.vidro-forte { background-color: color-mix(in oklab, var(--background) 52%, transparent); -webkit-backdrop-filter: blur(36px) saturate(1.8); backdrop-filter: blur(36px) saturate(1.8); }
 /* atrás de folhas e modais */
 [data-slot="drawer-overlay"], [data-slot="dialog-overlay"] { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
