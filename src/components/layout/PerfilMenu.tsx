@@ -3,6 +3,7 @@ import { useTheme } from 'next-themes'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PessoaAvatar } from '@/components/PessoaAvatar'
+import { Segmentado } from '@/components/Segmentado'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -13,7 +14,6 @@ import { supabaseConfigurado } from '@/lib/data/supabase'
 import { useStatus } from '@/lib/data/store'
 import { useDiscreto } from '@/lib/privacidade'
 import { useAlternarDiscreto } from './BotaoDiscreto'
-import { cn } from '@/lib/utils'
 import { AtalhosDialog } from './AtalhosDialog'
 
 const temas = [['light', 'Claro', Sun], ['dark', 'Escuro', Moon], ['system', 'Sistema', Monitor]] as const
@@ -57,16 +57,9 @@ export function PerfilMenu() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild className={item}><Link to="/config?aba=perfil"><UserRound aria-hidden />Perfil</Link></DropdownMenuItem>
-          <div className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+          <div className="grid gap-2 px-3 py-2 text-sm">
             <span className="flex items-center gap-3"><Moon className="size-4 text-muted-foreground" aria-hidden />Aparência</span>
-            <div role="group" aria-label="Aparência" className="flex rounded-lg bg-muted p-0.5">
-              {temas.map(([v, rotulo, Icone]) => (
-                <button key={v} type="button" aria-pressed={theme === v} aria-label={rotulo} title={rotulo} onClick={() => setTheme(v)}
-                  className={cn('grid size-9 place-items-center rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring md:size-7', theme === v ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
-                  <Icone className="size-4" aria-hidden /><span className="sr-only">{rotulo}</span>
-                </button>
-              ))}
-            </div>
+            <Segmentado rotulo="Aparência" valor={(theme ?? 'light') as 'light' | 'dark' | 'system'} aoMudar={setTheme} opcoes={temas.map(([v, rotulo, Icone]) => ({ valor: v, rotulo, icone: <Icone aria-hidden /> }))} />
           </div>
           <DropdownMenuSeparator />
           <DropdownMenuCheckboxItem checked={discreto} onCheckedChange={alternarDiscreto} className={item}>{discreto ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}Modo discreto</DropdownMenuCheckboxItem>

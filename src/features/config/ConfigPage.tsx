@@ -1,6 +1,6 @@
-import { Bell, Camera, Database, DatabaseBackup, Download, Eye, FileSpreadsheet, Monitor, Moon, Palette, Sun, UserRound, WifiOff } from 'lucide-react'
+import { Bell, Camera, Database, DatabaseBackup, Download, Eye, FileSpreadsheet, LogOut, Monitor, Moon, Palette, Sun, UserRound, WifiOff } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/PageHeader'
@@ -14,7 +14,8 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Segmentado } from '@/components/Segmentado'
+import { useDesktop } from '@/hooks/use-media-query'
 import { AcessoCard } from './AcessoCard'
 import { baixarBackup } from '@/lib/data/backup'
 import { exportarPlanilha } from '@/lib/data/exportarDados'
@@ -42,7 +43,7 @@ export function ConfigPage() {
   const { theme, setTheme } = useTheme()
   const moeda = useDefaultCurrency()
   const pessoas = usePeople()
-  const { pessoa } = useAuth()
+  const { pessoa, modoLocal, sair } = useAuth()
   const eu = useMeuPerfil()
   const parceiro = profiles.useRows().find((p) => p.person !== pessoa)
   const discreto = useDiscreto()
@@ -68,25 +69,9 @@ export function ConfigPage() {
   const abas = ['perfil', 'aparencia', 'notificacoes', 'privacidade', 'dados']
   const aba = abas.includes(params.get('aba') ?? '') ? (params.get('aba') as string) : 'perfil'
 
-  return (
-    <>
-      <PageHeader titulo="Configurações" descricao="Perfil, aparência, notificações, privacidade e dados." />
-      <Carregavel>
-        {!supabaseConfigurado && (
-          <Alert className="mb-4">
-            <WifiOff className="size-4" aria-hidden />
-            <AlertTitle>Modo local</AlertTitle>
-            <AlertDescription>O app ainda não está conectado ao Supabase, então os dados ficam só neste aparelho. Veja o README para conectar e compartilhar com a Cecília.</AlertDescription>
-          </Alert>
-        )}
-        <Tabs value={aba} onValueChange={(v) => setParams({ aba: v }, { replace: true })} className="gap-4">
-          <TabsList className="grid h-auto w-full grid-cols-5 select-none sm:w-fit sm:grid-cols-none sm:grid-flow-col" aria-label="Seções das configurações">
-            {([['perfil', 'Perfil', UserRound], ['aparencia', 'Aparência', Palette], ['notificacoes', 'Notificações', Bell], ['privacidade', 'Privacidade', Eye], ['dados', 'Dados', Database]] as const).map(([v, r, Icone]) => (
-              <TabsTrigger key={v} value={v} className="min-h-11 min-w-0 px-0 text-[10.5px] tracking-tight sm:flex-none sm:px-3 sm:text-sm sm:tracking-normal md:min-h-8"><Icone aria-hidden className="max-sm:hidden" /><span className="truncate">{r}</span></TabsTrigger>
-            ))}
-          </TabsList>
-
-          <TabsContent value="perfil" className="grid max-w-2xl gap-4">
+  const desktop = useDesktop()
+  const conteudo: Record<string, ReactNode> = {
+    perfil: (<>
             <Card>
               <CardHeader><CardTitle>Perfil</CardTitle><CardDescription>Foto e nomes. Aparecem no acerto de contas, nos gastos e nas metas.</CardDescription></CardHeader>
               <CardContent className="grid gap-4">
@@ -104,17 +89,12 @@ export function ConfigPage() {
               </CardContent>
             </Card>
             <AcessoCard />
-          </TabsContent>
-
-          <TabsContent value="aparencia" className="max-w-2xl">
+    </>),
+    aparencia: (<>
             <Card>
               <CardHeader><CardTitle>Aparência</CardTitle><CardDescription>A escolha fica salva neste aparelho.</CardDescription></CardHeader>
               <CardContent className="grid gap-4">
-                <RadioGroup value={theme} onValueChange={setTheme} aria-label="Tema" className="grid-cols-1 gap-2 sm:grid-cols-3">
-                  {([['light', Sun, 'Claro'], ['dark', Moon, 'Escuro'], ['system', Monitor, 'Sistema']] as const).map(([v, Icone, rotulo]) => (
-                    <Label key={v} htmlFor={`tema-${v}`} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal"><RadioGroupItem id={`tema-${v}`} value={v} /><Icone aria-hidden className="size-4" />{rotulo}</Label>
-                  ))}
-                </RadioGroup>
+                <Segmentado rotulo="Tema" valor={(theme ?? 'light') as 'light' | 'dark' | 'system'} aoMudar={setTheme} opcoes={[{ valor: 'light', rotulo: 'Claro', icone: <Sun aria-hidden /> }, { valor: 'dark', rotulo: 'Escuro', icone: <Moon aria-hidden /> }, { valor: 'system', rotulo: 'Sistema', icone: <Monitor aria-hidden /> }]} />
                 <div className="grid gap-1.5">
                   <Label htmlFor="moeda">Moeda padrão das viagens novas</Label>
                   <Select value={moeda} onValueChange={(v) => setDefaultCurrency(v as Currency)}>
@@ -124,9 +104,8 @@ export function ConfigPage() {
                 </div>
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="notificacoes" className="max-w-2xl">
+    </>),
+    notificacoes: (<>
             <Card>
               <CardHeader><CardTitle>Notificações</CardTitle><CardDescription>O que {parceiro?.name ?? 'o parceiro'} faz e que avisa você, e os lembretes das viagens.</CardDescription></CardHeader>
               <CardContent className="grid gap-4">
@@ -136,18 +115,16 @@ export function ConfigPage() {
                 <Preferencia id="n-lembretes" titulo="Contagem regressiva" texto="Lembretes faltando 30, 15, 7 e 1 dia para cada viagem." valor={eu?.notify_reminders ?? true} aoMudar={pref('notify_reminders')} />
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="privacidade" className="max-w-2xl">
+    </>),
+    privacidade: (<>
             <Card>
               <CardHeader><CardTitle>Privacidade</CardTitle></CardHeader>
               <CardContent>
                 <Preferencia id="discreto" titulo="Modo discreto" texto="Esconde os valores em R$ nas telas (aparecem como •,••). Também há um botão de olho no topo da tela, sempre sincronizado com esta opção." valor={discreto} aoMudar={(v) => { definirDiscreto(v); if (eu) profiles.update(eu.id, { hide_values: v }) }} />
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="dados" className="max-w-2xl">
+    </>),
+    dados: (<>
             <Card>
               <CardHeader><CardTitle>Dados</CardTitle><CardDescription>Leve tudo para o Excel ou para o Google Planilhas.</CardDescription></CardHeader>
               <CardContent className="grid gap-4">
@@ -169,8 +146,40 @@ export function ConfigPage() {
                 </div>
               </CardContent>
             </Card>
-          </TabsContent>
-        </Tabs>
+    </>),
+  }
+
+  return (
+    <>
+      <PageHeader titulo={desktop ? 'Configurações' : 'Perfil'} descricao={desktop ? 'Perfil, aparência, notificações, privacidade e dados.' : undefined} />
+      <Carregavel>
+        {!supabaseConfigurado && (
+          <Alert className="mb-4">
+            <WifiOff className="size-4" aria-hidden />
+            <AlertTitle>Modo local</AlertTitle>
+            <AlertDescription>O app ainda não está conectado ao Supabase, então os dados ficam só neste aparelho. Veja o README para conectar e compartilhar com a Cecília.</AlertDescription>
+          </Alert>
+        )}
+        {!desktop && (
+          <div className="grid gap-4">
+            <section aria-label="Perfil e acesso" className="grid gap-4">{conteudo.perfil}</section>
+            {abas.slice(1).map((a) => <section key={a} aria-label={({ aparencia: 'Aparência', notificacoes: 'Notificações', privacidade: 'Privacidade', dados: 'Dados' } as Record<string, string>)[a]} className="grid gap-4">{conteudo[a]}</section>)}
+            {!modoLocal && <Button variant="outline" className="h-12 w-full text-destructive" onClick={() => void sair()}><LogOut aria-hidden />Sair da conta</Button>}
+          </div>
+        )}
+        {desktop && <Tabs value={aba} onValueChange={(v) => setParams({ aba: v }, { replace: true })} className="gap-4">
+          <TabsList className="w-fit" aria-label="Seções das configurações">
+            {([['perfil', 'Perfil', UserRound], ['aparencia', 'Aparência', Palette], ['notificacoes', 'Notificações', Bell], ['privacidade', 'Privacidade', Eye], ['dados', 'Dados', Database]] as const).map(([v, r, Icone]) => (
+              <TabsTrigger key={v} value={v} className="px-3"><Icone aria-hidden />{r}</TabsTrigger>
+            ))}
+          </TabsList>
+
+
+
+
+
+          {abas.map((a) => <TabsContent key={a} value={a} className="grid max-w-2xl gap-4">{conteudo[a]}</TabsContent>)}
+        </Tabs>}
       </Carregavel>
     </>
   )

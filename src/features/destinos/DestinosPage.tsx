@@ -137,7 +137,7 @@ export function DestinosPage() {
   const alternarStatus = (s: DestinationStatus, on: boolean) => mudar({ status: on ? [...f.status, s] : f.status.filter((x) => x !== s) })
 
   return (
-    <div className="flex flex-col max-md:h-[calc(100dvh-11rem-env(safe-area-inset-bottom))] max-md:overflow-hidden">
+    <div className="flex flex-col max-md:h-[calc(100dvh-11.25rem-var(--reserva-inf))] max-md:overflow-hidden">
       <PageHeader compacto titulo="Destinos" descricao={desktop ? 'Os lugares que vocês sonham em conhecer.' : undefined}
         acao={<div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => setNovo(true)}><Plus aria-hidden />Novo destino</Button>

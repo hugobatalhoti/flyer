@@ -1,11 +1,9 @@
-import { Menu } from 'lucide-react'
 import { useEffect } from 'react'
 import { useAtalhosDeNavegacao } from '@/hooks/use-atalhos'
 import { useMeuPerfil } from '@/hooks/use-meu-perfil'
 import { Outlet, useLocation } from 'react-router-dom'
-import { IconButton } from '@/components/IconButton'
 import { Separator } from '@/components/ui/separator'
-import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { completarFotos } from '@/lib/data/fotos'
 import { garantirLembretes } from '@/lib/data/lembretes'
 import { completarCoordenadasDoRoteiro } from '@/lib/data/geocodeRoteiro'
@@ -19,6 +17,7 @@ import { Migalhas } from './Migalhas'
 import { Notificacoes } from './Notificacoes'
 import { PerfilMenu } from './PerfilMenu'
 import { BarraInferior } from './BarraInferior'
+import { SeletorDeSecao } from './SeletorDeSecao'
 import { CampoPesquisa, IconePesquisa, Pesquisa } from './Pesquisa'
 
 export function AppShell() {
@@ -47,21 +46,22 @@ export function AppShell() {
         {/* Três zonas: menu e caminho à esquerda, pesquisa centralizada, ações à direita */}
         <header className="sticky top-0 z-30 grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b bg-background px-3 pt-[env(safe-area-inset-top)] md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)_minmax(0,1fr)] md:px-4">
           <div className="flex min-w-0 items-center gap-2 overflow-hidden">
-            <Hamburguer />
+            {/* Celular: a lupa ocupa o lugar do antigo hambúrguer */}
+            <IconePesquisa className="-ml-1 size-11" />
             <SidebarTrigger aria-label="Abrir ou recolher o menu" className="max-md:hidden" />
             <Separator orientation="vertical" className="mr-1 hidden h-5 sm:block" />
             <Migalhas />
           </div>
           <CampoPesquisa />
           <div className="flex items-center justify-end gap-1">
-            <IconePesquisa />
             <Notificacoes />
-            <PerfilMenu />
+            <div className="max-md:hidden"><PerfilMenu /></div>
           </div>
         </header>
         <Pesquisa />
+        <SeletorDeSecao />
         {/* A chave troca com o modo discreto para os valores serem redesenhados */}
-        <div id="conteudo" key={String(discreto)} className={cheio ? 'w-full flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0' : 'w-full flex-1 px-4 py-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:px-6 md:pb-10 lg:px-8'}>
+        <div id="conteudo" key={String(discreto)} className={cheio ? 'w-full flex-1 pb-[var(--reserva-inf)] md:pb-0' : 'w-full flex-1 px-4 py-6 pb-[calc(var(--reserva-inf)+1.5rem)] md:px-6 md:pb-10 lg:px-8'}>
           <Outlet />
         </div>
       </SidebarInset>
@@ -70,8 +70,3 @@ export function AppShell() {
   )
 }
 
-/** Celular: o ícone de hambúrguer abre o menu completo (inclui o Mapa), que não cabe na barra inferior. */
-function Hamburguer() {
-  const { toggleSidebar } = useSidebar()
-  return <IconButton label="Abrir o menu" onClick={toggleSidebar} className="size-11 md:hidden"><Menu className="size-6" aria-hidden /></IconButton>
-}

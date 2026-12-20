@@ -4,6 +4,7 @@ import { ExpenseFormDialog } from '@/features/gastos/ExpenseForm'
 import { exportarPlanilha } from '@/lib/data/exportarDados'
 import { baixarBackup } from '@/lib/data/backup'
 import { useDiscreto } from '@/lib/privacidade'
+import { cn } from '@/lib/utils'
 import { useAlternarDiscreto } from './BotaoDiscreto'
 import { nav } from './nav'
 import { useEffect, useState } from 'react'
@@ -26,8 +27,8 @@ export function CampoPesquisa() {
     </Button>
   )
 }
-export function IconePesquisa() {
-  return <IconButton label="Pesquisar (Ctrl K)" className="md:hidden" onClick={abrirPesquisa}><Search aria-hidden /></IconButton>
+export function IconePesquisa({ className }: { className?: string }) {
+  return <IconButton label="Pesquisar" className={cn('md:hidden', className)} onClick={abrirPesquisa}><Search aria-hidden /></IconButton>
 }
 
 /** Janela da pesquisa global (Ctrl/Cmd + K): destinos, viagens, metas e gastos. */

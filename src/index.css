@@ -318,10 +318,7 @@
 #conteudo .grid > [data-slot="card"]:nth-child(12){--i:11}
 
 /* ===== Recordações ===== */
-@keyframes lombada-entra { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
-/* Livros: entram em sequência (70 ms) e levantam 6 px no hover (450 ms, sem quique) */
-.lombada { transform-origin: 50% 100%; animation: lombada-entra 700ms cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(min(var(--i, 0), 14) * 70ms); transition: transform 450ms cubic-bezier(.22, 1, .36, 1), opacity 450ms ease, filter 450ms ease; }
-.lombada:hover, .lombada:focus-visible { transform: translateY(-6px); }
+
 
 
 
@@ -336,7 +333,9 @@ html[data-vt] #conteudo { view-transition-name: conteudo; }
 @keyframes vt-entra { from { opacity: 0; transform: translateY(8px); } }
 
 /* ---------- Celular: modais e teclado ---------- */
-:root { --vvh: 100dvh; --kb: 0px; }
+:root { --vvh: 100dvh; --kb: 0px; --reserva-inf: 0px; }
+/* Celular: espaço da barra flutuante de baixo (4,25 rem de barra + 0,75 rem de folga) + área segura do iPhone */
+@media (max-width: 767px) { :root { --reserva-inf: calc(5.25rem + env(safe-area-inset-bottom)); } }
 /* Gaveta do celular: fica sempre inteira na área visível, acima do teclado (variáveis de lib/viewport.ts) */
 .drawer-vv { bottom: var(--kb, 0px) !important; max-height: calc(var(--vvh, 100dvh) - 1rem) !important; }
 /* Rolagem da página travada enquanto há modal aberto */

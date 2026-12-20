@@ -3,7 +3,7 @@ import { supabase } from './data/supabase'
 
 /** Reduz a imagem no navegador para um quadrado de 256 px (JPEG). */
 export async function reduzirImagem(arquivo: File, lado = 256): Promise<Blob> {
-  const bmp = await createImageBitmap(arquivo)
+  const bmp = await createImageBitmap(arquivo).catch(() => { throw new Error('Não consegui abrir essa imagem. Use uma foto em JPG, PNG ou WebP.') })
   const c = document.createElement('canvas')
   c.width = c.height = lado
   const corte = Math.min(bmp.width, bmp.height)
@@ -19,10 +19,14 @@ export async function salvarFotoDePerfil(perfilId: string, arquivo: File): Promi
   const blob = await reduzirImagem(arquivo)
   let url: string
   if (supabase) {
-    const caminho = `${perfilId}.jpg`
-    const { error } = await supabase.storage.from('avatars').upload(caminho, blob, { upsert: true, contentType: 'image/jpeg' })
+    // Nome novo a cada envio: o upload com "upsert" exigiria permissão de leitura no bucket, e assim também some o cache da foto antiga.
+    const caminho = `${perfilId}-${Date.now()}.jpg`
+    const { error } = await supabase.storage.from('avatars').upload(caminho, blob, { contentType: 'image/jpeg' })
     if (error) throw new Error(error.message)
-    url = `${supabase.storage.from('avatars').getPublicUrl(caminho).data.publicUrl}?v=${Date.now()}`
+    url = supabase.storage.from('avatars').getPublicUrl(caminho).data.publicUrl
+    // apaga a foto anterior (se falhar, só sobra um arquivo antigo)
+    const antigo = profiles.all().find((p) => p.id === perfilId)?.avatar_url?.split('/avatars/')[1]?.split('?')[0]
+    if (antigo) void supabase.storage.from('avatars').remove([antigo]).catch(() => {})
   } else url = await comoDataUrl(blob)
   profiles.update(perfilId, { avatar_url: url })
 }

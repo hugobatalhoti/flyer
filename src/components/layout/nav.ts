@@ -12,3 +12,21 @@ export const grupos: NavGrupo[] = [
   { rotulo: 'Histórico', itens: [{ to: '/mapa', label: 'Mapa', icon: Map }, { to: '/recordacoes', label: 'Recordações', icon: BookOpen }] },
 ]
 export const nav: NavItem[] = grupos.flatMap((g) => g.itens)
+
+/**
+ * Celular: as telas se juntam em três seções, cada uma com abas internas.
+ * Visão geral (Visão geral e Metas), Viagens (Viagens e Destinos) e Recordações (Livros e Mapa). O perfil é o quarto item da barra.
+ */
+export type Secao = { id: 'visao' | 'viagens' | 'recordacoes'; to: string; rotulo: string; abas: { to: string; rotulo: string }[] }
+export const secoes: Secao[] = [
+  { id: 'visao', to: '/', rotulo: 'Visão geral', abas: [{ to: '/', rotulo: 'Visão geral' }, { to: '/metas', rotulo: 'Metas' }] },
+  { id: 'viagens', to: '/viagens', rotulo: 'Viagens', abas: [{ to: '/viagens', rotulo: 'Viagens' }, { to: '/destinos', rotulo: 'Destinos' }] },
+  { id: 'recordacoes', to: '/recordacoes', rotulo: 'Recordações', abas: [{ to: '/recordacoes', rotulo: 'Livros' }, { to: '/mapa', rotulo: 'Mapa' }] },
+]
+/** Seção a que o caminho pertence (inclusive as telas de detalhe, como /viagens/123). */
+export function secaoDe(pathname: string): Secao | null {
+  if (pathname === '/') return secoes[0]
+  return secoes.find((s) => s.abas.some((a) => a.to !== '/' && (pathname === a.to || pathname.startsWith(`${a.to}/`)))) ?? null
+}
+/** O caminho é exatamente uma das abas (não é tela de detalhe): só nessas o seletor aparece. */
+export const ehRaizDeAba = (pathname: string) => secoes.some((s) => s.abas.some((a) => a.to === pathname))

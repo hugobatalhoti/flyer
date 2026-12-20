@@ -51,23 +51,34 @@ for (const [nome, vp, touch] of [['celular', { width: 390, height: 844 }, true],
     if (nome === 'celular') {
       confere(await page.locator('nav[aria-label="Navegação principal"]').isVisible(), `${tag}: barra inferior visível`)
       const itens = await page.$$eval('nav[aria-label="Navegação principal"] a', (els) => els.map((e) => ({ t: e.textContent.trim(), h: e.getBoundingClientRect().height })))
-      confere(itens.length === 5 && itens.every((i) => i.h >= 48), `${tag}: 5 itens com 48 px ou mais (${itens.map((i) => i.t).join(', ')})`)
-      confere(await page.getByRole('button', { name: 'Abrir o menu' }).isVisible(), `${tag}: hambúrguer visível`)
-      await page.getByRole('button', { name: 'Abrir o menu' }).click(); await page.waitForTimeout(500)
-      confere(await page.getByRole('link', { name: 'Mapa' }).first().isVisible(), `${tag}: menu do hambúrguer traz o Mapa`)
-      await page.screenshot({ path: join(saida, `${tag}-menu.png`) })
-      await page.keyboard.press('Escape'); await page.waitForTimeout(400)
+      confere(itens.length === 4 && itens.every((i) => i.h >= 48), `${tag}: 4 itens com 48 px ou mais (${itens.map((i) => i.t).join(', ')})`)
+      confere(itens.map((i) => i.t.replace(/^[A-Z]{2}(?=Perfil)/, '')).join('|') === 'Visão geral|Viagens|Recordações|Perfil', `${tag}: itens da barra na ordem combinada`)
+      confere((await page.getByRole('button', { name: 'Abrir o menu' }).count()) === 0, `${tag}: hambúrguer não existe mais`)
+      confere(await page.getByRole('button', { name: 'Pesquisar' }).first().isVisible(), `${tag}: lupa de pesquisa no lugar do hambúrguer`)
+      // o perfil leva a uma tela, não a um modal
+      await page.locator('nav[aria-label="Navegação principal"] a', { hasText: 'Perfil' }).click(); await page.waitForTimeout(700)
+      confere(page.url().includes('/config') && (await page.locator('[role="menu"], [role="dialog"]').count()) === 0, `${tag}: Perfil abre uma tela (sem modal)`)
+      // seletor interno: Viagens | Destinos, Visão geral | Metas, Livros | Mapa
+      for (const [de, aba, vai] of [['#/', 'Metas', '/metas'], ['#/viagens', 'Destinos', '/destinos'], ['#/recordacoes', 'Mapa', '/mapa']]) {
+        await page.goto(`${base}${de}`); await page.waitForTimeout(900)
+        await page.getByRole('tab', { name: aba }).click(); await page.waitForTimeout(700)
+        confere(page.url().includes(vai), `${tag}: seletor leva a ${aba}`)
+        const ativo = await page.locator('nav[aria-label="Navegação principal"] a[aria-current="page"]').innerText()
+        confere(ativo.trim() !== 'Perfil', `${tag}: ${aba} mantém a seção na barra (${ativo.trim()})`)
+      }
     } else {
       confere(!(await page.locator('nav[aria-label="Navegação principal"]').isVisible()), `${tag}: sem barra inferior no desktop`)
       confere(await page.getByRole('button', { name: /recolher o menu/ }).isVisible(), `${tag}: sidebar com gatilho no desktop`)
     }
 
     // ----- menu do perfil: itens movidos para cá
+    if (nome === 'desktop') {
     await page.getByRole('button', { name: /menu do perfil/ }).click(); await page.waitForTimeout(300)
     const menu = await page.locator('[role="menu"]').innerText()
     confere(['Modo discreto', 'Atualizar dados', 'Aparência', 'Configurações'].every((t) => menu.includes(t)), `${tag}: menu do perfil reúne tema, modo discreto e atualizar`)
     await page.screenshot({ path: join(saida, `${tag}-perfil.png`) })
     await page.keyboard.press('Escape')
+    }
 
     // ----- cada tela: sem overflow horizontal
     for (const [r, h] of rotas) {
@@ -78,7 +89,7 @@ for (const [nome, vp, touch] of [['celular', { width: 390, height: 844 }, true],
       if (nome === 'celular' && r === 'destinos') confere(m.sh <= m.ih + 1, `${tag} destinos: sem rolagem vertical (${m.sh}/${m.ih})`)
       if (nome === 'celular' && r === 'mapa') {
         const caixa = await page.locator('[data-zoom]').boundingBox()
-        confere(caixa.width >= vp.width - 1 && caixa.height > vp.height - 64 - 56 - 40, `${tag} mapa: ocupa a tela toda (${Math.round(caixa.width)}x${Math.round(caixa.height)})`)
+        confere(caixa.width >= vp.width - 1 && caixa.height > vp.height - 64 - 68 - 100, `${tag} mapa: ocupa a tela toda (${Math.round(caixa.width)}x${Math.round(caixa.height)})`)
       }
       if (nome === 'celular') {
         const peq = await page.$$eval('main button:not([role="tab"]), main a[href]', (els) => els.filter((e) => e.getClientRects().length && (e.getBoundingClientRect().height < 40 && e.getBoundingClientRect().width < 40)).map((e) => (e.getAttribute('aria-label') ?? e.textContent?.trim() ?? '').slice(0, 30)))
@@ -89,14 +100,22 @@ for (const [nome, vp, touch] of [['celular', { width: 390, height: 844 }, true],
 
     // ----- configurações: abas em largura total, sem rolagem lateral
     await page.goto(`${base}#/config`); await page.waitForTimeout(800)
-    const lista = await page.locator('[role="tablist"]').evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }))
-    confere(lista.sw <= lista.cw + 1, `${tag} config: abas sem rolagem lateral (${lista.sw}/${lista.cw})`)
-    if (nome === 'celular') {
-      const tabs = await page.$$eval('[role="tab"]', (els) => els.map((e) => Math.round(e.getBoundingClientRect().width)))
-      const cortadas = await page.$$eval('[role="tab"] span', (els) => els.filter((e) => e.scrollWidth > e.clientWidth + 0.5).map((e) => e.textContent))
-      confere(cortadas.length === 0, `${tag} config: nenhum rótulo de aba cortado ${cortadas.join(', ')}`)
-      confere(Math.max(...tabs) - Math.min(...tabs) <= 1, `${tag} config: abas com larguras iguais (${tabs.join(', ')})`)
+    if (nome === 'desktop') {
+      const lista = await page.locator('[role="tablist"]').first().evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth }))
+      confere(lista.sw <= lista.cw + 1, `${tag} config: abas sem rolagem lateral (${lista.sw}/${lista.cw})`)
+      await page.getByRole('tab', { name: 'Aparência' }).click(); await page.waitForTimeout(400)
+    } else {
+      confere(await page.getByRole('heading', { name: 'Perfil' }).first().isVisible(), `${tag} config: título Perfil no celular`)
+      confere(await page.getByText('Sair da conta').count() === 0, `${tag} config: modo local sem Sair`)
     }
+    // tema: um controle segmentado (3 opções num só grupo), nunca 3 botões soltos
+    const grupo = page.getByRole('tablist', { name: 'Tema' })
+    confere(await grupo.isVisible() && (await grupo.getByRole('tab').count()) === 3, `${tag} config: tema em controle segmentado com 3 opções`)
+    await grupo.getByRole('tab', { name: 'Escuro' }).click(); await page.waitForTimeout(300)
+    confere(await page.evaluate(() => document.documentElement.classList.contains('dark')), `${tag} config: Escuro aplica o tema`)
+    await grupo.getByRole('tab', { name: 'Claro' }).click(); await page.waitForTimeout(300)
+    await page.screenshot({ path: join(saida, `${tag}-config-tema.png`) })
+    if (tema === 'dark') await grupo.getByRole('tab', { name: 'Escuro' }).click()
     confere(await page.getByRole('button', { name: 'Salvar alterações' }).count() === 0, `${tag} config: no modo local não há troca de senha (sem login)`)
 
     // ----- teclado: modal de registrar gasto

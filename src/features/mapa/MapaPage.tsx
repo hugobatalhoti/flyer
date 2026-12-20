@@ -108,7 +108,7 @@ export function MapaPage() {
         </div>
       ) : (
         // Tela cheia: o mapa ocupa toda a área entre o cabeçalho e a barra inferior, sem cartão nem margem
-        <div className="relative h-[calc(100dvh-4rem-3.5rem-env(safe-area-inset-bottom))] w-full overflow-hidden md:h-[calc(100dvh-4rem)]">
+        <div className="relative h-[calc(100dvh-8.25rem-var(--reserva-inf))] w-full overflow-hidden md:h-[calc(100dvh-4rem)]">
           <MapaMundi lugares={lugares} destaque={destaque} selecionado={selecionado} aoDestacar={setDestaque} aoSelecionar={setSelecionado} />
 
           {desktop ? (

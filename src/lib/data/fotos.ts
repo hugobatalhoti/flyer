@@ -36,10 +36,10 @@ export async function enviarFotoDoDestino(id: string, arquivo: File) {
   const blob = await prepararImagem(arquivo)
   let url: string
   if (supabase) {
-    const caminho = `${id}.webp`
-    const { error } = await supabase.storage.from('destinos').upload(caminho, blob, { upsert: true, contentType: 'image/webp' })
+    const caminho = `${id}-${Date.now()}.webp` // nome novo a cada envio: sem "upsert" (que exigiria permissão de leitura no bucket)
+    const { error } = await supabase.storage.from('destinos').upload(caminho, blob, { contentType: 'image/webp' })
     if (error) throw new Error(error.message)
-    url = `${supabase.storage.from('destinos').getPublicUrl(caminho).data.publicUrl}?v=${Date.now()}`
+    url = supabase.storage.from('destinos').getPublicUrl(caminho).data.publicUrl
   } else url = await comoDataUrl(blob)
   destinations.update(id, { cover_url: url, cover_source: 'upload', cover_attribution: null })
 }
