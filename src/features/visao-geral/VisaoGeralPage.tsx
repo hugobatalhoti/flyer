@@ -106,16 +106,16 @@ export function VisaoGeralPage() {
               </Secao>
               <Separator />
               <Secao>
-                <div className="grid justify-items-start gap-4">
+                <div className="grid justify-items-start gap-4 md:flex md:items-center md:gap-8">
                   <Dado valor={<AnimatedNumber valor={dias > 0 ? dias : 0} formato="inteiro" />} legenda={dias === 0 ? 'começa hoje ou já começou' : dias === 1 ? 'dia para a viagem' : 'dias para a viagem'} />
-                  <Separator className="w-full max-w-xs" />
+                  <div aria-hidden className="h-px w-full max-w-xs bg-border md:h-10 md:w-px md:max-w-none" />
                   <Dado valor={proxima.budget > 0 ? <AnimatedNumber valor={proxima.budget} /> : '—'} legenda={proxima.budget > 0 ? 'orçamento previsto' : 'nenhum orçamento escolhido'} />
-                  {metaDaViagem && <><Separator className="w-full max-w-xs max-md:hidden" /><Dado className="max-md:hidden" valor={<AnimatedNumber valor={progMeta.atual} />} legenda={`guardado, de ${formatarMoeda(progMeta.alvo)}`} /></>}
+                  {metaDaViagem && <><div aria-hidden className="h-px w-full max-w-xs bg-border max-md:hidden md:h-10 md:w-px md:max-w-none" /><Dado className="max-md:hidden" valor={<AnimatedNumber valor={progMeta.atual} />} legenda={`guardado, de ${formatarMoeda(progMeta.alvo)}`} /></>}
                 </div>
               </Secao>
               <Separator />
-              <Secao className="grid max-w-[30rem] gap-4">
-                {metaDaViagem ? (<div className="grid gap-1.5">
+              <Secao className="grid max-w-[30rem] gap-4 md:flex md:max-w-none md:items-center md:gap-8">
+                {metaDaViagem ? (<div className="grid gap-1.5 md:w-[26rem] md:shrink-0">
                   <p className="text-sm text-muted-foreground"><TextoProgresso p={progMeta} />{metaDaViagem.status === 'ativa' && progMeta.situacao === 'atrasada' && <span className="ml-2 inline-flex items-center gap-1 font-medium text-warning"><Clock className="size-3.5" aria-hidden />Atrasada</span>}</p>
                   <ProgressoDaMeta meta={metaDaViagem} p={progMeta} />
                 </div>) : <p className="text-sm text-muted-foreground">Defina uma meta para acompanhar quanto já foi guardado.</p>}
