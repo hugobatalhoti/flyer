@@ -102,9 +102,16 @@ export function VisaoGeralPage() {
               <Secao>
                 <div className="grid justify-items-start gap-4 md:flex md:flex-wrap md:items-center md:gap-x-8 md:gap-y-4">
                   <Dado valor={<AnimatedNumber valor={dias > 0 ? dias : 0} formato="inteiro" />} legenda={dias === 0 ? 'começa hoje ou já começou' : dias === 1 ? 'dia para a viagem' : 'dias para a viagem'} />
-                  <div aria-hidden className="h-px w-full max-w-xs bg-border md:h-10 md:w-px md:max-w-none" />
-                  <Dado valor={proxima.budget > 0 ? <AnimatedNumber valor={proxima.budget} /> : '—'} legenda={proxima.budget > 0 ? 'orçamento previsto' : 'nenhum orçamento escolhido'} />
-                  {metaDaViagem && <><div aria-hidden className="h-px w-full max-w-xs bg-border max-2xl:hidden md:h-10 md:w-px md:max-w-none" /><Dado className="max-2xl:hidden" valor={<AnimatedNumber valor={progMeta.atual} />} legenda={`guardado, de ${formatarMoeda(progMeta.alvo)}`} /></>}
+                  {proxima.budget > 0 ? (<>
+                    <div aria-hidden className="h-px w-full max-w-xs bg-border md:h-10 md:w-px md:max-w-none" />
+                    <Dado valor={<AnimatedNumber valor={proxima.budget} />} legenda="orçamento previsto" />
+                    {metaDaViagem && <><div aria-hidden className="h-px w-full max-w-xs bg-border max-2xl:hidden md:h-10 md:w-px md:max-w-none" /><Dado className="max-2xl:hidden" valor={<AnimatedNumber valor={progMeta.atual} />} legenda={`guardado, de ${formatarMoeda(progMeta.alvo)}`} /></>}
+                  </>) : metaDaViagem && (<>
+                    <div aria-hidden className="h-px w-full max-w-xs bg-border md:h-10 md:w-px md:max-w-none" />
+                    <Dado valor={<AnimatedNumber valor={progMeta.atual} />} legenda={`guardado, de ${formatarMoeda(progMeta.alvo)}`} />
+                    <div aria-hidden className="h-px w-full max-w-xs bg-border md:h-10 md:w-px md:max-w-none" />
+                    <Dado valor={<AnimatedNumber valor={Math.max(0, progMeta.alvo - progMeta.atual)} />} legenda="falta guardar" />
+                  </>)}
                 </div>
               </Secao>
               <Separator />

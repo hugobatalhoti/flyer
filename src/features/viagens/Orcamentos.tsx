@@ -12,7 +12,7 @@ import { EmptyState } from '@/components/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Progress } from '@/components/ui/progress'
+import { cn } from '@/lib/utils'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { compararCategoria, noitesDaViagem, resumoContagens, totalAdicionais, totalCasal, valorPorPessoa } from '@/lib/budgets'
 import { resumoDeHorarios, temHorarios } from '@/lib/horarios'
@@ -27,7 +27,7 @@ import { OrcamentoFormDialog } from './OrcamentoForm'
 
 const nota = (n: number | null) => (n == null ? null : `${String(n).replace('.', ',')}`)
 
-export function Orcamentos({ viagem, gasto }: { viagem: Trip; gasto: number }) {
+export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
   const todos = budgets.useRows().filter((b) => b.trip_id === viagem.id).sort((a, b) => a.created_at.localeCompare(b.created_at))
   const [categoria, setCategoria] = useState<BudgetCategory>('hospedagem')
   const [comparar, setComparar] = useState(false)
@@ -35,9 +35,6 @@ export function Orcamentos({ viagem, gasto }: { viagem: Trip; gasto: number }) {
   const [detalhe, setDetalhe] = useState<Budget>()
   const daCategoria = useMemo(() => todos.filter((b) => b.category === categoria), [todos, categoria])
   const cmp = compararCategoria(daCategoria)
-  const escolhidos = todos.filter((b) => b.chosen)
-  const previsto = viagem.budget
-  const pct = previsto > 0 ? Math.min(100, Math.round((gasto / previsto) * 100)) : 0
   const noites = noitesDaViagem(viagem.start_date, viagem.end_date)
   const podeComparar = daCategoria.length >= 2
 
@@ -45,38 +42,12 @@ export function Orcamentos({ viagem, gasto }: { viagem: Trip; gasto: number }) {
     const antes = todos.filter((o) => o.chosen && o.category === b.category && o.id !== b.id)
     const r = definirEscolha(b, ligar)
     const desfazer = { label: 'Desfazer', onClick: () => desfazerEscolha(r, b.trip_id) }
-    if (ligar) toast.success(`“${b.name}” escolhido.`, { description: antes[0] ? `Substitui “${antes[0].name}”. O previsto da viagem foi atualizado.` : 'O previsto da viagem foi atualizado.', action: desfazer })
-    else toast.info(`Escolha de “${b.name}” removida.`, { description: 'O previsto da viagem foi atualizado.', action: desfazer })
+    if (ligar) toast.success(`“${b.name}” escolhido.`, { description: antes[0] ? `Substitui “${antes[0].name}”.` : undefined, action: desfazer })
+    else toast.info(`Escolha de “${b.name}” removida.`, { action: desfazer })
   }
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-      <Card>
-        <CardHeader>
-          <CardDescription>Previsto contra real · soma dos orçamentos escolhidos</CardDescription>
-          <CardTitle className="text-2xl"><AnimatedNumber valor={gasto} />{previsto > 0 && <span className="text-base font-normal text-muted-foreground"> de {formatarMoeda(previsto)}</span>}</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-2">
-          {previsto > 0 ? (<>
-            <Progress value={pct} aria-label="Orçamento usado" />
-            <p className="text-sm text-muted-foreground">{gasto > previsto ? `Passou ${formatarMoeda(gasto - previsto)} do previsto.` : `${pct}% do previsto. Restam ${formatarMoeda(previsto - gasto)}.`}</p>
-            {escolhidos.length > 0 && (
-              <ul className="grid gap-1.5" aria-label="Orçamentos escolhidos">
-                {escolhidos.map((e) => {
-                  const adic = totalAdicionais(e)
-                  return (
-                    <li key={e.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
-                      <span className="flex min-w-0 items-center gap-2"><Badge variant="secondary">Escolhido</Badge><span className="min-w-0 truncate" title={e.name}>{labels.budgetCategory[e.category]}: {e.name}</span></span>
-                      <span className="text-right"><span className="font-semibold"><AnimatedNumber valor={totalCasal(e)} /></span>{adic > 0 && <span className="block text-xs text-muted-foreground">inclui {formatarMoeda(adic)} em adicionais</span>}</span>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </>) : <p className="text-sm text-muted-foreground">Escolha um orçamento em cada categoria: a soma deles vira o previsto da viagem.</p>}
-        </CardContent>
-      </Card>
-
       <Tabs value={categoria} onValueChange={(v) => { setCategoria(v as BudgetCategory); setComparar(false) }}>
         <TabsList aria-label="Categoria do orçamento" className="w-full justify-start overflow-x-auto [scrollbar-width:none] sm:w-fit [&::-webkit-scrollbar]:hidden">
           {categoriasOrcamento.map((c) => (
@@ -111,13 +82,13 @@ export function Orcamentos({ viagem, gasto }: { viagem: Trip; gasto: number }) {
                 const lista = (itens: string[]) => <ul className="flex flex-wrap gap-1.5">{itens.map((t) => <li key={t} className="max-w-full"><Badge variant="secondary" className="max-w-full" title={t}><span className="truncate">{t}</span></Badge></li>)}</ul>
                 return (
                   <li key={b.id} className="entrada flex min-w-0" style={{ '--i': idx } as React.CSSProperties}>
-                    <Card className="w-full min-w-0 gap-4">
+                    <Card className={cn('w-full min-w-0 gap-4', b.chosen && 'border-success')}>
                       <CardHeader className="gap-1">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex min-w-0 flex-wrap items-center gap-2">
                             <CardTitle className="min-w-0 truncate text-base" title={b.name}>{b.name}</CardTitle>
-                            {b.chosen && <Badge><Check aria-hidden />Escolhido</Badge>}
-                            {podeComparar && cmp.maisBarato === b.id && <Badge variant="success">Mais barato</Badge>}
+                            {b.chosen && <Badge variant="success"><Check aria-hidden />Escolhido</Badge>}
+                            {podeComparar && cmp.maisBarato === b.id && <Badge variant="secondary">Mais barato</Badge>}
                           </div>
                           <MenuOrcamento b={b} aoEditar={() => setForm({ aberto: true, orc: b })} aoDuplicar={() => { const novo = duplicarOrcamento(b); toast.success('Orçamento duplicado.'); setForm({ aberto: true, orc: novo }) }} />
                         </div>
@@ -183,7 +154,7 @@ function MenuOrcamento({ b, aoEditar, aoDuplicar }: { b: Budget; aoEditar: () =>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir “{b.name}”?</AlertDialogTitle>
-            <AlertDialogDescription>{b.chosen ? 'Ele está escolhido: o previsto da viagem será recalculado.' : 'Esta alternativa será apagada.'}</AlertDialogDescription>
+            <AlertDialogDescription>{b.chosen ? 'Ele está escolhido e deixa de contar na viagem.' : 'Esta alternativa será apagada.'}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
