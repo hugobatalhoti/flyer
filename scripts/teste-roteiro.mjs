@@ -1,0 +1,52 @@
+// Roteiro de Curitiba no navegador (Edge). Uso: node scripts/teste-roteiro.mjs <url> <pasta-capturas> [light|dark] [celular|desktop]
+import { chromium } from 'playwright-core'
+const [base, saida, tema = 'dark', tam = 'desktop'] = process.argv.slice(2)
+const cel = tam === 'celular'
+const browser = await chromium.launch({ channel: 'msedge' })
+const ctx = await browser.newContext({ viewport: cel ? { width: 360, height: 780 } : { width: 1440, height: 900 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', hasTouch: cel })
+await ctx.addInitScript((t) => { if (!localStorage.getItem('flyer-tema')) localStorage.setItem('flyer-tema', t) }, tema)
+const page = await ctx.newPage()
+const erros = []
+page.on('console', (m) => m.type() === 'error' && !/script tag|Failed to load resource/.test(m.text()) && erros.push(m.text()))
+page.on('pageerror', (e) => erros.push(String(e)))
+const foto = (n, cheia = true) => page.screenshot({ path: `${saida}/roteiro-${tam}-${tema}-${n}.png`, fullPage: cheia })
+const falhar = (m) => { throw new Error(m) }
+const dialogo = () => page.locator('[role=dialog]:has(form)').last()
+
+await page.goto(`${base}#/viagens`); await page.waitForTimeout(800)
+await page.getByRole('button', { name: /Nova viagem/ }).first().click()
+await dialogo().getByLabel('País').click()
+await page.getByPlaceholder('Buscar país…').fill('Brasil'); await page.getByRole('option', { name: /Brasil/ }).first().click()
+await dialogo().getByLabel('Lugar').fill('Curitiba').catch(async () => { await dialogo().getByRole('combobox', { name: /Lugar|lugar/ }).click() })
+await dialogo().getByLabel('Nome da viagem').fill('Curitiba')
+await dialogo().getByLabel('Período').click(); await page.waitForTimeout(300)
+const cal = page.locator('[data-slot=calendar] select')
+await cal.nth(0).selectOption('2'); await cal.nth(1).selectOption('2027'); await page.waitForTimeout(200)
+await page.locator('td[data-day="2027-03-26"] button').first().click(); await page.locator('td[data-day="2027-03-29"] button').first().click()
+await page.getByRole('button', { name: 'Concluir' }).click(); await page.waitForTimeout(250)
+await dialogo().getByRole('button', { name: 'Salvar' }).click()
+await page.waitForTimeout(1500)
+await page.getByRole('link', { name: /Curitiba/ }).first().click()
+await page.waitForURL(/viagens\//)
+await page.getByRole('tab', { name: 'Roteiro' }).click()
+await page.getByText('Parque Barigui: ver as capivaras').waitFor({ timeout: 10000 })
+const titulos = await page.locator('main h3, main [data-slot=card-title]').allInnerTexts()
+console.log('• cartões:', titulos.filter((t) => /^Dia \d/.test(t)).join(' | '))
+if ((await page.getByText(/^Dia \d ·/).count()) !== 4) falhar('o roteiro deveria ter 4 dias')
+await page.getByText('Fora do horário').count().then((n) => console.log('• avisos "Fora do horário":', n))
+await foto('4-dias')
+// hospedagem
+await page.getByRole('button', { name: 'Informar' }).click()
+await page.locator('#hosp-nome').fill('Hotel Centro'); await page.locator('#hosp-end').fill('Rua XV de Novembro, Curitiba')
+await foto('hospedagem-popover', false)
+await page.getByRole('button', { name: 'Salvar' }).click()
+await page.waitForFunction(() => /Localizada no mapa/.test(document.body.innerText), null, { timeout: 25000 }).then(() => console.log('• hospedagem localizada'), () => console.log('• hospedagem NÃO localizada (rede?)'))
+// menu do dia e ordenação
+await page.getByRole('button', { name: 'Opções do dia 2' }).click(); await page.waitForTimeout(200)
+await foto('menu-dia', false)
+await page.keyboard.press('Escape')
+// ideias
+await page.getByRole('button', { name: /Ideias \(sem dia\)/ }).click(); await page.waitForTimeout(300)
+await foto('ideias')
+console.log(erros.length ? 'ERROS: ' + erros.join('\n') : '✓ sem erros de console')
+await browser.close()

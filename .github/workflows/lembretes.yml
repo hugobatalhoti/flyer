@@ -1,0 +1,19 @@
+name: Lembretes de contagem regressiva
+# Só é necessário se o seu projeto Supabase NÃO tiver pg_cron (a migration tenta agendar sozinha).
+# Roda todo dia às 11h UTC (8h em Brasília) e chama a função gerar_lembretes() do banco.
+# A função é idempotente: chamar mais de uma vez no dia não duplica nada.
+on:
+  schedule: [{ cron: "0 11 * * *" }]
+  workflow_dispatch:
+jobs:
+  lembretes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Gerar lembretes
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Secrets SUPABASE_URL e SUPABASE_SERVICE_KEY não configurados: nada a fazer."; exit 0; fi
+          curl --fail --silent --show-error -X POST "$URL/rest/v1/rpc/gerar_lembretes" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}'

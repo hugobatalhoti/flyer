@@ -1,0 +1,38 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Chaves e segredos
+.env
+.env.*
+!.env.example
+capturas
+
+# Dados pessoais e scripts locais (não publicar)
+supabase/restaurar-dados.sql
+supabase/limpar-tudo.sql
+supabase/tudo-junto.sql
+scripts/notificar.ps1
+flyer-backup-*.json
+.claude/
