@@ -60,14 +60,14 @@ export function RecordacoesPage() {
 
   return (
     <>
-      <PageHeader titulo="Recordações" descricao="A biblioteca de memórias de vocês: um livro para cada lugar que visitaram."
+      <PageHeader semFolga titulo="Recordações" descricao="A biblioteca de memórias de vocês: um livro para cada lugar que visitaram."
         acao={<Button onClick={() => setCriando(true)} className="max-md:hidden"><Plus aria-hidden />Nova história</Button>} />
       <Carregavel>
-        <div className="mb-6 grid grid-cols-3 gap-3 sm:max-w-md">
+        <dl className="mb-6 grid grid-cols-3 divide-x sm:max-w-md">
           {[['Histórias', todos.length], ['Fotos', fotos.length], ['Lugares', lugares]].map(([r, v]) => (
-            <div key={r as string} className="rounded-lg border p-3"><p className="text-xs leading-5 text-muted-foreground">{r}</p><p className="text-2xl font-semibold tabular-nums"><AnimatedNumber valor={v as number} formato="inteiro" /></p></div>
+            <div key={r as string} className="px-4 first:pl-0"><dt className="text-xs leading-5 text-muted-foreground">{r}</dt><dd className="text-2xl font-semibold tabular-nums"><AnimatedNumber valor={v as number} formato="inteiro" /></dd></div>
           ))}
-        </div>
+        </dl>
 
         {(pais || lugar) && (
           <p className="mb-4 flex flex-wrap items-center gap-2 text-sm">

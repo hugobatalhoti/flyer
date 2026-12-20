@@ -48,7 +48,7 @@ export function ViagensPage() {
                       <Link to={`/viagens/${t.id}`} className="block rounded-xl">
                         <Card className="gap-0 py-0 transition-colors hover:bg-accent/50">
                           <CardContent className="flex gap-3 p-3 sm:gap-4">
-                            <CapaDaViagem viagem={t} tamanho="card" zoom={false} className="h-28 w-[88px] shrink-0 self-start rounded-lg md:h-auto md:min-h-28 md:w-32 md:self-stretch" />
+                            <CapaDaViagem viagem={t} tamanho="card" zoom={false} className="min-h-28 w-[88px] shrink-0 self-stretch rounded-lg md:w-32" />
                             <div className="grid min-w-0 flex-1 content-between gap-3 py-0.5">
                               <div className="grid gap-1.5 pr-9">
                                 {/* Nome, país, divisor e data na mesma linha. O divisor é a borda esquerda da data e o bloco fica recortado: se a data descer, o divisor sobra fora da vista, nunca sozinho. */}

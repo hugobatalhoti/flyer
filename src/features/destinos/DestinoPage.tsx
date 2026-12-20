@@ -43,8 +43,8 @@ export function DestinoPage() {
           <PageHeader titulo={rotuloLugar(destino)} descricao={labels.destinationStatus[destino.status]}
             acao={desktop ? <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="size-10" /> : undefined} />
           <div className="grid items-start gap-5 md:grid-cols-[minmax(0,22rem)_minmax(0,38rem)] md:justify-start md:gap-8">
-          <figure data-destino-detalhe className="relative min-w-0 max-md:w-fit max-md:mx-auto">
-            <DestinoCapa destino={destino} zoom={false} prioridade nomeTransicao={nomeDaCapa(destino.id)} className="aspect-[4/5] w-full rounded-xl border max-md:mx-auto max-md:h-[44dvh] max-md:w-auto max-md:max-w-full" />
+          <figure data-destino-detalhe className="relative min-w-0">
+            <DestinoCapa destino={destino} zoom={false} prioridade nomeTransicao={nomeDaCapa(destino.id)} className="aspect-[4/5] w-full rounded-xl border max-md:aspect-auto max-md:h-[44dvh]" />
             {!desktop && <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="absolute top-2 right-2 size-11 bg-background/70 backdrop-blur" />}
             {destino.cover_attribution && <figcaption className="mt-1.5 text-xs text-muted-foreground">{destino.cover_attribution}</figcaption>}
           </figure>

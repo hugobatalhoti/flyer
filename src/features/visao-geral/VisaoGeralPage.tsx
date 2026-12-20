@@ -50,7 +50,7 @@ function MetaResumo({ meta }: { meta: Goal }) {
   const status = meta.status === 'concluida' ? 'concluida' : p.situacao
   return (
     <li className="flex gap-3 rounded-lg border p-3 sm:gap-4 sm:p-4">
-      <CapaDaMeta meta={meta} tamanho="mini" zoom={false} className="size-12 shrink-0 rounded-md sm:size-16 sm:rounded-lg" alt="" />
+      <CapaDaMeta meta={meta} tamanho="mini" zoom={false} className="min-h-16 w-14 shrink-0 self-stretch rounded-md sm:w-20 sm:rounded-lg" alt="" />
       <div className="grid min-w-0 flex-1 content-start gap-3">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"><span className="min-w-0 font-medium">{meta.title}</span><SituacaoBadge situacao={status} /></div>
         <ProgressoDaMeta meta={meta} p={p} />
@@ -86,13 +86,13 @@ export function VisaoGeralPage() {
 
   return (
     <>
-      <PageHeader titulo={`Olá, ${nome || 'vocês'}`} acao={<RegistrarGasto tripId={proxima?.id} />} />
+      <PageHeader semFolga titulo={`Olá, ${nome || 'vocês'}`} acao={<RegistrarGasto tripId={proxima?.id} />} />
       <Carregavel>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card className="entrada gap-0 overflow-hidden py-0 lg:col-span-2" style={entrada(0)}>
-            {proxima ? (<div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(16rem,24rem)]">
-              <div className="p-3 lg:order-2 lg:pl-0"><CapaDaViagem viagem={proxima} tamanho="banner" prioridade zoom={false} className="h-36 w-full rounded-lg sm:h-40 lg:h-full lg:min-h-64" /></div>
-              <div className="min-w-0 lg:order-1">
+            {proxima ? (<div className="grid lg:grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)]">
+              <div className="p-3 lg:pr-0"><CapaDaViagem viagem={proxima} tamanho="banner" prioridade zoom={false} className="h-36 w-full rounded-lg sm:h-40 lg:h-full lg:min-h-64" /></div>
+              <div className="min-w-0">
               <Secao>
                 <Titulo icone={Luggage}>Próxima viagem</Titulo>
                 <div className="mt-3 flex items-center gap-3"><Flag code={proxima.country_code} className="h-6 w-8" /><div><CardTitle className="text-xl">{proxima.name}</CardTitle><p className="text-sm text-muted-foreground">{rotuloDaViagem(proxima, destinations.all())} · {nomePais(proxima.country_code)}</p></div></div>

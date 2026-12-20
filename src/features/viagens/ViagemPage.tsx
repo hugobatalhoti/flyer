@@ -46,8 +46,7 @@ export function ViagemPage() {
             <Button variant="ghost" size="sm" asChild className="-ml-3 mb-2 max-md:hidden"><Link to="/viagens"><ArrowLeft aria-hidden />Viagens</Link></Button>
             <PageHeader titulo={viagem.name} descricao={`${formatarData(viagem.start_date)} a ${formatarData(viagem.end_date)} · ${labels.tripStatus[viagem.status]}`} resumo={`${formatarData(viagem.start_date)} a ${formatarData(viagem.end_date)} · ${labels.tripStatus[viagem.status]}`}
               acao={<div className="flex items-center gap-2"><IconButton label="Editar ou excluir viagem" variant="outline" onClick={() => setEditando(true)}><MoreHorizontal aria-hidden /></IconButton><RegistrarGasto tripId={viagem.id} /></div>} />
-            {/* Metas: escondidas no celular por enquanto */}
-            <div className="max-md:hidden"><MetaDaViagem viagem={viagem} /></div>
+            <MetaDaViagem viagem={viagem} />
 
             <Tabs defaultValue={viagem.status === 'concluida' || viagem.start_date <= hojeISO() ? 'gastos' : 'orcamento'} className="min-w-0 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
               <TabsList className="mb-4 h-auto w-full justify-start overflow-x-auto [scrollbar-width:none] max-md:mb-2 max-md:grid max-md:shrink-0 max-md:grid-cols-4 max-md:overflow-visible sm:w-fit [&::-webkit-scrollbar]:hidden" aria-label="Seções da viagem">

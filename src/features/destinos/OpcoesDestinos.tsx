@@ -73,7 +73,7 @@ function Conteudo({ r, mudar, paises }: { r: Rascunho; mudar: (p: Partial<Rascun
  * Um único botão (três pontos) com tudo de visualização, ordem e filtros.
  * Celular: folha de baixo com [Aplicar] e [Limpar]. Desktop: popover ancorado no botão (mesmos botões).
  */
-export function OpcoesDestinos({ visao, aoVisao, f, aoFiltros, paises }: { visao: Visao; aoVisao: (v: Visao) => void; f: FiltrosDestinos; aoFiltros: (p: Partial<FiltrosDestinos>) => void; paises: string[] }) {
+export function OpcoesDestinos({ visao, aoVisao, f, aoFiltros, paises, flutuante }: { flutuante?: boolean; visao: Visao; aoVisao: (v: Visao) => void; f: FiltrosDestinos; aoFiltros: (p: Partial<FiltrosDestinos>) => void; paises: string[] }) {
   const desktop = useDesktop()
   const [aberto, setAberto] = useState(false)
   const atual: Rascunho = { visao, ordem: f.ordem, mostrar: mostrarDe(f.status), pais: f.pais, mes: f.mes }
@@ -89,7 +89,7 @@ export function OpcoesDestinos({ visao, aoVisao, f, aoFiltros, paises }: { visao
     </div>
   )
   const gatilho = (
-    <Button type="button" variant="outline" size="icon" aria-label={alterado ? 'Visualização, ordem e filtros (alterados)' : 'Visualização, ordem e filtros'} className="relative size-11 shrink-0 md:size-9" onClick={desktop ? undefined : () => abrir(true)}>
+    <Button type="button" variant="outline" size="icon" aria-label={alterado ? 'Visualização, ordem e filtros (alterados)' : 'Visualização, ordem e filtros'} className={cn('relative size-11 shrink-0 md:size-9', flutuante && 'size-12 rounded-full bg-background shadow-lg')} onClick={desktop ? undefined : () => abrir(true)}>
       <MoreHorizontal aria-hidden />
       {alterado && <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-foreground ring-2 ring-background" />}
     </Button>

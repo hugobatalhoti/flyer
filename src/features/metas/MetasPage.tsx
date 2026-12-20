@@ -25,7 +25,7 @@ export function MetasPage() {
         ) : (
           <Tabs defaultValue="ativa">
             <TabsList className="mb-4 grid w-full grid-cols-3 sm:inline-flex sm:w-fit">
-              {abas.map((a) => <TabsTrigger key={a.valor} value={a.valor} className="max-sm:px-2">{a.rotulo}<Badge variant="secondary" className="ml-1.5">{todas.filter((m) => m.status === a.valor).length}</Badge></TabsTrigger>)}
+              {abas.map((a) => <TabsTrigger key={a.valor} value={a.valor} className="max-sm:px-2">{a.rotulo}<Badge variant="secondary" className="ml-1.5 max-sm:hidden">{todas.filter((m) => m.status === a.valor).length}</Badge></TabsTrigger>)}
             </TabsList>
             {abas.map((a) => {
               const lista = todas.filter((m) => m.status === a.valor)

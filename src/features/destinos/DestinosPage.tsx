@@ -132,14 +132,19 @@ export function DestinosPage() {
   return (
     <div ref={raiz} className="flex flex-col max-md:h-[calc(100dvh-var(--topo)-3rem-var(--reserva-inf))] max-md:overflow-hidden">
       <PageHeader compacto titulo="Destinos" descricao={desktop ? 'Os lugares que vocês sonham em conhecer.' : undefined}
-        acao={<div className="flex w-full items-center justify-between gap-2 md:w-auto md:justify-end"><Button className="max-md:h-11" onClick={() => setNovo(true)}><Plus aria-hidden />Novo destino</Button>{lista.length > 0 && <OpcoesDestinos visao={visao} aoVisao={setVisao} f={f} aoFiltros={mudar} paises={paises} />}</div>} />
+        acao={<div className="flex items-center justify-end gap-2 max-md:hidden"><Button onClick={() => setNovo(true)}><Plus aria-hidden />Novo destino</Button>{lista.length > 0 && <OpcoesDestinos visao={visao} aoVisao={setVisao} f={f} aoFiltros={mudar} paises={paises} />}</div>} />
       <Carregavel>
         {lista.length === 0 ? (
           <EmptyState icone={Compass} titulo="Lista de desejos vazia" texto="Adicione os lugares que sonham em conhecer." acao={<Button variant="outline" onClick={() => setNovo(true)}>Adicionar o primeiro</Button>} />
         ) : visiveis.length === 0 ? (
           <EmptyState icone={SearchX} titulo="Nenhum destino com esses filtros" texto={f.status.length === 0 ? 'Por padrão só aparecem os destinos ativos. Marque “Visitado” em Status para ver os que já conheceram.' : 'Ajuste ou limpe os filtros para ver mais destinos.'} acao={nFiltros > 0 ? <Button variant="outline" onClick={() => mudar({ status: [], pais: "todos", mes: "todos" })}>Limpar filtros</Button> : undefined} />
-        ) : visao === 'quadro' ? <div className="min-h-0 flex-1"><Quadro lista={visiveis} carrossel={!desktop} /></div> : <div data-rolagem className="min-h-0 flex-1 max-md:overflow-y-auto"><Lista lista={visiveis} /></div>}
+        ) : visao === 'quadro' ? <div className="min-h-0 flex-1 max-md:pb-[4.5rem]"><Quadro lista={visiveis} carrossel={!desktop} /></div> : <div data-rolagem className="min-h-0 flex-1 max-md:overflow-y-auto"><Lista lista={visiveis} /></div>}
       </Carregavel>
+      {/* Celular: o botão flutuante de Viagens, com os filtros ao lado */}
+      <div className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4rem+0.75rem)] left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 md:hidden">
+        <Button className="h-12 gap-2 rounded-full px-6 shadow-lg" onClick={() => setNovo(true)}><Plus aria-hidden />Novo destino</Button>
+        {lista.length > 0 && <OpcoesDestinos flutuante visao={visao} aoVisao={setVisao} f={f} aoFiltros={mudar} paises={paises} />}
+      </div>
       <DestinoFormDialog aberto={novo} aoMudar={setNovo} />
     </div>
   )

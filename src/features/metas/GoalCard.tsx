@@ -69,10 +69,11 @@ export function GoalCard({ meta }: { meta: Goal }) {
   const [detalhes, setDetalhes] = useState(false)
   const status = meta.status === 'concluida' ? 'concluida' : p.situacao
   return (
-    <Card className="h-full">
-      <CardHeader>
-        <div className="flex items-start gap-3 sm:gap-4">
-          <CapaDaMeta meta={meta} tamanho="mini" zoom={false} className="size-12 shrink-0 rounded-md sm:size-16 sm:rounded-lg" alt="" />
+    <Card className="h-full flex-row gap-0 overflow-hidden py-0">
+      <div className="w-20 shrink-0 p-3 pr-0 sm:w-28"><CapaDaMeta meta={meta} tamanho="card" zoom={false} className="h-full min-h-24 w-full rounded-lg" alt="" /></div>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 py-5">
+      <CardHeader className="px-4 sm:px-5">
+        <div className="flex items-start gap-2">
           <div className="grid min-w-0 flex-1 gap-1">
             <p className="text-xs font-medium text-muted-foreground">{meta.kind === 'quantidade' ? 'Meta do casal · quantidade' : 'Meta do casal'}</p>
             <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +88,7 @@ export function GoalCard({ meta }: { meta: Goal }) {
           {meta.kind === 'quantidade' ? `Viagens de ${meta.year}` : meta.deadline ? `Prazo: ${formatarData(meta.deadline)}` : 'Sem prazo'}
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-3">
+      <CardContent className="flex flex-1 flex-col gap-3 px-4 sm:px-5">
         <ProgressoDaMeta meta={meta} p={p} />
         <div>
           <p className="text-sm font-medium"><TextoProgresso p={p} /></p>
@@ -102,6 +103,7 @@ export function GoalCard({ meta }: { meta: Goal }) {
           {meta.trip_id && <Button variant="ghost" asChild><Link to={`/viagens/${meta.trip_id}`}>Ver viagem</Link></Button>}
         </div>
       </CardContent>
+      </div>
       <ContributionFormDialog aberto={aporte} aoMudar={setAporte} meta={meta} />
       <GoalFormDialog aberto={editar} aoMudar={setEditar} meta={meta} />
       <GoalDetails meta={meta} aberto={detalhes} aoMudar={setDetalhes} aoEditar={() => (setDetalhes(false), setEditar(true))} />
