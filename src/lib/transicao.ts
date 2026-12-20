@@ -33,7 +33,7 @@ export function abrirDestinoComTransicao(e: MouseEvent<HTMLElement>, id: string,
   e.preventDefault()
   const capa = e.currentTarget.closest('li, tr')?.querySelector<HTMLElement>('[data-capa]')
   void pagina().catch(() => undefined).then(() => {
-    if (capa) capa.style.viewTransitionName = nomeDaCapa(id)
+    if (capa) { capa.style.viewTransitionName = nomeDaCapa(id); capa.style.setProperty('view-transition-class', 'capa') }
     voltandoPara = id
     const t = transicionar(() => flushSync(() => navegar(`/destinos/${id}`)))
     void t.finished.finally(() => { if (capa) capa.style.viewTransitionName = '' })

@@ -17,7 +17,7 @@ export function DestinoCapa({ destino, className, zoom = true, nomeTransicao, pr
   const url = destino.cover_url && reduzida?.de === destino.cover_url ? reduzida.para : destino.cover_url
   const ok = url && falhou !== url
   return (
-    <div data-capa style={nomeTransicao ? { viewTransitionName: nomeTransicao } : undefined} className={cn('relative overflow-hidden bg-muted', className)}>
+    <div data-capa style={nomeTransicao ? ({ viewTransitionName: nomeTransicao, viewTransitionClass: 'capa' } as React.CSSProperties) : undefined} className={cn('relative overflow-hidden bg-muted', className)}>
       {ok ? (
         <img src={url!} alt={`Foto de ${destino.place}, ${nomePais(destino.country_code)}`} loading={prioridade ? 'eager' : 'lazy'} decoding="async" referrerPolicy="no-referrer" onError={() => { const p = proximaResolucao(url!); if (p) setReduzida({ de: destino.cover_url!, para: p }); else setFalhou(url) }}
           className={cn('size-full object-cover', zoom && 'transition-transform duration-300 ease-out group-focus-within/capa:scale-105 group-hover/capa:scale-105 motion-reduce:transition-none motion-reduce:group-hover/capa:scale-100 motion-reduce:group-focus-within/capa:scale-100')} />

@@ -33,7 +33,7 @@ export function DestinoPage() {
   useEffect(() => { marcarRetornoParaLista() }, [])
 
   return (
-    <div className="max-md:flex max-md:h-[calc(100dvh-var(--topo)-3rem-var(--reserva-inf))] max-md:flex-col max-md:overflow-hidden">
+    <div>
     <Carregavel>
       {!destino ? (
         <EmptyState icone={TicketsPlane} titulo="Destino não encontrado" texto="Ele pode ter sido excluído." acao={<Button variant="outline" asChild><Link to="/destinos">Voltar aos destinos</Link></Button>} />
@@ -42,19 +42,19 @@ export function DestinoPage() {
           <Button variant="ghost" size="sm" asChild className="-ml-3 mb-2 max-md:hidden"><Link to="/destinos" onClick={(e) => voltarParaDestinosComTransicao(e, navegar)}><ArrowLeft aria-hidden />Destinos</Link></Button>
           <PageHeader titulo={rotuloLugar(destino)} descricao={labels.destinationStatus[destino.status]}
             acao={desktop ? <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="size-10" /> : undefined} />
-          <div className="grid items-start gap-6 max-md:min-h-0 max-md:flex-1 max-md:grid-rows-[auto_minmax(0,1fr)] max-md:gap-3 lg:grid-cols-2 lg:gap-8">
+          <div className="grid items-start gap-5 md:grid-cols-[minmax(0,22rem)_minmax(0,38rem)] md:justify-start md:gap-8">
           <figure data-destino-detalhe className="relative min-w-0 max-md:w-fit max-md:mx-auto">
-            <DestinoCapa destino={destino} zoom={false} prioridade nomeTransicao={nomeDaCapa(destino.id)} className="aspect-[4/5] w-full rounded-xl border max-md:mx-auto max-md:h-[36dvh] max-md:w-auto max-md:max-w-full md:max-w-sm" />
+            <DestinoCapa destino={destino} zoom={false} prioridade nomeTransicao={nomeDaCapa(destino.id)} className="aspect-[4/5] w-full rounded-xl border max-md:mx-auto max-md:h-[44dvh] max-md:w-auto max-md:max-w-full" />
             {!desktop && <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="absolute top-2 right-2 size-11 bg-background/70 backdrop-blur" />}
             {destino.cover_attribution && <figcaption className="mt-1.5 text-xs text-muted-foreground">{destino.cover_attribution}</figcaption>}
           </figure>
-          <Tabs defaultValue="detalhes" className="min-w-0 max-md:flex max-md:min-h-0 max-md:flex-col">
-            <TabsList className="mb-4 max-md:mb-2 max-md:w-full max-md:shrink-0">
+          <Tabs defaultValue="detalhes" className="min-w-0">
+            <TabsList className="mb-4 max-md:mb-2 max-md:w-full">
               <TabsTrigger value="detalhes" className="min-h-11 md:min-h-0">Detalhes</TabsTrigger>
               <TabsTrigger value="passagens" className="min-h-11 md:min-h-0">Passagens{alertas.length > 0 && <Badge variant="secondary" className="ml-1.5">{alertas.length}</Badge>}</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="detalhes" className="max-md:min-h-0 max-md:overflow-y-auto">
+            <TabsContent value="detalhes">
               <Card>
                 <CardContent className="grid gap-4">
                   <div className="flex items-center gap-3"><Flag code={destino.country_code} className="h-5 w-7" /><span>{rotuloLugar(destino)}, {nomePais(destino.country_code)}</span></div>
@@ -68,7 +68,7 @@ export function DestinoPage() {
               </Card>
             </TabsContent>
 
-            <TabsContent value="passagens" className="grid gap-4 max-md:min-h-0 max-md:content-start max-md:overflow-y-auto">
+            <TabsContent value="passagens" className="grid gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="max-w-xl text-sm text-muted-foreground">Registrem os preços que encontrarem. O app não consulta companhias aéreas sozinho: ele guarda o histórico e avisa quando um preço bate a meta.</p>
                 <Button onClick={() => setNovoAlerta(true)}><Plus aria-hidden />Novo alerta</Button>
