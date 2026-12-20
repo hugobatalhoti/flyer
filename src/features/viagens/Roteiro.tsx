@@ -165,7 +165,7 @@ function HospedagemPopover({ viagem, nomePadrao }: { viagem: Trip; nomePadrao: s
   const rotulo = h.ponto ? 'Localizada no mapa' : situacao === 'buscando' ? 'Localizando…' : h.nome || h.endereco ? 'Ainda sem localização no mapa' : ''
   return (
     <Card>
-      <CardContent className="flex flex-wrap items-center justify-between gap-3">
+      <CardContent className="flex flex-wrap items-center justify-start gap-x-6 gap-y-3">
         <div className="flex min-w-0 items-start gap-3">
           <Hotel className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0">

@@ -32,12 +32,12 @@ export function ViagensPage() {
   return (
     <>
       <PageHeader titulo="Viagens" descricao="Cada viagem reúne gastos, orçamento, roteiro e checklist."
-        acao={<Button className="max-md:h-11 max-md:w-full" onClick={() => setNovo(true)}><Plus aria-hidden />Nova viagem</Button>} />
+        acao={<Button className="max-md:hidden" onClick={() => setNovo(true)}><Plus aria-hidden />Nova viagem</Button>} />
       <Carregavel>
         {lista.length === 0 ? (
           <EmptyState icone={Luggage} titulo="Nenhuma viagem por aqui" texto="Crie a primeira viagem para registrar gastos, roteiro e metas." acao={<Button variant="outline" onClick={() => setNovo(true)}>Criar viagem</Button>} />
         ) : (
-          <div className="grid gap-8">
+          <div className="grid gap-8 max-md:pb-20">
             {[['Próximas', proximas], ['Passadas', passadas]].map(([titulo, itens]) => (itens as Trip[]).length > 0 && (
               <section key={titulo as string} aria-labelledby={`s-${titulo}`}>
                 <h2 id={`s-${titulo}`} className="mb-3 text-sm font-medium text-muted-foreground">{titulo as string}</h2>
@@ -50,15 +50,17 @@ export function ViagensPage() {
                             <div className="flex items-start gap-3 pr-11">
                               <Flag code={t.country_code} className="mt-1 h-5 w-7 shrink-0" />
                               <div className="grid min-w-0 flex-1 gap-1">
-                                <p className="text-base leading-7 font-semibold">{t.name}</p>
+                                <p className="text-base leading-7 font-semibold">{t.name}<span className="font-normal text-muted-foreground">, {nomePais(t.country_code)}</span></p>
                                 <p className="flex items-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground"><CalendarDays className="size-4 shrink-0" aria-hidden />{periodoCompacto(t.start_date, t.end_date)}</p>
-                                <p className="text-sm text-muted-foreground">{nomePais(t.country_code)}</p>
                               </div>
                             </div>
                             <div className="grid gap-1.5">
-                              <div className="flex items-baseline justify-between gap-3 text-sm"><span className="text-muted-foreground">Gasto</span><Badge variant="secondary">{labels.tripStatus[t.status]}</Badge></div>
-                              <p className="text-sm font-medium whitespace-nowrap tabular-nums"><AnimatedNumber valor={gasto} />{t.budget > 0 && <span className="font-normal text-muted-foreground"> de <AnimatedNumber valor={t.budget} /></span>}</p>
-                              {t.budget > 0 && <Progress value={Math.min(100, (gasto / t.budget) * 100)} aria-label="Gasto em relação ao previsto" className="h-1.5" />}
+                              <p className="text-sm text-muted-foreground">Gasto</p>
+                              <div className="flex items-center justify-between gap-3">
+                                <p className="min-w-0 text-sm font-medium whitespace-nowrap tabular-nums"><AnimatedNumber valor={gasto} />{t.budget > 0 && <span className="font-normal text-muted-foreground"> de <AnimatedNumber valor={t.budget} /></span>}</p>
+                                <Badge variant="secondary" className="shrink-0">{labels.tripStatus[t.status]}</Badge>
+                              </div>
+                              {t.budget > 0 && <Progress value={Math.min(100, (gasto / t.budget) * 100)} aria-label="Gasto em relação ao previsto" />}
                             </div>
                           </CardContent>
                         </Card>
@@ -72,6 +74,7 @@ export function ViagensPage() {
           </div>
         )}
       </Carregavel>
+      <Button className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4rem+0.75rem)] left-1/2 z-30 h-12 -translate-x-1/2 gap-2 rounded-full px-6 shadow-lg md:hidden" onClick={() => setNovo(true)}><Plus aria-hidden />Nova viagem</Button>
       <TripFormDialog aberto={!!editando} aoMudar={(a) => !a && setEditando(undefined)} trip={editando} />
       <TripFormDialog aberto={aberto} aoMudar={(a) => { if (!a) { setNovo(false); if (destinoParam) setParams({}) } }} destinoId={destinoParam} />
     </>

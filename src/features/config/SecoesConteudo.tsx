@@ -19,7 +19,6 @@ import { atualizarTudo } from '@/lib/data/atualizar'
 import { baixarBackup } from '@/lib/data/backup'
 import { exportarPlanilha } from '@/lib/data/exportarDados'
 import { destinations, expenses, profiles, trips, useStatus } from '@/lib/data/store'
-import { definirDiscreto, useDiscreto } from '@/lib/privacidade'
 import { currencies, type Currency, type Profile } from '@/lib/types'
 import { AcessoCard } from './AcessoCard'
 import { EditorDeFoto } from './EditorDeFoto'
@@ -112,19 +111,6 @@ export function NotificacoesSecao() {
       </CardContent>
     </Card>
   </>)
-}
-
-export function PrivacidadeSecao() {
-  const eu = useMeuPerfil()
-  const discreto = useDiscreto()
-  return (
-    <Card>
-      <CardHeader><CardTitle>Privacidade</CardTitle></CardHeader>
-      <CardContent>
-        <Preferencia id="discreto" titulo="Ocultar valores" texto="Esconde os valores em R$ nas telas (aparecem como •,••). Também fica no olho do topo." valor={discreto} aoMudar={(v) => { definirDiscreto(v); if (eu) profiles.update(eu.id, { hide_values: v }) }} />
-      </CardContent>
-    </Card>
-  )
 }
 
 export function DadosSecao() {

@@ -18,7 +18,7 @@ const nota = (n: number | null) => (n == null ? 'Sem nota' : `${String(n).replac
 const cinza = '[&_[data-slot=progress-indicator]]:!bg-muted-foreground'
 
 /** Barra fina proporcional ao maior valor da linha: cinza, e na cor da marca só para o melhor. */
-const Barra = ({ pct, melhor, rotulo }: { pct: number; melhor: boolean; rotulo: string }) => <Progress value={pct} aria-label={rotulo} className={`mt-1.5 ml-auto h-1 w-full ${melhor ? '' : cinza}`} />
+const Barra = ({ pct, melhor, rotulo }: { pct: number; melhor: boolean; rotulo: string }) => <Progress value={pct} aria-label={rotulo} className={`mt-1.5 ml-auto w-full ${melhor ? '' : cinza}`} />
 
 export function ComparacaoOrcamentos({ orcamentos, categoria, viagem, aoVoltar }: { orcamentos: Budget[]; categoria: BudgetCategory; viagem: Trip; aoVoltar: () => void }) {
   const c = compararCategoria(orcamentos)

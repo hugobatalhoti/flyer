@@ -68,27 +68,6 @@ export function LivroPage() {
           </div>
         </header>
 
-        {/* História */}
-        <section aria-labelledby="titulo-historia" className="mt-12 border-t pt-8 md:mt-16 md:pt-10">
-          <h2 id="titulo-historia" className="mb-5 text-center text-sm font-medium text-muted-foreground">A história</h2>
-          {paragrafos.length > 0 ? (
-            <div className="selecionavel mx-auto grid max-w-[34rem] gap-5 font-serif text-lg leading-8 text-pretty md:text-xl md:leading-9">
-              {paragrafos.map((p, i) => <p key={i} className={i === 0 ? 'whitespace-pre-line first-letter:float-left first-letter:mr-2 first-letter:text-5xl first-letter:leading-[0.9] first-letter:font-semibold' : 'whitespace-pre-line'}>{p}</p>)}
-            </div>
-          ) : (
-            <div className="grid justify-items-center gap-3 py-6 text-center">
-              <BookText className="size-6 text-muted-foreground" aria-hidden />
-              <p className="max-w-xs text-sm text-muted-foreground">Ainda não contaram esta história. Abra o menu ⋯ e escolha História para escrever.</p>
-            </div>
-          )}
-          {passeios.length > 0 && (
-            <div className="mx-auto mt-8 grid max-w-[34rem] gap-2">
-              <h3 className="text-sm font-medium text-muted-foreground">O que fizeram</h3>
-              <ul className="flex flex-wrap gap-2">{passeios.map((p) => <li key={p} className="rounded-full border px-3 py-1 text-sm">{p}</li>)}</ul>
-            </div>
-          )}
-        </section>
-
         {/* Fotos */}
         <section aria-labelledby="titulo-fotos" className="mt-12 border-t pt-8 md:mt-16 md:pt-10"
           onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setArrastando(true) } }}
@@ -108,6 +87,27 @@ export function LivroPage() {
             ) : desktop ? <GradeEditorial fotos={fotos} aoAbrir={setAberta} /> : <CarrosselDeFotos fotos={fotos} aoAbrir={setAberta} />}
             {arrastando && <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-2xl border-2 border-dashed border-foreground/60 bg-background/80 text-lg font-medium">Solte as fotos para colocar no livro</div>}
           </div>
+        </section>
+
+        {/* História */}
+        <section aria-labelledby="titulo-historia" className="mt-12 border-t pt-8 md:mt-16 md:pt-10">
+          <h2 id="titulo-historia" className="mb-5 text-center text-sm font-medium text-muted-foreground">A história</h2>
+          {paragrafos.length > 0 ? (
+            <div className="selecionavel mx-auto grid max-w-[34rem] gap-5 font-serif text-lg leading-8 text-pretty md:text-xl md:leading-9">
+              {paragrafos.map((p, i) => <p key={i} className={i === 0 ? 'whitespace-pre-line first-letter:float-left first-letter:mr-2 first-letter:text-5xl first-letter:leading-[0.9] first-letter:font-semibold' : 'whitespace-pre-line'}>{p}</p>)}
+            </div>
+          ) : (
+            <div className="grid justify-items-center gap-3 py-6 text-center">
+              <BookText className="size-6 text-muted-foreground" aria-hidden />
+              <p className="max-w-xs text-sm text-muted-foreground">Ainda não contaram esta história. Abra o menu ⋯ e escolha História para escrever.</p>
+            </div>
+          )}
+          {passeios.length > 0 && (
+            <div className="mx-auto mt-8 grid max-w-[34rem] gap-2">
+              <h3 className="text-sm font-medium text-muted-foreground">O que fizeram</h3>
+              <ul className="flex flex-wrap gap-2">{passeios.map((p) => <li key={p} className="rounded-full border px-3 py-1 text-sm">{p}</li>)}</ul>
+            </div>
+          )}
         </section>
 
         {/* A viagem */}

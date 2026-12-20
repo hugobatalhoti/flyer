@@ -278,6 +278,8 @@ export async function iniciar() {
   addEventListener('online', () => (setStatus({ online: true }), void sincronizar()))
   addEventListener('offline', () => setStatus({ online: false }))
   addEventListener('focus', () => void sincronizar())
+  // o iOS (app instalado) nem sempre dispara "focus" ao voltar para o app: visibilitychange cobre esse caso
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void sincronizar() })
   setInterval(() => void sincronizar(), 60_000)
   void sincronizar()
 }
@@ -353,10 +355,13 @@ export function aoEntrar() {
   return sincronizar()
 }
 
-/** Notificações em tempo real (Supabase Realtime, disponível no plano gratuito). */
+/** Mudanças em tempo real (Supabase Realtime, plano gratuito): qualquer alteração do parceiro dispara uma sincronização. As tabelas precisam estar na publicação (migração 20261228000001); sem isso o app continua atualizando ao abrir, ao focar e a cada minuto. */
 let canal = false
 function assinarRealtime() {
   if (!supabase || canal) return
   canal = true
-  supabase.channel('flyer-notificacoes').on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => void sincronizar()).subscribe()
+  let espera: ReturnType<typeof setTimeout> | undefined
+  const logo = () => { clearTimeout(espera); espera = setTimeout(() => void sincronizar(), 400) } // junta rajadas de mudanças numa só
+  // um canal por tabela: se uma ainda não estiver na publicação, só ela fica sem tempo real
+  for (const t of tableNames) supabase.channel(`flyer-${t}`).on('postgres_changes', { event: '*', schema: 'public', table: t }, logo).subscribe()
 }

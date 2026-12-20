@@ -26,7 +26,7 @@ export function MetaDaViagem({ viagem }: { viagem: Trip }) {
     return (
       <>
         <Card className="mb-4">
-          <CardContent className="flex flex-wrap items-center justify-between gap-3">
+          <CardContent className="flex flex-wrap items-center justify-start gap-x-6 gap-y-3">
             <div className="flex items-start gap-3">
               <Target className="mt-0.5 size-5 text-muted-foreground" aria-hidden />
               <div>
@@ -84,7 +84,7 @@ function Cartao({ meta, viagem }: { meta: Goal; viagem: Trip }) {
     <>
       <Card className="mb-4" aria-label="Meta do casal para a viagem">
         <CardContent className="grid gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-2">
             <div className="flex flex-wrap items-center gap-2"><Target className="size-5 text-muted-foreground" aria-hidden /><p className="font-medium">Meta do casal</p><SituacaoBadge situacao={situacao} /></div>
             <div className="flex items-center gap-1">
               <Button variant="ghost" onClick={() => setHistorico(true)}><History aria-hidden />Histórico</Button>
@@ -93,7 +93,7 @@ function Cartao({ meta, viagem }: { meta: Goal; viagem: Trip }) {
             </div>
           </div>
           <ProgressoDaMeta meta={meta} p={p} />
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-sm">
+          <div className="flex flex-wrap items-baseline justify-start gap-x-6 gap-y-1 text-sm">
             <div>
               <p className="font-medium"><TextoProgresso p={p} /></p>
               <DivisaoDaMeta meta={meta} viagem={viagem} total={p.alvo} />

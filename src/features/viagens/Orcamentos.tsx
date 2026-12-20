@@ -91,7 +91,7 @@ export function Orcamentos({ viagem, gasto }: { viagem: Trip; gasto: number }) {
         <ComparacaoOrcamentos orcamentos={daCategoria} categoria={categoria} viagem={viagem} aoVoltar={() => setComparar(false)} />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-2">
             <p className="text-sm text-muted-foreground">{categoria === 'pacote' ? 'Pacotes cobrem passeios, ingressos e até a viagem inteira. Dá para escolher vários: eles se somam.' : `Escolha uma alternativa de ${labels.budgetCategory[categoria].toLowerCase()}: só uma conta no previsto.`}</p>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setComparar(true)} disabled={!podeComparar} title={podeComparar ? undefined : 'Cadastre pelo menos 2 orçamentos nesta categoria para comparar'}><Scale aria-hidden />Comparar</Button>

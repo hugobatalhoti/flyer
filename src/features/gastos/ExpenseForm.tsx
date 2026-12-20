@@ -8,12 +8,14 @@ import { ConfirmDelete } from '@/components/ConfirmDelete'
 import { FormDate, FormInput, FormSelect } from '@/components/FormFields'
 import { IconButton } from '@/components/IconButton'
 import { lerNumero, numeroValido } from '@/components/Money'
+import { FolhaInferior } from '@/components/FolhaInferior'
 import { ResponsiveDialog, RodapeForm } from '@/components/ResponsiveDialog'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from '@/components/ui/form'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
+import { useDesktop } from '@/hooks/use-media-query'
 import { usePeople } from '@/hooks/use-people'
 import { buscarCotacao } from '@/lib/cambio'
 import { expenses, notificarParceiro, salvarComprovante, trips, urlComprovante } from '@/lib/data/store'
@@ -37,6 +39,17 @@ type Valores = z.infer<typeof schema>
 type Props = { aberto: boolean; aoMudar: (a: boolean) => void; tripId?: string; gasto?: Expense }
 
 export function ExpenseFormDialog(props: Props) {
+  const desktop = useDesktop()
+  const titulo = props.gasto ? 'Editar gasto' : 'Registrar gasto'
+  if (!desktop) {
+    return (
+      <FolhaInferior aberto={props.aberto} aoFechar={() => props.aoMudar(false)} titulo={titulo}
+        esquerda={<Button type="button" variant="ghost" className="h-11" onClick={() => props.aoMudar(false)}>Cancelar</Button>}
+        direita={<Button type="submit" form="form-gasto" variant="ghost" className="h-11 font-semibold">Salvar</Button>}>
+        {props.aberto && <Formulario {...props} mobile aoFechar={() => props.aoMudar(false)} />}
+      </FolhaInferior>
+    )
+  }
   return (
     <ResponsiveDialog aberto={props.aberto} aoMudar={props.aoMudar} titulo={props.gasto ? 'Editar gasto' : 'Registrar gasto'} descricao="O básico é valor, categoria e quem pagou. O resto é preenchido sozinho.">
       {props.aberto && <Formulario {...props} aoFechar={() => props.aoMudar(false)} />}
@@ -44,7 +57,7 @@ export function ExpenseFormDialog(props: Props) {
   )
 }
 
-function Formulario({ tripId, gasto, aoFechar }: Props & { aoFechar: () => void }) {
+function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () => void; mobile?: boolean }) {
   const pessoas = usePeople()
   const todas = trips.useRows()
   const inicial = gasto?.trip_id ?? tripId ?? viagemAtiva(todas, hojeISO())?.id ?? ''
@@ -108,7 +121,7 @@ function Formulario({ tripId, gasto, aoFechar }: Props & { aoFechar: () => void 
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(salvar)} className="grid gap-4" noValidate>
+      <form id={mobile ? 'form-gasto' : undefined} onSubmit={form.handleSubmit(salvar)} className="grid gap-4" noValidate>
         <FormInput control={form.control} name="amount" label={`Valor (${moeda})`} inputMode="decimal" autoFocus />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormSelect control={form.control} name="category" label="Categoria" options={Object.entries(labels.category).map(([valor, rotulo]) => ({ valor, rotulo }))} />
@@ -157,17 +170,23 @@ function Formulario({ tripId, gasto, aoFechar }: Props & { aoFechar: () => void 
           </CollapsibleContent>
         </Collapsible>
 
-        <RodapeForm className="justify-between">
-          {gasto ? (
-            <ConfirmDelete titulo="Excluir este gasto?" descricao="Esta ação não pode ser desfeita." aoConfirmar={() => { expenses.remove(gasto.id); aoFechar() }}>
-              <Button type="button" variant="outline">Excluir</Button>
-            </ConfirmDelete>
-          ) : <span />}
-          <div className="flex gap-2">
-            <Button type="button" variant="ghost" onClick={aoFechar}>Cancelar</Button>
-            <Button type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting && <Loader2 className="animate-spin" aria-hidden />}Salvar</Button>
-          </div>
-        </RodapeForm>
+        {mobile ? (gasto && (
+          <ConfirmDelete titulo="Excluir este gasto?" descricao="Esta ação não pode ser desfeita." aoConfirmar={() => { expenses.remove(gasto.id); aoFechar() }}>
+            <Button type="button" variant="outline" className="h-11 w-full">Excluir gasto</Button>
+          </ConfirmDelete>
+        )) : (
+          <RodapeForm className="justify-between">
+            {gasto ? (
+              <ConfirmDelete titulo="Excluir este gasto?" descricao="Esta ação não pode ser desfeita." aoConfirmar={() => { expenses.remove(gasto.id); aoFechar() }}>
+                <Button type="button" variant="outline">Excluir</Button>
+              </ConfirmDelete>
+            ) : <span />}
+            <div className="flex gap-2">
+              <Button type="button" variant="ghost" onClick={aoFechar}>Cancelar</Button>
+              <Button type="submit" disabled={form.formState.isSubmitting}>{form.formState.isSubmitting && <Loader2 className="animate-spin" aria-hidden />}Salvar</Button>
+            </div>
+          </RodapeForm>
+        )}
       </form>
     </Form>
   )

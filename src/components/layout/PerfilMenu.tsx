@@ -1,4 +1,4 @@
-import { CircleHelp, CloudOff, Download, Loader2, LogOut, Monitor, Moon, RefreshCw, Settings, Sun } from 'lucide-react'
+import { CircleHelp, DatabaseBackup, LogOut, Moon, Settings, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,28 +8,16 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAuth } from '@/lib/auth'
-import { atualizarTudo } from '@/lib/data/atualizar'
-import { exportarPlanilha } from '@/lib/data/exportarDados'
-import { supabaseConfigurado } from '@/lib/data/supabase'
-import { useStatus } from '@/lib/data/store'
+import { baixarBackup } from '@/lib/data/backup'
 import { AtalhosDialog } from './AtalhosDialog'
 
-const temas = [['light', 'Claro', Sun], ['dark', 'Escuro', Moon], ['system', 'Sistema', Monitor]] as const
-const item = 'min-h-11 gap-3 px-3 py-2.5 md:min-h-0'
+const item = 'min-h-10 gap-3 px-3 py-2'
 
-/** Menu do perfil (só a foto no header): conta, aparência, configurações, atalhos, exportar e sair. */
+/** Menu do perfil (desktop): conta, aparência (claro/escuro), configurações, ajuda, cópia dos dados e sair. */
 export function PerfilMenu() {
   const { nome, email, modoLocal, sair, pessoa } = useAuth()
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
   const [atalhos, setAtalhos] = useState(false)
-  const [girando, setGirando] = useState(false)
-  const { pendentes, online, sincronizando } = useStatus()
-  async function atualizar() {
-    setGirando(true)
-    try { await atualizarTudo() } finally { setGirando(false) }
-  }
-  const sync = !supabaseConfigurado ? null : !online ? { Icone: CloudOff, texto: pendentes ? `Offline, ${pendentes} pendente${pendentes > 1 ? 's' : ''}` : 'Offline' } : sincronizando ? { Icone: Loader2, texto: 'Sincronizando' } : pendentes ? { Icone: RefreshCw, texto: `${pendentes} pendente${pendentes > 1 ? 's' : ''}` } : null
-
   return (
     <>
       <DropdownMenu>
@@ -43,27 +31,25 @@ export function PerfilMenu() {
           </TooltipTrigger>
           <TooltipContent>Perfil</TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end" sideOffset={8} className="w-[min(18rem,calc(100vw-1rem))] p-2">
+        <DropdownMenuContent align="end" sideOffset={8} className="w-[min(19rem,calc(100vw-1rem))] p-2">
           <DropdownMenuLabel className="flex items-center gap-3 px-3 py-3 font-normal">
-            <PessoaAvatar person={pessoa ?? 'hugo'} className="size-10" />
+            <PessoaAvatar person={pessoa ?? 'hugo'} className="size-11" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{nome}</p>
+              <p className="truncate text-sm font-semibold">{nome}</p>
               <p className="truncate text-xs text-muted-foreground">{email ?? 'Modo local, sem login'}</p>
             </div>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <div className="grid gap-2 px-3 py-2 text-sm">
-            <span className="flex items-center gap-3"><Moon className="size-4 text-muted-foreground" aria-hidden />Aparência</span>
-            <Segmentado rotulo="Aparência" valor={(theme ?? 'light') as 'light' | 'dark' | 'system'} aoMudar={setTheme} opcoes={temas.map(([v, rotulo, Icone]) => ({ valor: v, rotulo, icone: <Icone aria-hidden /> }))} />
+          <div className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+            <span className="font-medium">Aparência</span>
+            <Segmentado className="w-[11.5rem] shrink-0" rotulo="Aparência" valor={resolvedTheme === 'dark' ? 'dark' : 'light'} aoMudar={setTheme}
+              opcoes={[{ valor: 'light', rotulo: 'Claro', icone: <Sun aria-hidden /> }, { valor: 'dark', rotulo: 'Escuro', icone: <Moon aria-hidden /> }]} />
           </div>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className={item} disabled={girando} onSelect={(e) => { e.preventDefault(); void atualizar() }}><RefreshCw className={girando ? 'animate-spin' : ''} aria-hidden />Atualizar dados</DropdownMenuItem>
-          {sync && <p role="status" className="flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground"><sync.Icone className={`size-3.5 ${sincronizando ? 'animate-spin' : ''}`} aria-hidden />{sync.texto}</p>}
-          <DropdownMenuSeparator />
           <DropdownMenuItem asChild className={item}><Link to="/config"><Settings aria-hidden />Configurações</Link></DropdownMenuItem>
-          <DropdownMenuItem className={item} onSelect={() => setAtalhos(true)}><CircleHelp aria-hidden />Atalhos e ajuda</DropdownMenuItem>
-          <DropdownMenuItem className={item} onSelect={() => void exportarPlanilha()}><Download aria-hidden />Exportar planilha</DropdownMenuItem>
-          {!modoLocal && <><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" className={item} onSelect={() => void sair()}><LogOut aria-hidden />Sair</DropdownMenuItem></>}
+          <DropdownMenuItem className={item} onSelect={() => setAtalhos(true)}><CircleHelp aria-hidden />Ajuda e atalhos</DropdownMenuItem>
+          <DropdownMenuItem className={item} onSelect={baixarBackup}><DatabaseBackup aria-hidden />Baixar cópia dos meus dados</DropdownMenuItem>
+          {!modoLocal && <><DropdownMenuSeparator /><DropdownMenuItem variant="destructive" className={item} onSelect={() => void sair()}><LogOut aria-hidden />Sair da conta</DropdownMenuItem></>}
         </DropdownMenuContent>
       </DropdownMenu>
       <AtalhosDialog aberto={atalhos} aoMudar={setAtalhos} />

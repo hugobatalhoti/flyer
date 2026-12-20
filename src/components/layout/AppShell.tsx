@@ -10,7 +10,7 @@ import { completarCoordenadasDoRoteiro } from '@/lib/data/geocodeRoteiro'
 import { migrarLugares } from '@/lib/data/migrarLugares'
 import { semearRoteiroCuritiba } from '@/lib/data/roteiroSeed'
 import { sincronizarStatusDestinos, sincronizarStatusNoServidor } from '@/lib/data/statusDestinos'
-import { destinations, trips } from '@/lib/data/store'
+import { destinations, profiles, trips } from '@/lib/data/store'
 import { definirDiscreto, useDiscreto } from '@/lib/privacidade'
 import { AppSidebar } from './AppSidebar'
 import { Migalhas, VoltarMobile } from './Migalhas'
@@ -20,7 +20,7 @@ import { BarraInferior } from './BarraInferior'
 import { SeletorDeSecao } from './SeletorDeSecao'
 import { OfertaPush } from './OfertaPush'
 import { PuxarParaAtualizar } from './PuxarParaAtualizar'
-import { BotaoDiscreto } from './BotaoDiscreto'
+import { BotaoAtualizar } from './BotaoAtualizar'
 import { BotaoRegistrarGasto } from './BotaoRegistrarGasto'
 
 export function AppShell() {
@@ -29,7 +29,8 @@ export function AppShell() {
   const cheio = useLocation().pathname === '/mapa' // o mapa ocupa a tela toda, sem margem
   const perfil = useMeuPerfil()
   // o modo discreto do perfil (guardado no servidor) vale em qualquer aparelho
-  useEffect(() => { if (perfil) definirDiscreto(perfil.hide_values) }, [perfil?.id, perfil?.hide_values]) // eslint-disable-line react-hooks/exhaustive-deps
+  // "Ocultar valores" não tem mais botão na interface: quem tinha ligado volta a ver os valores
+  useEffect(() => { definirDiscreto(false); if (perfil?.hide_values) profiles.update(perfil.id, { hide_values: false }) }, [perfil?.id, perfil?.hide_values]) // eslint-disable-line react-hooks/exhaustive-deps
   // Reforço do agendamento diário: ao abrir o app, garante os lembretes de contagem regressiva
   useEffect(() => { const t = setTimeout(() => void garantirLembretes(), 1500); return () => clearTimeout(t) }, [])
   // Status dos destinos acompanha as viagens (idempotente): roda ao abrir e sempre que viagens ou destinos mudam
@@ -55,7 +56,7 @@ export function AppShell() {
             <Migalhas />
           </div>
           <div className="flex items-center justify-end gap-1 max-md:gap-2">
-            <BotaoDiscreto />
+            <BotaoAtualizar />
             <Notificacoes />
             <BotaoRegistrarGasto />
             <div className="max-md:hidden"><PerfilMenu /></div>

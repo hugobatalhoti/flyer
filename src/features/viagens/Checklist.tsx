@@ -53,7 +53,7 @@ export function Checklist({ viagem }: { viagem: Trip }) {
                 <p className="text-sm font-medium text-muted-foreground">{c.rotulo}</p>
                 <p className="text-4xl font-semibold tracking-tight tabular-nums">{c.p.pct}%</p>
                 <p className="text-sm text-muted-foreground">{c.p.feitos} de {c.p.total} {c.p.total === 1 ? 'item' : 'itens'}</p>
-                <Progress value={c.p.pct} aria-label={`Progresso: ${c.rotulo}`} className={`h-1.5 ${c.cor ?? ''}`} />
+                <Progress value={c.p.pct} aria-label={`Progresso: ${c.rotulo}`} className={c.cor ?? ''} />
                 <p className="text-sm text-muted-foreground">{c.p.faltam === 0 && c.p.total > 0 ? 'Tudo pronto' : `faltam ${c.p.faltam}`}</p>
               </div>
             </div>

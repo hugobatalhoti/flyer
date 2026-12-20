@@ -35,7 +35,7 @@ export function Migalhas() {
     trilha.push({ rotulo: secao === 'config' && mobile ? 'Perfil' : (nomes[secao] ?? 'Visão geral'), to: id ? `/${secao}` : undefined })
     if (id) trilha.push({ rotulo: (secao === 'config' ? tituloConfig(id) : secao === 'viagens' ? viagens.find((t) => t.id === id)?.name : secao === 'recordacoes' ? livros.find((m) => m.id === id)?.title : ((d) => (d ? rotuloLugar(d) : undefined))(dests.find((x) => x.id === id))) ?? '…' })
   }
-  if (mobile) return <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight">{trilha.length ? trilha[trilha.length - 1].rotulo : 'Visão geral'}</h1>
+  if (mobile) return <h1 className="ml-6 min-w-0 truncate text-xl font-semibold tracking-tight">{trilha.length ? trilha[trilha.length - 1].rotulo : 'Visão geral'}</h1>
   return (
     <Breadcrumb className="min-w-0">
       <BreadcrumbList className="flex-nowrap">

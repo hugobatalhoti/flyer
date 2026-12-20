@@ -1,10 +1,8 @@
-import { Activity, ArrowRight, ChevronDown, CalendarDays, Clock, Flag as FlagIcon, ListChecks, Luggage, Plane, Receipt, Target } from 'lucide-react'
+import { Activity, ArrowRight, CalendarDays, Clock, Flag as FlagIcon, ListChecks, Luggage, Plane, Receipt, Target } from 'lucide-react'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { TextoProgresso } from '@/features/metas/GoalCard'
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { useDesktop } from '@/hooks/use-media-query'
+import { CardRecolhivel } from '@/components/CardRecolhivel'
 import { Flag, nomePais } from '@/components/Flag'
 import { PageHeader } from '@/components/PageHeader'
 import { PessoaAvatar } from '@/components/PessoaAvatar'
@@ -37,21 +35,15 @@ function Secao({ children, className = '' }: { children: React.ReactNode; classN
 function Titulo({ icone: Icone, children }: { icone: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>; children: React.ReactNode }) {
   return <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Icone className="size-4" aria-hidden />{children}</h2>
 }
-/** Linha de dado: rótulo e legenda à esquerda, valor à direita (nunca quebra nem passa da largura). */
-function Linha({ rotulo, valor, detalhe, className = '' }: { rotulo: string; valor: React.ReactNode; detalhe?: string; className?: string }) {
+/** Dado em destaque com a legenda colada, tudo alinhado à esquerda: "96 dias para a viagem". */
+function Dado({ valor, legenda, className = '' }: { valor: React.ReactNode; legenda: string; className?: string }) {
   return (
-    <div className={`flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0 ${className}`}>
-      <div className="min-w-0">
-        <p className="text-sm font-medium">{rotulo}</p>
-        {detalhe && <p className="mt-0.5 text-xs text-muted-foreground">{detalhe}</p>}
-      </div>
-      <p className="shrink-0 text-right text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">{valor}</p>
+    <div className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-0 ${className}`}>
+      <p className="text-3xl font-semibold tracking-tight whitespace-nowrap tabular-nums">{valor}</p>
+      <p className="text-sm text-muted-foreground">{legenda}</p>
     </div>
   )
 }
-
-const chaveAtividade = (pessoa: string | null) => `flyer-secao:${pessoa ?? 'local'}:atividade-recente`
-function lidoAtividade(pessoa: string | null): boolean | null { try { const v = localStorage.getItem(chaveAtividade(pessoa)); return v === '1' ? true : v === '0' ? false : null } catch { return null } }
 
 function MetaResumo({ meta }: { meta: Goal }) {
   const p = useGoalProgress(meta)
@@ -76,9 +68,7 @@ const diaCurto = (d: string, hoje: string) => {
 }
 
 export function VisaoGeralPage() {
-  const { nome, pessoa: euPessoa } = useAuth()
-  const desktop = useDesktop()
-  const [atividadeAberta, setAtividadeAberta] = useState(() => lidoAtividade(euPessoa) ?? desktop)
+  const { nome } = useAuth()
   const pessoas = usePeople()
   const viagens = trips.useRows()
   const gastos = expenses.useRows()
@@ -116,21 +106,20 @@ export function VisaoGeralPage() {
               </Secao>
               <Separator />
               <Secao>
-                <div className="divide-y">
-                  <Linha rotulo="Dias restantes" valor={<AnimatedNumber valor={dias > 0 ? dias : 0} formato="inteiro" />} detalhe={dias === 0 ? 'começa hoje ou já começou' : dias === 1 ? 'dia para a viagem' : 'dias para a viagem'} />
-                  <Linha rotulo="Orçamento previsto" valor={proxima.budget > 0 ? <AnimatedNumber valor={proxima.budget} /> : '—'} detalhe={proxima.budget > 0 ? 'soma dos orçamentos escolhidos' : 'nenhum orçamento escolhido'} />
-                  <Linha className="max-md:hidden" rotulo="Valor guardado" valor={metaDaViagem ? <AnimatedNumber valor={progMeta.atual} /> : '—'} detalhe={metaDaViagem ? `de ${formatarMoeda(progMeta.alvo)}` : 'sem meta'} />
+                <div className="grid justify-items-start gap-4">
+                  <Dado valor={<AnimatedNumber valor={dias > 0 ? dias : 0} formato="inteiro" />} legenda={dias === 0 ? 'começa hoje ou já começou' : dias === 1 ? 'dia para a viagem' : 'dias para a viagem'} />
+                  <Separator className="w-full max-w-xs" />
+                  <Dado valor={proxima.budget > 0 ? <AnimatedNumber valor={proxima.budget} /> : '—'} legenda={proxima.budget > 0 ? 'orçamento previsto' : 'nenhum orçamento escolhido'} />
+                  {metaDaViagem && <><Separator className="w-full max-w-xs max-md:hidden" /><Dado className="max-md:hidden" valor={<AnimatedNumber valor={progMeta.atual} />} legenda={`guardado, de ${formatarMoeda(progMeta.alvo)}`} /></>}
                 </div>
               </Secao>
               <Separator />
-              <Secao className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:flex-nowrap">
-                <div className="min-w-0 flex-1 max-md:hidden">
-                  {metaDaViagem ? (<div className="grid gap-1.5">
-                    <ProgressoDaMeta meta={metaDaViagem} p={progMeta} />
-                    <p className="text-sm text-muted-foreground"><TextoProgresso p={progMeta} />{metaDaViagem.status === 'ativa' && progMeta.situacao === 'atrasada' && <span className="ml-2 inline-flex items-center gap-1 font-medium text-warning"><Clock className="size-3.5" aria-hidden />Atrasada</span>}</p>
-                  </div>) : <p className="text-sm text-muted-foreground">Defina uma meta para acompanhar quanto já foi guardado.</p>}
-                </div>
-                <Button variant="outline" asChild className="ml-auto"><Link to={`/viagens/${proxima.id}`}>Abrir viagem<ArrowRight aria-hidden /></Link></Button>
+              <Secao className="grid max-w-[30rem] gap-4">
+                {metaDaViagem ? (<div className="grid gap-1.5">
+                  <p className="text-sm text-muted-foreground"><TextoProgresso p={progMeta} />{metaDaViagem.status === 'ativa' && progMeta.situacao === 'atrasada' && <span className="ml-2 inline-flex items-center gap-1 font-medium text-warning"><Clock className="size-3.5" aria-hidden />Atrasada</span>}</p>
+                  <ProgressoDaMeta meta={metaDaViagem} p={progMeta} />
+                </div>) : <p className="text-sm text-muted-foreground">Defina uma meta para acompanhar quanto já foi guardado.</p>}
+                <div><Button variant="outline" asChild><Link to={`/viagens/${proxima.id}`}>Abrir viagem<ArrowRight aria-hidden /></Link></Button></div>
               </Secao>
             </>) : (
               <Secao>
@@ -181,9 +170,7 @@ export function VisaoGeralPage() {
             </Secao>
           </Card>
 
-          <Card className="entrada gap-0 py-0" style={entrada(3)}>
-            <Secao><Titulo icone={ListChecks}>Checklist{proxima ? ` · ${proxima.name}` : ''}</Titulo></Secao>
-            <Separator />
+          <CardRecolhivel id="visao-checklist" className="entrada" style={entrada(3)} icone={ListChecks} titulo={`Checklist${proxima ? ` · ${proxima.name}` : ''}`} resumo={proxima && itensViagem.length > 0 ? `${g.feitos} de ${g.total} itens` : undefined}>
             {!proxima || itensViagem.length === 0 ? (
               <Secao><p className="text-sm text-muted-foreground">{proxima ? 'O checklist desta viagem está vazio.' : 'Sem viagem para acompanhar.'} {proxima && <Link to={`/viagens/${proxima.id}`} className="font-medium text-foreground underline underline-offset-4">Montar checklist</Link>}</p></Secao>
             ) : (<>
@@ -200,7 +187,7 @@ export function VisaoGeralPage() {
                 </Secao>
               </>)}
             </>)}
-          </Card>
+          </CardRecolhivel>
 
           <Link to="/acerto" aria-label="Saldo entre vocês: abrir o acerto de contas" className="entrada block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring" style={entrada(4)}>
             <Card className="h-full gap-0 py-0 transition-colors hover:bg-accent/40">
@@ -212,19 +199,12 @@ export function VisaoGeralPage() {
                 <p className="mt-3 text-xs text-muted-foreground">Total gasto nas viagens: <span className="font-medium text-foreground tabular-nums">{formatarMoeda(totalGasto(gastos))}</span></p>
               </Secao>
               <Separator />
-              <Secao className="flex items-center justify-between py-3 text-sm font-medium sm:py-3">Ver acerto de contas<ArrowRight className="size-4" aria-hidden /></Secao>
+              <Secao className="flex items-center gap-2 py-3 text-sm font-medium sm:py-3">Ver acerto de contas<ArrowRight className="size-4" aria-hidden /></Secao>
             </Card>
           </Link>
 
-          <Card className="entrada gap-0 py-0 lg:col-span-2" style={entrada(5)}>
-          <Collapsible open={atividadeAberta} onOpenChange={(v) => { setAtividadeAberta(v); try { localStorage.setItem(chaveAtividade(euPessoa), v ? '1' : '0') } catch { /* sem armazenamento */ } }}>
-            <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 p-5 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-6">
-              <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground"><Activity className="size-4 shrink-0" aria-hidden />Atividade recente</span>
-              <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">{atividade.length > 0 && <span>{Math.min(atividade.length, LIMITE_ATIVIDADES)} {Math.min(atividade.length, LIMITE_ATIVIDADES) === 1 ? 'atividade' : 'atividades'}</span>}<ChevronDown className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden /></span>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-            <Separator />
-            <Secao className="py-2 sm:py-2">
+          <CardRecolhivel id="visao-atividade" className="entrada lg:col-span-2" style={entrada(5)} icone={Activity} titulo="Atividade recente" resumo={atividade.length > 0 ? `${Math.min(atividade.length, LIMITE_ATIVIDADES)} ${Math.min(atividade.length, LIMITE_ATIVIDADES) === 1 ? 'atividade' : 'atividades'}` : undefined}>
+            <Secao className="max-w-3xl py-2 sm:py-2">
               {atividade.length === 0 ? <p className="py-3 text-sm text-muted-foreground">Quando vocês registrarem gastos, guardarem valores ou marcarem itens, aparece aqui.</p> : (
                 <ul className="sem-entrada grid divide-y" data-testid="atividades">
                   {atividade.slice(0, LIMITE_ATIVIDADES).map((a) => {
@@ -246,9 +226,8 @@ export function VisaoGeralPage() {
                 </ul>
               )}
             </Secao>
-            </CollapsibleContent>
-          </Collapsible>
-          </Card>
+            
+          </CardRecolhivel>
         </div>
       </Carregavel>
     </>

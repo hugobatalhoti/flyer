@@ -10,22 +10,19 @@ import { useDesktop } from '@/hooks/use-media-query'
 import { useAuth } from '@/lib/auth'
 import { supabaseConfigurado } from '@/lib/data/supabase'
 import { cn } from '@/lib/utils'
-import { AparenciaSecao, ContaSecao, DadosSecao, NotificacoesSecao, PrivacidadeSecao } from './SecoesConteudo'
+import { AparenciaSecao, ContaSecao, DadosSecao, NotificacoesSecao } from './SecoesConteudo'
 import { secoesConfig, type SecaoConfig } from './secoes'
 
-const conteudo: Record<string, () => React.JSX.Element> = { conta: ContaSecao, aparencia: AparenciaSecao, notificacoes: NotificacoesSecao, privacidade: PrivacidadeSecao, dados: DadosSecao }
+const conteudo: Record<string, () => React.JSX.Element> = { conta: ContaSecao, aparencia: AparenciaSecao, notificacoes: NotificacoesSecao, dados: DadosSecao }
 const antigas: Record<string, string> = { perfil: 'conta' } // links antigos: /config?aba=perfil
 
-/** Linha da lista (celular): ícone cinza simples, título, detalhe e seta; só uma divisória fina entre as linhas. */
-function Linha({ to, icone: Icone, titulo, detalhe }: { to: string; icone: SecaoConfig['icone']; titulo: string; detalhe: string }) {
+/** Botão de linha (celular): fundo cinza suave, raio generoso, ícone à esquerda, título e seta discreta. Sem divisórias. */
+function Linha({ to, icone: Icone, titulo }: { to: string; icone: SecaoConfig['icone']; titulo: string; detalhe?: string }) {
   return (
-    <Link to={to} className="flex min-h-16 items-center gap-4 py-3 outline-none transition-colors focus-visible:bg-accent active:bg-accent">
+    <Link to={to} className="flex min-h-14 items-center gap-4 rounded-2xl bg-muted/60 px-4 py-3 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring active:bg-muted">
       <Icone className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-      <span className="min-w-0 flex-1">
-        <span className="block text-base leading-5 font-medium">{titulo}</span>
-        <span className="mt-0.5 block truncate text-sm leading-5 text-muted-foreground">{detalhe}</span>
-      </span>
-      <ChevronRight className="size-5 shrink-0 text-muted-foreground/70" aria-hidden />
+      <span className="min-w-0 flex-1 truncate text-base font-medium">{titulo}</span>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground/60" aria-hidden />
     </Link>
   )
 }
@@ -43,14 +40,14 @@ const gruposDaLista = (): { titulo: string; itens: { id: string; to: string; tit
 function ListaMobile() {
   const { sair, modoLocal } = useAuth()
   return (
-    <nav aria-label="Perfil e configurações" className="grid gap-7">
+    <nav aria-label="Perfil e configurações" className="grid gap-6">
       {gruposDaLista().map((g) => (
         <section key={g.titulo} aria-label={g.titulo}>
-          <h2 className="mb-1 text-xs font-medium text-muted-foreground">{g.titulo}</h2>
-          <div className="divide-y border-y">{g.itens.map((s) => <Linha key={s.id} to={s.to} icone={s.icone} titulo={s.titulo} detalhe={s.detalhe} />)}</div>
+          <h2 className="mb-2 px-1 text-xs font-medium text-muted-foreground">{g.titulo}</h2>
+          <div className="grid gap-2.5">{g.itens.map((s) => <Linha key={s.id} to={s.to} icone={s.icone} titulo={s.titulo} detalhe={s.detalhe} />)}</div>
         </section>
       ))}
-      {!modoLocal && <button type="button" onClick={() => void sair()} className="flex min-h-14 items-center gap-4 border-y text-left font-medium text-destructive outline-none focus-visible:bg-accent active:bg-accent"><LogOut className="size-5" aria-hidden />Sair da conta</button>}
+      {!modoLocal && <button type="button" onClick={() => void sair()} className="flex min-h-14 items-center gap-4 rounded-2xl bg-muted/60 px-4 text-left font-medium text-destructive outline-none focus-visible:bg-accent active:bg-accent"><LogOut className="size-5" aria-hidden />Sair da conta</button>}
     </nav>
   )
 }
@@ -75,15 +72,15 @@ function NavegacaoLateral({ atual }: { atual: string }) {
   )
 }
 
-/** Topo do perfil: foto grande, nome e e-mail. Leva à tela da conta. */
+/** Topo do perfil: no celular, foto grande centralizada com nome e e-mail embaixo; no desktop, versão compacta na lateral. */
 function Topo({ compacto }: { compacto?: boolean }) {
   const { nome, email, pessoa } = useAuth()
   return (
-    <Link to="/config/conta" className={cn('flex items-center rounded-2xl p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring', compacto ? 'mb-2 gap-3' : 'mb-8 gap-4')}>
-      <PessoaAvatar person={pessoa ?? 'hugo'} className={compacto ? 'size-12 text-base' : 'size-20 text-2xl'} />
-      <span className="min-w-0">
+    <Link to="/config/conta" className={cn('rounded-2xl p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring', compacto ? 'mb-2 flex items-center gap-3' : 'mb-8 grid justify-items-center gap-1 text-center')}>
+      <PessoaAvatar person={pessoa ?? 'hugo'} className={compacto ? 'size-12 text-base' : 'mb-2 size-28 text-4xl'} />
+      <span className="min-w-0 max-w-full">
         <span className={cn('block truncate font-semibold', compacto ? 'text-base' : 'text-xl')}>{nome}</span>
-        <span className="block truncate text-sm text-muted-foreground">{email ?? 'Modo local, sem login'}</span>
+        <span className={cn('block truncate text-muted-foreground', compacto ? 'text-sm' : 'text-xs')}>{email ?? 'Modo local, sem login'}</span>
       </span>
     </Link>
   )

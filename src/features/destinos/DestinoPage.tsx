@@ -1,7 +1,8 @@
 import { rotuloLugar } from "@/lib/destinos"
 import { capitalizar } from '@/lib/lugar'
 import { ArrowLeft, CalendarDays, Luggage, Plus, TicketsPlane, Wallet } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { marcarRetornoParaLista } from '@/hooks/use-rolagem-da-lista'
 import { useDesktop } from '@/hooks/use-media-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
@@ -29,6 +30,7 @@ export function DestinoPage() {
   const logs = priceLogs.useRows()
   const [novoAlerta, setNovoAlerta] = useState(false)
   const desktop = useDesktop()
+  useEffect(() => { marcarRetornoParaLista() }, [])
 
   return (
     <div className="max-md:flex max-md:h-[calc(100dvh-var(--topo)-3rem-var(--reserva-inf))] max-md:flex-col max-md:overflow-hidden">
@@ -41,8 +43,8 @@ export function DestinoPage() {
           <PageHeader titulo={rotuloLugar(destino)} descricao={labels.destinationStatus[destino.status]}
             acao={desktop ? <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="size-10" /> : undefined} />
           <div className="grid items-start gap-6 max-md:min-h-0 max-md:flex-1 max-md:grid-rows-[auto_minmax(0,1fr)] max-md:gap-3 lg:grid-cols-2 lg:gap-8">
-          <figure data-destino-detalhe className="relative min-w-0">
-            <DestinoCapa destino={destino} zoom={false} prioridade nomeTransicao={nomeDaCapa(destino.id)} className="aspect-video w-full rounded-xl border max-md:aspect-[16/6]" />
+          <figure data-destino-detalhe className="relative min-w-0 max-md:w-fit max-md:mx-auto">
+            <DestinoCapa destino={destino} zoom={false} prioridade nomeTransicao={nomeDaCapa(destino.id)} className="aspect-[4/5] w-full rounded-xl border max-md:mx-auto max-md:h-[36dvh] max-md:w-auto max-md:max-w-full md:max-w-sm" />
             {!desktop && <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="absolute top-2 right-2 size-11 bg-background/70 backdrop-blur" />}
             {destino.cover_attribution && <figcaption className="mt-1.5 text-xs text-muted-foreground">{destino.cover_attribution}</figcaption>}
           </figure>

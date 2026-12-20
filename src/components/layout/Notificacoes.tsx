@@ -76,7 +76,7 @@ function TelaDoCelular({ minhas, naoLidas, lida, marcarTodas, navegar }: Avisos)
   return (
     <>
       <span className="relative inline-flex">
-        <IconButton label={rotuloSino(naoLidas.length)} className="size-11" onClick={() => setAberto(true)}><Bell className="size-6" aria-hidden /></IconButton>
+        <IconButton label={rotuloSino(naoLidas.length)} className="size-11" onClick={() => setAberto(true)}><Bell className="size-5" aria-hidden /></IconButton>
         <Contador n={naoLidas.length} />
       </span>
       <TelaCheia aberto={aberto} aoFechar={() => setAberto(false)} titulo="Notificações"

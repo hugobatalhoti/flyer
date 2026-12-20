@@ -1,4 +1,5 @@
 import { CalendarDays, Compass, Plus, SearchX, Wallet } from 'lucide-react'
+import { useRolagemDaLista } from '@/hooks/use-rolagem-da-lista'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
@@ -54,7 +55,7 @@ const LinkCard = ({ d }: { d: Destination }) => { const navegar = useNavigate();
 
 function Quadro({ lista, carrossel }: { lista: Destination[]; carrossel: boolean }) {
   return (
-    <ul className={carrossel ? '-mx-4 flex h-full snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
+    <ul data-rolagem className={carrossel ? '-mx-4 flex h-full snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
       {lista.map((d) => (
         <li key={d.id} className={carrossel ? 'h-full w-[86%] shrink-0 snap-center' : undefined}>
           <Card className="group/capa relative h-full gap-0 overflow-hidden py-0 transition-colors hover:bg-accent/40">
@@ -122,13 +123,14 @@ export function DestinosPage() {
   const visiveis = useMemo(() => filtrarDestinos(lista, f), [lista, f])
   const paises = useMemo(() => [...new Set(lista.map((d) => d.country_code))].sort((a, b) => nomePais(a).localeCompare(nomePais(b), 'pt-BR')), [lista])
   const nFiltros = contarFiltros(f)
+  const raiz = useRolagemDaLista(visiveis.length > 0)
   const [, redesenhar] = useState(0)
   // a foto que acabou de voltar para o card perde o nome de transição depois de pousar
   useEffect(() => { if (!capaVoltando()) return; const t = setTimeout(() => { limparCapaVoltando(); redesenhar((x) => x + 1) }, 800); return () => clearTimeout(t) }, [])
   const mudar = (p: Partial<FiltrosDestinos>) => setF((x) => ({ ...x, ...p }))
 
   return (
-    <div className="flex flex-col max-md:h-[calc(100dvh-var(--topo)-3rem-var(--reserva-inf))] max-md:overflow-hidden">
+    <div ref={raiz} className="flex flex-col max-md:h-[calc(100dvh-var(--topo)-3rem-var(--reserva-inf))] max-md:overflow-hidden">
       <PageHeader compacto titulo="Destinos" descricao={desktop ? 'Os lugares que vocês sonham em conhecer.' : undefined}
         acao={<div className="flex w-full items-center justify-between gap-2 md:w-auto md:justify-end"><Button className="max-md:h-11" onClick={() => setNovo(true)}><Plus aria-hidden />Novo destino</Button>{lista.length > 0 && <OpcoesDestinos visao={visao} aoVisao={setVisao} f={f} aoFiltros={mudar} paises={paises} />}</div>} />
       <Carregavel>
@@ -136,7 +138,7 @@ export function DestinosPage() {
           <EmptyState icone={Compass} titulo="Lista de desejos vazia" texto="Adicione os lugares que sonham em conhecer." acao={<Button variant="outline" onClick={() => setNovo(true)}>Adicionar o primeiro</Button>} />
         ) : visiveis.length === 0 ? (
           <EmptyState icone={SearchX} titulo="Nenhum destino com esses filtros" texto={f.status.length === 0 ? 'Por padrão só aparecem os destinos ativos. Marque “Visitado” em Status para ver os que já conheceram.' : 'Ajuste ou limpe os filtros para ver mais destinos.'} acao={nFiltros > 0 ? <Button variant="outline" onClick={() => mudar({ status: [], pais: "todos", mes: "todos" })}>Limpar filtros</Button> : undefined} />
-        ) : visao === 'quadro' ? <div className="min-h-0 flex-1"><Quadro lista={visiveis} carrossel={!desktop} /></div> : <div className="min-h-0 flex-1 max-md:overflow-y-auto"><Lista lista={visiveis} /></div>}
+        ) : visao === 'quadro' ? <div className="min-h-0 flex-1"><Quadro lista={visiveis} carrossel={!desktop} /></div> : <div data-rolagem className="min-h-0 flex-1 max-md:overflow-y-auto"><Lista lista={visiveis} /></div>}
       </Carregavel>
       <DestinoFormDialog aberto={novo} aoMudar={setNovo} />
     </div>
