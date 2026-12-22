@@ -17,6 +17,7 @@ import { sincronizarStatusDestinos } from '@/lib/data/statusDestinos'
 import { destinations, garantirVinculos, itinerary, notificarParceiro, trips } from '@/lib/data/store'
 import { diasDoPeriodo, foraDoPeriodo } from '@/lib/itinerary'
 import { currencies, labels, type Currency, type Trip, type TripStatus } from '@/lib/types'
+import { CapaDaViagem } from './CapaDaViagem'
 import { ExcluirViagem } from './ExcluirViagem'
 
 const schema = z.object({
@@ -107,6 +108,7 @@ function Formulario({ trip, modo, destinoId, aoFechar, aoExcluir }: Props & { ao
               opcoes={dests.map((d) => ({ valor: d.id, rotulo: `${rotuloLugar(d)} · ${nomePais(d.country_code)}`, extra: <Flag code={d.country_code} className="h-4 w-6" /> }))} />
           </FormItem>
         )}
+        {trip && <CapaDaViagem trip={trip} />}
         <FormInput control={form.control} name="name" label="Nome da viagem" placeholder="Ex.: Chile 2027" />
         <LocationFields form={form as unknown as UseFormReturn<FieldValues>} />
         <FormPeriodo form={form} />
