@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { useDesktop } from '@/hooks/use-media-query'
 import { usePeople } from '@/hooks/use-people'
+import { useAuth } from '@/lib/auth'
 import { buscarCotacao } from '@/lib/cambio'
 import { expenses, notificarParceiro, salvarComprovante, trips, urlComprovante } from '@/lib/data/store'
 import { formatarMoeda, hojeISO } from '@/lib/finance'
@@ -59,6 +60,8 @@ export function ExpenseFormDialog(props: Props) {
 
 function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () => void; mobile?: boolean }) {
   const pessoas = usePeople()
+  const { pessoa } = useAuth()
+  const quemPagaPadrao: Person = pessoa === 'cecilia' ? 'cecilia' : 'hugo'
   const todas = trips.useRows()
   const inicial = gasto?.trip_id ?? tripId ?? viagemAtiva(todas, hojeISO())?.id ?? ''
   const viagem0 = todas.find((t) => t.id === inicial)
@@ -68,9 +71,9 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
   const form = useForm<Valores>({
     resolver: zodResolver(schema),
     defaultValues: {
-      amount: gasto?.amount.toString() ?? '', category: gasto?.category ?? 'alimentacao', paid_by: gasto?.paid_by ?? 'hugo', trip_id: inicial,
+      amount: gasto?.amount.toString() ?? '', category: gasto?.category ?? 'alimentacao', paid_by: gasto?.paid_by ?? quemPagaPadrao, trip_id: inicial,
       currency: gasto?.currency ?? viagem0?.currency ?? 'BRL', exchange_rate: gasto?.exchange_rate.toString() ?? '1',
-      spent_on: gasto?.spent_on ?? hojeISO(), description: gasto?.description ?? '', share_hugo: (gasto?.share_hugo ?? 50).toString(),
+      spent_on: gasto?.spent_on ?? hojeISO(), description: gasto?.description ?? '', share_hugo: (gasto?.share_hugo ?? (quemPagaPadrao === 'hugo' ? 100 : 0)).toString(),
     },
   })
   const moeda = form.watch('currency') as Currency
@@ -125,7 +128,8 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
         <FormInput control={form.control} name="amount" label={`Valor (${moeda})`} inputMode="decimal" autoFocus />
         <div className="grid gap-4 sm:grid-cols-2">
           <FormSelect control={form.control} name="category" label="Categoria" options={Object.entries(labels.category).map(([valor, rotulo]) => ({ valor, rotulo }))} />
-          <FormSelect control={form.control} name="paid_by" label="Quem pagou" options={[{ valor: 'hugo', rotulo: pessoas.hugo }, { valor: 'cecilia', rotulo: pessoas.cecilia }]} />
+          <FormSelect control={form.control} name="paid_by" label="Quem pagou" options={[{ valor: 'hugo', rotulo: pessoas.hugo }, { valor: 'cecilia', rotulo: pessoas.cecilia }]}
+            aoMudar={(p) => { if (!gasto) form.setValue('share_hugo', p === 'hugo' ? '100' : '0') }} />
         </div>
 
         <Collapsible open={detalhes} onOpenChange={setDetalhes}>
@@ -155,7 +159,7 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
                   </div>
                 )}
               </div>
-              <p className="-mt-2 text-sm text-muted-foreground">{`50 é meio a meio; ${pessoas.cecilia} fica com o resto.`}{moeda !== 'BRL' && ' A cotação é buscada sozinha e pode ser ajustada.'}</p>
+              <p className="-mt-2 text-sm text-muted-foreground">{`Por padrão, quem pagou arca com tudo (100%). Use 50 para dividir meio a meio; ${pessoas.cecilia} fica com o resto.`}{moeda !== 'BRL' && ' A cotação é buscada sozinha e pode ser ajustada.'}</p>
               {form.formState.errors.exchange_rate && <p className="text-sm text-destructive">{String(form.formState.errors.exchange_rate.message)}</p>}
               <FormInput control={form.control} name="description" label="Descrição" placeholder="Ex.: jantar no centro" />
               <FormItem>

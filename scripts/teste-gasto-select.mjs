@@ -1,0 +1,26 @@
+import { chromium } from 'playwright-core'
+const base = process.argv[2]
+const b = await chromium.launch({ channel: 'msedge' })
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+const page = await ctx.newPage()
+await page.goto(`${base}#/`); await page.waitForTimeout(2000)
+await page.evaluate(async () => {
+  const db = await new Promise((res, rej) => { const r = indexedDB.open('flyer', 1); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) })
+  const agora = new Date().toISOString()
+  const row = { id: '00000000-0000-4000-8000-000000000001', created_at: agora, updated_at: agora, name: 'Curitiba', place: 'Curitiba', start_date: '2026-12-01', end_date: '2026-12-30', destination_id: null, budget: 0, currency: 'BRL', approx_total: null, checklist_seeded: true, country_code: 'BR', latitude: -25.5, longitude: -48.3, coords_ok: true, lodging_name: null, lodging_address: null, lodging_lat: null, lodging_lng: null, status: 'planejando' }
+  const tx = db.transaction('rows', 'readwrite'); tx.objectStore('rows').put({ table: 'trips', id: row.id, row }); await new Promise((r) => { tx.oncomplete = r })
+})
+await page.reload(); await page.waitForTimeout(2500)
+await page.getByRole('button', { name: /registrar gasto|novo gasto|adicionar gasto/i }).first().click().catch(async () => { console.log('botão não achado') })
+await page.waitForTimeout(800)
+await page.screenshot({ path: process.argv[3] + '/a.png' })
+await page.getByRole('combobox', { name: /categoria/i }).click()
+await page.waitForTimeout(500)
+await page.getByRole('option', { name: /passeios/i }).first().click({ timeout: 3000 })
+console.log('categoria:', await page.getByRole('combobox', { name: /categoria/i }).innerText())
+await page.getByRole('combobox', { name: /quem pagou/i }).click()
+await page.getByRole('option').nth(1).click()
+await page.getByRole('button', { name: /mais detalhes/i }).click()
+console.log('parte hugo:', await page.getByLabel(/parte de/i).inputValue())
+await page.screenshot({ path: process.argv[3] + '/b.png' })
+await b.close()

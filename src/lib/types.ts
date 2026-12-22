@@ -58,7 +58,7 @@ export type Expense = Row & {
   spent_on: string
   description: string
   paid_by: Person
-  share_hugo: number // % do Hugo (0 a 100); padrão 50
+  share_hugo: number // % do Hugo (0 a 100); padrão 100 para quem pagou
   receipt_path: string | null
 }
 export type Settlement = Row & { trip_id: string | null; from_person: Person; to_person: Person; amount: number; paid_on: string }
