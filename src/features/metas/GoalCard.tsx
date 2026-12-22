@@ -69,7 +69,7 @@ export function GoalCard({ meta }: { meta: Goal }) {
   const [detalhes, setDetalhes] = useState(false)
   const status = meta.status === 'concluida' ? 'concluida' : p.situacao
   return (
-    <Card className="h-full flex-row gap-0 overflow-hidden py-0">
+    <Card className="h-full flex-row gap-0 overflow-hidden py-0 md:min-h-[21rem]">
       <div className="w-20 shrink-0 p-3 pr-0 sm:w-28 md:w-[42%] md:max-w-96 md:pb-3 md:pr-0"><CapaDaMeta meta={meta} tamanho="card" zoom={false} className="h-full min-h-24 w-full rounded-lg" alt="" /></div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 py-5">
       <CardHeader className="px-4 sm:px-5">

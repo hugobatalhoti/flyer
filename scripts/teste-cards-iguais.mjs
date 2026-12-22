@@ -1,0 +1,22 @@
+import { chromium } from 'playwright-core'
+const [base, saida] = process.argv.slice(2)
+const b = await chromium.launch({ channel: 'msedge' })
+const page = await (await b.newContext({ viewport: { width: 1500, height: 800 } })).newPage()
+await page.goto(`${base}#/`); await page.waitForTimeout(1800)
+await page.evaluate(async () => {
+  const db = await new Promise((res, rej) => { const r = indexedDB.open('flyer', 1); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error) })
+  const agora = new Date().toISOString(); const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+  const t = (n, nome) => ({ id: id(n), created_at: agora, updated_at: agora, name: nome, place: nome, country_code: 'BR', start_date: '2027-01-29', end_date: '2027-01-30', destination_id: null, budget: 0, currency: 'BRL', approx_total: null, checklist_seeded: true, latitude: -25, longitude: -48, coords_ok: true, lodging_name: null, lodging_address: null, lodging_lat: null, lodging_lng: null, status: 'planejando' })
+  const g = (n, tr) => ({ id: id(n), created_at: agora, updated_at: agora, kind: 'financeira_viagem', title: 'Viagem: ' + tr, target_amount: 1500, target_quantity: null, deadline: '2027-01-29', year: null, trip_id: id(tr === 'Ilha do Mel' ? 1 : 2), destination_id: null, status: 'ativa', scope: 'casal', base_amount: 1500, planned_costs: {} })
+  const tx = db.transaction('rows', 'readwrite'); const st = tx.objectStore('rows')
+  for (const [tb, r] of [['trips', t(1, 'Ilha do Mel')], ['trips', t(2, 'Curitiba')], ['goals', g(40, 'Ilha do Mel')], ['goals', g(41, 'Curitiba')]]) st.put({ table: tb, id: r.id, row: r })
+  await new Promise((r) => { tx.oncomplete = r })
+})
+await page.reload(); await page.waitForTimeout(2500)
+const medir = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)].join('x') }), sel)
+await page.goto(`${base}#/viagens`); await page.waitForTimeout(1500); await page.screenshot({ path: `${saida}/viagens-cards.png` })
+const v = await medir('main li [data-slot=card]')
+await page.goto(`${base}#/metas`); await page.waitForTimeout(1500); await page.screenshot({ path: `${saida}/metas-cards.png` })
+const m = await medir('main [data-slot=card]')
+console.log('viagens', v.slice(0, 2), 'metas', m.slice(0, 2))
+await b.close()

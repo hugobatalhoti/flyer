@@ -42,14 +42,14 @@ export function ViagensPage() {
             {[['Próximas', proximas], ['Passadas', passadas]].map(([titulo, itens]) => (itens as Trip[]).length > 0 && (
               <section key={titulo as string} aria-labelledby={`s-${titulo}`}>
                 <h2 id={`s-${titulo}`} className="mb-3 text-sm font-medium text-muted-foreground">{titulo as string}</h2>
-                <ul className="grid gap-3 md:grid-cols-2">
+                <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
                   {(itens as Trip[]).map((t) => { const gasto = gastoDaViagem(t, gastos.filter((g) => g.trip_id === t.id)); return (
                     <li key={t.id} className="relative">
                       <Link to={`/viagens/${t.id}`} className="block rounded-xl">
-                        <Card className="gap-0 py-0 transition-colors hover:bg-accent/50">
-                          <CardContent className="flex gap-3 p-3 sm:gap-4">
-                            <CapaDaViagem viagem={t} tamanho="card" zoom={false} className="min-h-28 w-[88px] shrink-0 self-stretch rounded-lg md:w-32" />
-                            <div className="grid min-w-0 flex-1 content-between gap-3 py-0.5">
+                        <Card className="gap-0 py-0 transition-colors hover:bg-accent/50 md:min-h-[21rem]">
+                          <CardContent className="flex gap-3 p-3 sm:gap-4 md:flex-1">
+                            <CapaDaViagem viagem={t} tamanho="card" zoom={false} className="min-h-28 w-[88px] shrink-0 self-stretch rounded-lg md:min-h-0 md:w-[42%] md:max-w-96" />
+                            <div className="grid min-w-0 flex-1 content-between gap-3 py-0.5 md:py-3 md:pr-2">
                               <div className="grid gap-1.5 pr-9">
                                 {/* Nome, país, divisor e data na mesma linha. O divisor é a borda esquerda da data e o bloco fica recortado: se a data descer, o divisor sobra fora da vista, nunca sozinho. */}
                                 <div className="overflow-hidden">
