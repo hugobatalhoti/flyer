@@ -50,7 +50,7 @@ export function ViagemPage() {
 
             <Tabs defaultValue={viagem.status === 'concluida' || viagem.start_date <= hojeISO() ? 'gastos' : 'orcamento'} className="min-w-0 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
               <TabsList className="mb-4 h-auto w-full justify-start overflow-x-auto [scrollbar-width:none] max-md:mb-2 max-md:grid max-md:shrink-0 max-md:grid-cols-4 max-md:overflow-visible sm:w-fit [&::-webkit-scrollbar]:hidden" aria-label="Seções da viagem">
-                {[['orcamento', 'Orçamento'], ['roteiro', 'Roteiro'], ['checklist', 'Checklist'], ['gastos', 'Gastos'], ['acerto', 'Acerto de contas']].map(([v, r]) => <TabsTrigger key={v} value={v} className={`min-h-10 flex-none px-3 md:min-h-8 max-md:flex-1 max-md:px-1 max-md:text-[13px] ${v === 'acerto' ? 'max-md:hidden' : ''}`}>{r}</TabsTrigger>)}
+                {[['gastos', 'Gastos'], ['acerto', 'Acerto de contas'], ['roteiro', 'Roteiro'], ['checklist', 'Checklist'], ['orcamento', 'Orçamento']].map(([v, r]) => <TabsTrigger key={v} value={v} className={`min-h-10 flex-none px-3 md:min-h-8 max-md:flex-1 max-md:px-1 max-md:text-[13px] ${v === 'acerto' ? 'max-md:hidden' : ''}`}>{r}</TabsTrigger>)}
               </TabsList>
 
               <TabsContent value="gastos" className="max-md:min-h-0 max-md:overflow-y-auto">

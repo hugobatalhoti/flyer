@@ -33,7 +33,7 @@ const schema = z.object({
   exchange_rate: z.string().refine((v) => numeroValido(v) && lerNumero(v) > 0, 'Informe a cotação.'),
   spent_on: z.string().min(1, 'Informe a data.'),
   description: z.string(),
-  share_hugo: z.string().refine((v) => numeroValido(v) && lerNumero(v) >= 0 && lerNumero(v) <= 100, 'Use um valor entre 0 e 100.'),
+  minha_parte: z.string().refine((v) => numeroValido(v) && lerNumero(v) >= 0 && lerNumero(v) <= 100, 'Use um valor entre 0 e 100.'),
 })
 type Valores = z.infer<typeof schema>
 
@@ -62,6 +62,9 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
   const pessoas = usePeople()
   const { pessoa } = useAuth()
   const quemPagaPadrao: Person = pessoa === 'cecilia' ? 'cecilia' : 'hugo'
+  const outro: Person = quemPagaPadrao === 'hugo' ? 'cecilia' : 'hugo'
+  // "Minha parte" é sempre a de quem está logado; no banco continua guardada como parte do Hugo
+  const minhaParteDe = (shareHugo: number) => (quemPagaPadrao === 'hugo' ? shareHugo : 100 - shareHugo)
   const todas = trips.useRows()
   const inicial = gasto?.trip_id ?? tripId ?? viagemAtiva(todas, hojeISO())?.id ?? ''
   const viagem0 = todas.find((t) => t.id === inicial)
@@ -73,7 +76,7 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
     defaultValues: {
       amount: gasto?.amount.toString() ?? '', category: gasto?.category ?? 'alimentacao', paid_by: gasto?.paid_by ?? quemPagaPadrao, trip_id: inicial,
       currency: gasto?.currency ?? viagem0?.currency ?? 'BRL', exchange_rate: gasto?.exchange_rate.toString() ?? '1',
-      spent_on: gasto?.spent_on ?? hojeISO(), description: gasto?.description ?? '', share_hugo: (gasto?.share_hugo ?? (quemPagaPadrao === 'hugo' ? 100 : 0)).toString(),
+      spent_on: gasto?.spent_on ?? hojeISO(), description: gasto?.description ?? '', minha_parte: String(gasto ? minhaParteDe(gasto.share_hugo) : 100),
     },
   })
   const moeda = form.watch('currency') as Currency
@@ -99,7 +102,7 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
   async function salvar(v: Valores) {
     const dados = {
       trip_id: v.trip_id, amount: lerNumero(v.amount), currency: v.currency as Currency, exchange_rate: lerNumero(v.exchange_rate), category: v.category as Category,
-      spent_on: v.spent_on, description: v.description.trim(), paid_by: v.paid_by as Person, share_hugo: lerNumero(v.share_hugo), receipt_path: gasto?.receipt_path ?? null,
+      spent_on: v.spent_on, description: v.description.trim(), paid_by: v.paid_by as Person, share_hugo: quemPagaPadrao === 'hugo' ? lerNumero(v.minha_parte) : 100 - lerNumero(v.minha_parte), receipt_path: gasto?.receipt_path ?? null,
     }
     const id = gasto ? gasto.id : expenses.insert(dados).id
     if (gasto) expenses.update(gasto.id, dados)
@@ -125,11 +128,14 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
   return (
     <Form {...form}>
       <form id={mobile ? 'form-gasto' : undefined} onSubmit={form.handleSubmit(salvar)} className="grid gap-4" noValidate>
-        <FormInput control={form.control} name="amount" label={`Valor (${moeda})`} inputMode="decimal" autoFocus />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormInput control={form.control} name="amount" label={`Valor (${moeda})`} inputMode="decimal" autoFocus />
+          <FormInput control={form.control} name="description" label="Descrição" placeholder="Ex.: jantar no centro" />
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormSelect control={form.control} name="category" label="Categoria" options={Object.entries(labels.category).map(([valor, rotulo]) => ({ valor, rotulo }))} />
           <FormSelect control={form.control} name="paid_by" label="Quem pagou" options={[{ valor: 'hugo', rotulo: pessoas.hugo }, { valor: 'cecilia', rotulo: pessoas.cecilia }]}
-            aoMudar={(p) => { if (!gasto) form.setValue('share_hugo', p === 'hugo' ? '100' : '0') }} />
+            aoMudar={(p) => { if (!gasto) form.setValue('minha_parte', p === quemPagaPadrao ? '100' : '0') }} />
         </div>
 
         <Collapsible open={detalhes} onOpenChange={setDetalhes}>
@@ -146,7 +152,7 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
               <div className="grid items-start gap-4 sm:grid-cols-2">
                 <FormDate control={form.control} name="spent_on" label="Data" />
                 <FormSelect control={form.control} name="currency" label="Moeda" options={currencies.map((c) => ({ valor: c, rotulo: c }))} aoMudar={(c) => void cotar(c as Currency)} />
-                <FormInput control={form.control} name="share_hugo" label={`Parte de ${pessoas.hugo} (%)`} inputMode="numeric" />
+                <FormInput control={form.control} name="minha_parte" label="Minha parte (%)" inputMode="numeric" />
                 {moeda !== 'BRL' && (
                   <div className="grid gap-2">
                     <Label htmlFor="cotacao">{`Cotação (1 ${moeda} = R$)`}</Label>
@@ -159,9 +165,8 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
                   </div>
                 )}
               </div>
-              <p className="-mt-2 text-sm text-muted-foreground">{`Por padrão, quem pagou arca com tudo (100%). Use 50 para dividir meio a meio; ${pessoas.cecilia} fica com o resto.`}{moeda !== 'BRL' && ' A cotação é buscada sozinha e pode ser ajustada.'}</p>
+              <p className="-mt-2 text-sm text-muted-foreground">{`Por padrão, quem pagou arca com tudo (100%). Use 50 para dividir meio a meio; ${pessoas[outro]} fica com o resto.`}{moeda !== 'BRL' && ' A cotação é buscada sozinha e pode ser ajustada.'}</p>
               {form.formState.errors.exchange_rate && <p className="text-sm text-destructive">{String(form.formState.errors.exchange_rate.message)}</p>}
-              <FormInput control={form.control} name="description" label="Descrição" placeholder="Ex.: jantar no centro" />
               <FormItem>
               <FormLabel>Foto do comprovante</FormLabel>
               <div className="flex items-center gap-2">

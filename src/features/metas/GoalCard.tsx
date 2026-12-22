@@ -69,9 +69,9 @@ export function GoalCard({ meta }: { meta: Goal }) {
   const [detalhes, setDetalhes] = useState(false)
   const status = meta.status === 'concluida' ? 'concluida' : p.situacao
   return (
-    <Card className="h-full flex-row gap-0 overflow-hidden py-0">
-      <div className="w-20 shrink-0 p-3 pr-0 sm:w-28"><CapaDaMeta meta={meta} tamanho="card" zoom={false} className="h-full min-h-24 w-full rounded-lg" alt="" /></div>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 py-5">
+    <Card className="h-full flex-row gap-0 overflow-hidden py-0 md:flex-col">
+      <div className="w-20 shrink-0 p-3 pr-0 sm:w-28 md:w-full md:pr-3 md:pb-0"><CapaDaMeta meta={meta} tamanho="card" zoom={false} className="h-full min-h-24 w-full rounded-lg md:h-36 md:min-h-0" alt="" /></div>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 py-5 md:pt-4">
       <CardHeader className="px-4 sm:px-5">
         <div className="flex items-start gap-2">
           <div className="grid min-w-0 flex-1 gap-1">
@@ -114,8 +114,8 @@ export function GoalCard({ meta }: { meta: Goal }) {
 function GoalDetails({ meta, aberto, aoMudar, aoEditar }: { meta: Goal; aberto: boolean; aoMudar: (a: boolean) => void; aoEditar: () => void }) {
   const p = useGoalProgress(meta)
   return (
-    <ResponsiveDialog aberto={aberto} aoMudar={aoMudar} titulo={meta.title} descricao={p.texto}>
-      <div className="grid gap-5 pb-2">
+    <ResponsiveDialog aberto={aberto} aoMudar={aoMudar} titulo={meta.title} descricao={p.texto} largo compacto>
+      <div className="grid gap-4">
         <ProgressoDaMeta meta={meta} p={p} />
         {p.financeira ? (
           <ListaAportes meta={meta} aportes={p.aportes} />
@@ -126,7 +126,7 @@ function GoalDetails({ meta, aberto, aoMudar, aoEditar }: { meta: Goal; aberto: 
           </div>
         )}
       </div>
-      <RodapeForm className="justify-start">
+      <RodapeForm className="mt-2 justify-start py-2">
         <Button variant="outline" onClick={aoEditar}><Pencil aria-hidden />Editar meta</Button>
         {meta.status === 'concluida' && <Button variant="outline" onClick={() => (goals.update(meta.id, { status: 'arquivada' }), aoMudar(false))}><Archive aria-hidden />Arquivar</Button>}
         {meta.status === 'arquivada' && <Button variant="outline" onClick={() => goals.update(meta.id, { status: 'concluida' })}>Desarquivar</Button>}

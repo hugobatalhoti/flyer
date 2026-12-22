@@ -27,10 +27,10 @@ export function ListaAportes({ meta, aportes }: { meta: Goal; aportes: GoalContr
       </dl>
       {aportes.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum valor guardado ainda.</p> : (
         <Table>
-          <TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Quem</TableHead><TableHead className="text-right">Valor</TableHead><TableHead className="w-24"><span className="sr-only">Ações</span></TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow className="[&>th]:h-9"><TableHead>Data</TableHead><TableHead>Quem</TableHead><TableHead className="text-right">Valor</TableHead><TableHead className="w-24"><span className="sr-only">Ações</span></TableHead></TableRow></TableHeader>
           <TableBody>
             {aportes.map((a) => (
-              <TableRow key={a.id}>
+              <TableRow key={a.id} className="[&>td]:py-1.5">
                 <TableCell>{formatarData(a.contributed_on)}{a.note && <span className="block text-xs text-muted-foreground">{a.note}</span>}</TableCell>
                 <TableCell><span className="inline-flex items-center gap-1.5"><span aria-hidden className={`size-2.5 rounded-full ${corPessoa[a.person].fundo}`} />{pessoas[a.person]}</span></TableCell>
                 <TableCell className="text-right"><AnimatedNumber valor={a.amount} /></TableCell>
