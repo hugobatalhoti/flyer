@@ -76,7 +76,7 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
     defaultValues: {
       amount: gasto?.amount.toString() ?? '', category: gasto?.category ?? 'alimentacao', paid_by: gasto?.paid_by ?? quemPagaPadrao, trip_id: inicial,
       currency: gasto?.currency ?? viagem0?.currency ?? 'BRL', exchange_rate: gasto?.exchange_rate.toString() ?? '1',
-      spent_on: gasto?.spent_on ?? hojeISO(), description: gasto?.description ?? '', minha_parte: String(gasto ? minhaParteDe(gasto.share_hugo) : 100),
+      spent_on: gasto?.spent_on ?? hojeISO(), description: gasto?.description ?? '', minha_parte: String(gasto ? minhaParteDe(gasto.share_hugo) : 50),
     },
   })
   const moeda = form.watch('currency') as Currency
@@ -134,8 +134,7 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormSelect control={form.control} name="category" label="Categoria" options={Object.entries(labels.category).map(([valor, rotulo]) => ({ valor, rotulo }))} />
-          <FormSelect control={form.control} name="paid_by" label="Quem pagou" options={[{ valor: 'hugo', rotulo: pessoas.hugo }, { valor: 'cecilia', rotulo: pessoas.cecilia }]}
-            aoMudar={(p) => { if (!gasto) form.setValue('minha_parte', p === quemPagaPadrao ? '100' : '0') }} />
+          <FormSelect control={form.control} name="paid_by" label="Quem pagou" options={[{ valor: 'hugo', rotulo: pessoas.hugo }, { valor: 'cecilia', rotulo: pessoas.cecilia }]} />
         </div>
 
         <Collapsible open={detalhes} onOpenChange={setDetalhes}>
@@ -165,7 +164,7 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
                   </div>
                 )}
               </div>
-              <p className="-mt-2 text-sm text-muted-foreground">{`Por padrão, quem pagou arca com tudo (100%). Use 50 para dividir meio a meio; ${pessoas[outro]} fica com o resto.`}{moeda !== 'BRL' && ' A cotação é buscada sozinha e pode ser ajustada.'}</p>
+              <p className="-mt-2 text-sm text-muted-foreground">{`Por padrão o gasto é dividido meio a meio (50). Quem pagou adianta o valor todo e ${pessoas[outro]} fica devendo a parte que lhe cabe no Acerto de contas. Use 100 se o gasto for só seu.`}{moeda !== 'BRL' && ' A cotação é buscada sozinha e pode ser ajustada.'}</p>
               {form.formState.errors.exchange_rate && <p className="text-sm text-destructive">{String(form.formState.errors.exchange_rate.message)}</p>}
               <FormItem>
               <FormLabel>Foto do comprovante</FormLabel>

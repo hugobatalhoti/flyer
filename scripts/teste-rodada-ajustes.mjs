@@ -23,7 +23,7 @@ async function semear(page) {
   }, dados)
   await page.reload(); await page.waitForTimeout(2500)
 }
-const ctx = await b.newContext({ viewport: { width: 1100, height: 560 } })
+const ctx = await b.newContext({ viewport: { width: 1500, height: 760 } })
 const page = await ctx.newPage()
 await semear(page)
 // abas
@@ -35,9 +35,9 @@ await page.getByRole('button', { name: /registrar gasto/i }).first().click(); aw
 confere(await page.getByLabel('Descrição').isVisible(), 'descrição visível junto do valor (sem abrir detalhes)')
 await page.screenshot({ path: `${saida}/gasto-novo.png` })
 await page.getByRole('button', { name: /mais detalhes/i }).click()
-confere(await page.getByLabel('Minha parte (%)').inputValue() === '100', 'minha parte padrão 100 para quem está logado (Hugo)')
+confere(await page.getByLabel('Minha parte (%)').inputValue() === '50', 'minha parte padrão 50 (meio a meio)')
 await page.getByRole('combobox', { name: /quem pagou/i }).click(); await page.getByRole('option').nth(1).click()
-confere(await page.getByLabel('Minha parte (%)').inputValue() === '0', 'se outra pessoa pagou, minha parte = 0')
+confere(await page.getByLabel('Minha parte (%)').inputValue() === '50', 'trocar quem pagou não muda a divisão (50)')
 await page.keyboard.press('Escape'); await page.waitForTimeout(400)
 // metas
 await page.goto(`${base}#/metas`); await page.waitForTimeout(1500)
