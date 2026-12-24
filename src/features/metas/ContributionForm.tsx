@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check } from 'lucide-react'
 import { Label } from '@/components/ui/label'
+import { avisoDeValorGuardado } from '@/lib/avisos'
 import { corPessoa } from '@/lib/pessoas'
 import { cn } from '@/lib/utils'
 import { useForm } from 'react-hook-form'
@@ -18,6 +19,8 @@ import { useAuth } from '@/lib/auth'
 import { usePeople } from '@/hooks/use-people'
 import { contributions, notificarParceiro } from '@/lib/data/store'
 import { formatarMoeda, hojeISO } from '@/lib/finance'
+import { PESSOAS_DO_PLANO } from '@/lib/planoMensal'
+import { usePlanoMensal } from './PlanoDoMes'
 import type { Goal, GoalContribution, Person } from '@/lib/types'
 
 const schema = z.object({
@@ -42,6 +45,7 @@ export function ContributionFormDialog(props: Props) {
 function Formulario({ meta, aporte, aoFechar }: Props & { aoFechar: () => void }) {
   const pessoas = usePeople()
   const { pessoa } = useAuth()
+  const plano = usePlanoMensal(meta) // só metas de viagem têm a parte de cada um
   const form = useForm<Valores>({
     resolver: zodResolver(schema),
     defaultValues: { amount: aporte?.amount.toString() ?? '', contributed_on: aporte?.contributed_on ?? hojeISO(), person: aporte?.person ?? pessoa ?? 'hugo', note: aporte?.note ?? '' },
@@ -51,7 +55,7 @@ function Formulario({ meta, aporte, aoFechar }: Props & { aoFechar: () => void }
     if (aporte) contributions.update(aporte.id, dados)
     else {
       contributions.insert(dados)
-      notificarParceiro('meta', 'Valor guardado', `${formatarMoeda(dados.amount)} na meta “${meta.title}”.`, meta.trip_id ? `/viagens/${meta.trip_id}` : '/metas')
+      notificarParceiro('meta', (quem, para) => avisoDeValorGuardado(quem, { valor: dados.amount, meta: meta.title, guardado: contributions.all().filter((a) => a.goal_id === meta.id).reduce((s, a) => s + a.amount, 0), alvo: meta.target_amount, seu: dados.person === para }), meta.trip_id ? `/viagens/${meta.trip_id}` : '/metas')
     }
     toast.success(`${formatarMoeda(dados.amount)} guardados.`)
     aoFechar()
@@ -78,6 +82,16 @@ function Formulario({ meta, aporte, aoFechar }: Props & { aoFechar: () => void }
                 ))}
               </RadioGroup>
             </FormControl>
+            {plano && (
+              <ul className="grid grid-cols-2 gap-2 pt-1 text-sm tabular-nums" aria-label="Quanto falta para cada um" data-testid="falta-de-cada-um">
+                {PESSOAS_DO_PLANO.map((p) => (
+                  <li key={p} className="min-w-0 px-0.5">
+                    <p className="font-medium"><span className="sr-only">{pessoas[p]}: </span>{plano.pessoas[p].falta > 0 ? `Faltam ${formatarMoeda(plano.pessoas[p].falta)}` : 'Meta completa'}</p>
+                    <p className="text-xs text-muted-foreground">{formatarMoeda(plano.pessoas[p].guardado)} de {formatarMoeda(plano.pessoas[p].alvo)}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </FormItem>
         )} />
         <FormInput control={form.control} name="note" label="Observação (opcional)" />

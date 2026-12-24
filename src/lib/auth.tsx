@@ -1,6 +1,6 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { aoEntrar, definirEu, profiles } from './data/store'
+import { aoEntrar, definirEu, pessoaLocal, profiles } from './data/store'
 import { supabase, supabaseConfigurado } from './data/supabase'
 import type { Person } from './types'
 
@@ -24,14 +24,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const valor = useMemo<Auth>(() => {
     const meu = perfis.find((p) => p.id === sessao?.user.id)
-    definirEu(meu?.person ?? (supabaseConfigurado ? null : 'hugo'))
+    definirEu(meu?.person ?? (supabaseConfigurado ? null : pessoaLocal()))
     return {
       pronto,
       modoLocal: !supabaseConfigurado,
       logado: !supabaseConfigurado || !!sessao,
       email: sessao?.user.email ?? null,
-      nome: meu?.name ?? (supabaseConfigurado ? (sessao?.user.email?.split('@')[0] ?? '') : (perfis.find((p) => p.person === 'hugo')?.name ?? 'Hugo')),
-      pessoa: meu?.person ?? (supabaseConfigurado ? null : 'hugo'),
+      nome: meu?.name ?? (supabaseConfigurado ? (sessao?.user.email?.split('@')[0] ?? '') : (perfis.find((p) => p.person === pessoaLocal())?.name ?? 'Hugo')),
+      pessoa: meu?.person ?? (supabaseConfigurado ? null : pessoaLocal()),
       async entrar(email, senha) {
         const { error } = await supabase!.auth.signInWithPassword({ email, password: senha })
         return error ? (error.message.includes('Invalid login') ? 'E-mail ou senha incorretos.' : error.message) : null

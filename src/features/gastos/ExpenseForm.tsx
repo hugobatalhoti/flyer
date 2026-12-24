@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { useDesktop } from '@/hooks/use-media-query'
 import { usePeople } from '@/hooks/use-people'
+import { avisoDeGasto } from '@/lib/avisos'
 import { useAuth } from '@/lib/auth'
 import { buscarCotacao } from '@/lib/cambio'
 import { expenses, notificarParceiro, salvarComprovante, trips, urlComprovante } from '@/lib/data/store'
@@ -111,7 +112,10 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
       expenses.update(id, { receipt_path: caminho })
     }
     toast.success(`Gasto de ${formatarMoeda(dados.amount, dados.currency)} ${gasto ? 'atualizado' : 'registrado'}.`)
-    if (!gasto) notificarParceiro('gasto', 'Novo gasto', `${dados.description || labels.category[dados.category]}: ${formatarMoeda(dados.amount, dados.currency)}`, `/viagens/${dados.trip_id}`)
+    if (!gasto) notificarParceiro('gasto', (quem, para) => avisoDeGasto(quem, {
+      oQue: dados.description || labels.category[dados.category], valor: dados.amount, moeda: dados.currency, viagem: todas.find((t) => t.id === dados.trip_id)?.name ?? '',
+      suaParte: dados.amount * (para === 'hugo' ? dados.share_hugo : 100 - dados.share_hugo) / 100, vocePagou: dados.paid_by === para,
+    }), `/viagens/${dados.trip_id}?aba=gastos`)
     aoFechar()
   }
 

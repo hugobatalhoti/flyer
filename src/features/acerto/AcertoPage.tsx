@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { usePeople } from '@/hooks/use-people'
+import { avisoDeAcerto } from '@/lib/avisos'
 import { expenses, notificarParceiro, settlements, trips } from '@/lib/data/store'
 import { calcularSaldo, formatarData, formatarMoeda, hojeISO, totalGasto } from '@/lib/finance'
 import type { Person } from '@/lib/types'
@@ -40,7 +41,8 @@ export function AcertoPage() {
     const v = Number(valor.replace(/\./g, '').replace(',', '.'))
     if (!(v > 0)) { toast.error('Informe um valor maior que zero.'); return }
     settlements.insert({ trip_id: alvo.tripId, from_person: alvo.devedor, to_person: alvo.credor, amount: v, paid_on: hojeISO() })
-    notificarParceiro('gasto', 'Acerto registrado', `${pessoas[alvo.devedor]} pagou ${formatarMoeda(v)} a ${pessoas[alvo.credor]}.`, '/acerto')
+    const falta = calcularSaldo(expenses.all(), settlements.all())
+    notificarParceiro('gasto', () => avisoDeAcerto({ devedor: pessoas[alvo.devedor], credor: pessoas[alvo.credor], valor: v, resta: falta?.devedor === alvo.devedor ? falta.valor : 0 }), '/acerto')
     toast.success('Pagamento registrado.')
     setAlvo(null)
   }

@@ -15,7 +15,7 @@ export type Profile = Row & {
   person: Person; name: string; email: string | null
   avatar_url: string | null
   hide_values: boolean // modo discreto: borra valores em R$
-  notify_expenses: boolean; notify_goals: boolean; notify_trips: boolean; notify_reminders: boolean
+  notify_expenses: boolean; notify_goals: boolean; notify_trips: boolean; notify_reminders: boolean; notify_flights: boolean
   color_key: Person // chave da cor da pessoa (tokens --person-hugo e --person-cecilia)
 }
 /** coords_ok: false enquanto as coordenadas são provisórias (centro do país) ou ainda não foram buscadas. */
@@ -75,6 +75,7 @@ export type Goal = Row & {
   scope: 'casal' // a meta é sempre do casal: o valor-alvo é o total para os dois
   base_amount: number | null // "antes da viagem": parte do valor-alvo vinda do orçamento escolhido
   planned_costs: CustosPrevistos // estimativas na viagem (valores do casal; alimentação e transporte são por dia)
+  monthly_checks?: import('./planoMensal').Respostas // resposta de cada pessoa em cada mês: "Guardei" / "Não guardei"
 }
 export type CustosPrevistos = { alimentacao?: number; transporte?: number; passeios?: number; compras?: number; outros?: number }
 export type GoalContribution = Row & { goal_id: string; amount: number; contributed_on: string; person: Person; note: string }
@@ -85,9 +86,11 @@ export type PriceWatch = Row & {
   destination_code: string
   window_start: string
   window_end: string
-  target_price: number
+  target_price: number // por pessoa; 0 = sem valor, avisa só pelo histórico da rota
+  max_stops?: number | null // null = tanto faz
 }
-export type PriceLog = Row & { watch_id: string; observed_on: string; price: number; airline: string }
+/** `departure_on`/`return_on`: só quando o preço é de dias próximos aos do alerta. Preço por pessoa. */
+export type PriceLog = Row & { watch_id: string; observed_on: string; price: number; airline: string; departure_on?: string | null; return_on?: string | null }
 export type ChecklistCategory = 'documentos' | 'roupas' | 'higiene' | 'eletronicos' | 'conforto' | 'antes' | 'reservas' | 'mala' | 'outros'
 export type ChecklistItem = Row & {
   trip_id: string; text: string; done: boolean
@@ -99,6 +102,7 @@ export type ChecklistItem = Row & {
   /** Chave do item no catálogo (único por viagem e pessoa); null nos itens digitados à mão. */
   catalog_key: string | null
 }
+export type CustoDoItem = { valor: number; refeicao?: boolean; transporteIncluso?: boolean }
 export type ItineraryItem = Row & {
   trip_id: string; day: string | null // sem dia = "Ideia"
   title: string; time: string | null; place: string; notes: string
@@ -107,6 +111,8 @@ export type ItineraryItem = Row & {
   duration_min: number | null
   sort_order: number | null // ordem entre itens sem horário (ordenação por proximidade)
   seed_key: string | null // item criado automaticamente (único por viagem)
+  /** Custo estimado por pessoa. `refeicao`: sai da verba de comida; `transporteIncluso`: o preço já conta o transporte. */
+  cost_info?: CustoDoItem | null
 }
 
 /** Cada orçamento pertence a UMA categoria; comparações nunca misturam categorias. */
@@ -132,6 +138,7 @@ export type Horarios = {
   conexoes?: '0' | '1' | '2' | '3' // 3 = três ou mais
   checkin?: string; checkout?: string // hospedagem
   inicio?: string; fim?: string // pacotes
+  noites?: string // hospedagem: noites pagas (a viagem pode ter noites na estrada)
 }
 /** Opção criada à mão (incluso, prós ou contras), salva para reutilizar; visível para os dois. */
 export type BudgetField = 'includes' | 'pros' | 'cons'
@@ -161,7 +168,7 @@ export type MemoryPhoto = Row & {
   sort_order: number
 }
 
-export type NotificationKind = 'gasto' | 'meta' | 'viagem' | 'lembrete' | 'sistema' | 'recordacao'
+export type NotificationKind = 'gasto' | 'meta' | 'viagem' | 'lembrete' | 'sistema' | 'recordacao' | 'passagem'
 export type Notification = Row & {
   from_person: Person | null // null: aviso do sistema (lembretes)
   to_person: Person; kind: NotificationKind; title: string; message: string; link: string | null; read_at: string | null

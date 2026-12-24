@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { compararCategoria, noitesDaViagem, resumoContagens, totalAdicionais, totalCasal, valorPorPessoa } from '@/lib/budgets'
+import { compararCategoria, noitesDaViagem, noitesPagas, resumoContagens, totalAdicionais, totalCasal, valorPorPessoa } from '@/lib/budgets'
 import { resumoDeHorarios, temHorarios } from '@/lib/horarios'
 import { categoriasOrcamento } from '@/lib/catalogos/orcamento'
 import { definirEscolha, desfazerEscolha, duplicarOrcamento, excluirOrcamento } from '@/lib/data/orcamentos'
@@ -36,6 +36,7 @@ export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
   const daCategoria = useMemo(() => todos.filter((b) => b.category === categoria), [todos, categoria])
   const cmp = compararCategoria(daCategoria)
   const noites = noitesDaViagem(viagem.start_date, viagem.end_date)
+  const pagas = (b: Budget) => noitesPagas(b, viagem)
   const podeComparar = daCategoria.length >= 2
 
   function escolher(b: Budget, ligar: boolean) {
@@ -99,7 +100,7 @@ export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
                           <dl className="grid grid-cols-3 gap-2 text-sm">
                             <div className="min-w-0"><dt className="text-muted-foreground">Casal</dt><dd className="truncate font-semibold"><AnimatedNumber valor={total} /></dd></div>
                             <div className="min-w-0"><dt className="text-muted-foreground">Por pessoa</dt><dd className="truncate font-semibold"><AnimatedNumber valor={valorPorPessoa(total)} /></dd></div>
-                            {b.category === 'hospedagem' && <div className="min-w-0"><dt className="text-muted-foreground">Por noite</dt><dd className="truncate font-semibold">{formatarMoeda(total / noites)}</dd></div>}
+                            {b.category === 'hospedagem' && <div className="min-w-0"><dt className="text-muted-foreground">Por noite</dt><dd className="truncate font-semibold">{formatarMoeda(total / pagas(b))}</dd></div>}
                           </dl>
                           {adic > 0 && <p className="mt-1 text-xs text-muted-foreground">inclui {formatarMoeda(adic)} em adicionais</p>}
                         </div>
@@ -132,7 +133,7 @@ export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
         </>
       )}
       <OrcamentoFormDialog aberto={form.aberto} aoMudar={(a) => !a && setForm({ aberto: false })} viagem={viagem} orcamento={form.orc} categoria={categoria} />
-      <Detalhes b={detalhe} aoFechar={() => setDetalhe(undefined)} noites={noites} viagem={viagem} />
+      <Detalhes b={detalhe} aoFechar={() => setDetalhe(undefined)} noites={detalhe ? pagas(detalhe) : noites} viagem={viagem} />
     </div>
   )
 }

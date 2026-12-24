@@ -70,7 +70,7 @@ export function avisosDeHorario(h: Horarios): Aviso[] {
   return r
 }
 
-export const temHorarios = (h: Horarios | undefined) => !!h && Object.values(h).some((v) => v != null && v !== '')
+export const temHorarios = (h: Horarios | undefined) => !!h && Object.entries(h).some(([k, v]) => k !== 'noites' && v != null && v !== '')
 
 /** Linha compacta: "Ida 06:10 - 08:40, volta 18:20 - 20:50, 1 conexão". */
 export function resumoDeHorarios(b: Pick<Budget, 'category' | 'kind' | 'schedule'>): string {

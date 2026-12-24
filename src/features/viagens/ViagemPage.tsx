@@ -2,7 +2,7 @@ import { ArrowLeft, ChevronRight, HandCoins, MoreHorizontal, Receipt, Trash2 } f
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { useState } from 'react'
 import { useDesktop } from '@/hooks/use-media-query'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ConfirmDelete } from '@/components/ConfirmDelete'
 import { IconButton } from '@/components/IconButton'
 import { PageHeader } from '@/components/PageHeader'
@@ -17,6 +17,7 @@ import { expenses, settlements, trips } from '@/lib/data/store'
 import { calcularSaldo, dividir, emReais, formatarData, formatarMoeda, gastoDaViagem, hojeISO, totalGasto } from '@/lib/finance'
 import { labels, type Expense } from '@/lib/types'
 import { Checklist } from './Checklist'
+import { FatosDaViagem } from './FatosDaViagem'
 import { MetaDaViagem } from './MetaDaViagem'
 import { Orcamentos } from './Orcamentos'
 import { Roteiro } from './Roteiro'
@@ -24,6 +25,7 @@ import { TripFormDialog } from './TripForm'
 
 export function ViagemPage() {
   const { id = '' } = useParams()
+  const aba = useSearchParams()[0].get('aba') ?? 'roteiro' // os avisos abrem direto na aba do assunto
   const viagem = trips.useRows().find((t) => t.id === id)
   const gastos = expenses.useRows().filter((g) => g.trip_id === id).sort((a, b) => b.spent_on.localeCompare(a.spent_on))
   const acertos = settlements.useRows().filter((s) => s.trip_id === id)
@@ -33,7 +35,7 @@ export function ViagemPage() {
   const desktop = useDesktop()
 
   return (
-    <div className="max-md:flex max-md:h-[calc(100dvh-var(--topo)-3rem-var(--reserva-inf))] max-md:flex-col max-md:overflow-hidden">
+    <div>
     <Carregavel>
       {!viagem ? (
         <EmptyState icone={Receipt} titulo="Viagem não encontrada" texto="Ela pode ter sido excluída." acao={<Button variant="outline" asChild><Link to="/viagens">Voltar às viagens</Link></Button>} />
@@ -46,14 +48,15 @@ export function ViagemPage() {
             <Button variant="ghost" size="sm" asChild className="-ml-3 mb-2 max-md:hidden"><Link to="/viagens"><ArrowLeft aria-hidden />Viagens</Link></Button>
             <PageHeader titulo={viagem.name} descricao={`${formatarData(viagem.start_date)} a ${formatarData(viagem.end_date)} · ${labels.tripStatus[viagem.status]}`} resumo={`${formatarData(viagem.start_date)} a ${formatarData(viagem.end_date)} · ${labels.tripStatus[viagem.status]}`}
               acao={<div className="flex items-center gap-2"><IconButton label="Editar ou excluir viagem" variant="outline" onClick={() => setEditando(true)}><MoreHorizontal aria-hidden /></IconButton><RegistrarGasto tripId={viagem.id} /></div>} />
+            <FatosDaViagem viagem={viagem} className="mb-4 md:-mt-2" />
             <MetaDaViagem viagem={viagem} />
 
-            <Tabs defaultValue={viagem.status === 'concluida' || viagem.start_date <= hojeISO() ? 'gastos' : 'orcamento'} className="min-w-0 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
+            <Tabs key={aba} defaultValue={aba} className="min-w-0">
               <TabsList className="mb-4 h-auto w-full justify-start overflow-x-auto [scrollbar-width:none] max-md:mb-2 max-md:grid max-md:shrink-0 max-md:grid-cols-4 max-md:overflow-visible sm:w-fit [&::-webkit-scrollbar]:hidden" aria-label="Seções da viagem">
-                {[['gastos', 'Gastos'], ['acerto', 'Acerto de contas'], ['roteiro', 'Roteiro'], ['checklist', 'Checklist'], ['orcamento', 'Orçamento']].map(([v, r]) => <TabsTrigger key={v} value={v} className={`min-h-10 flex-none px-3 md:min-h-8 max-md:flex-1 max-md:px-1 max-md:text-[13px] ${v === 'acerto' ? 'max-md:hidden' : ''}`}>{r}</TabsTrigger>)}
+                {[['roteiro', 'Roteiro'], ['orcamento', 'Orçamento'], ['checklist', 'Checklist'], ['gastos', 'Gastos'], ['acerto', 'Acerto de contas']].map(([v, r]) => <TabsTrigger key={v} value={v} className={`min-h-10 flex-none px-3 md:min-h-8 max-md:flex-1 max-md:px-1 max-md:text-[13px] ${v === 'acerto' ? 'max-md:hidden' : ''}`}>{r}</TabsTrigger>)}
               </TabsList>
 
-              <TabsContent value="gastos" className="max-md:min-h-0 max-md:overflow-y-auto">
+              <TabsContent value="gastos">
                 {gastos.length === 0 ? (
                   <EmptyState icone={Receipt} titulo="Sem gastos ainda" texto={viagem.approx_total != null ? `Esta viagem usa o total aproximado de ${formatarMoeda(viagem.approx_total)}. Registrar gastos detalhados passa a valer no lugar dele.` : 'Registre o primeiro gasto pelo botão acima.'} />
                 ) : (
@@ -83,7 +86,7 @@ export function ViagemPage() {
                 )}
               </TabsContent>
 
-              <TabsContent value="acerto" className="grid gap-4 max-md:min-h-0 max-md:overflow-y-auto">
+              <TabsContent value="acerto" className="grid gap-4">
                 <Card>
                   <CardHeader><CardDescription>Saldo desta viagem</CardDescription><CardTitle className="text-2xl">{saldo ? <AnimatedNumber valor={saldo.valor} /> : 'Tudo certo'}</CardTitle></CardHeader>
                   <CardContent className="grid gap-3">
@@ -112,10 +115,10 @@ export function ViagemPage() {
                 )}
               </TabsContent>
 
-              <TabsContent value="orcamento" className="max-md:min-h-0 max-md:overflow-y-auto"><Orcamentos viagem={viagem} gasto={gasto} /></TabsContent>
+              <TabsContent value="orcamento"><Orcamentos viagem={viagem} gasto={gasto} /></TabsContent>
 
-              <TabsContent value="roteiro" className="max-md:min-h-0 max-md:overflow-y-auto"><Roteiro viagem={viagem} /></TabsContent>
-              <TabsContent value="checklist" className="max-md:min-h-0 max-md:overflow-y-auto"><Checklist viagem={viagem} /></TabsContent>
+              <TabsContent value="roteiro"><Roteiro viagem={viagem} /></TabsContent>
+              <TabsContent value="checklist"><Checklist viagem={viagem} /></TabsContent>
             </Tabs>
 
             <TripFormDialog aberto={editando} aoMudar={setEditando} trip={viagem} aoExcluir={() => (location.hash = '#/viagens')} />

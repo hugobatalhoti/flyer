@@ -32,6 +32,14 @@ export function urlsDaCapa(url: string | null | undefined, tamanho: TamanhoDaCap
   return [...new Set(cadeia)]
 }
 
+/**
+ * O que vai para o servidor numa mudança de destino. Se a mudança não é da foto, a foto não vai junto:
+ * um aparelho com dados antigos nunca devolve a capa velha por cima da que vocês escolheram.
+ */
+export function semCapaIntocada<T extends object>(tabela: string, linha: T, mudou: object): T {
+  if (tabela !== 'destinations' || Object.keys(mudou).some((k) => k.startsWith('cover_'))) return linha
+  return Object.fromEntries(Object.entries(linha).filter(([k]) => !k.startsWith('cover_'))) as T
+}
 export type ComCapa = Pick<Destination, 'id' | 'place' | 'country_code' | 'cover_url'> & Partial<Pick<Destination, 'state_code'>>
 
 /** Destino ligado à viagem (o vínculo é sempre por destination_id). */

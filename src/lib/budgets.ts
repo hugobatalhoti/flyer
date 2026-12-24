@@ -26,6 +26,11 @@ export const valorPorDia = (total: number, dias: number) => (dias > 0 ? total / 
 export function noitesDaViagem(inicio: string, fim: string) {
   return Math.max(1, countTripDays(inicio, fim).noites)
 }
+/** Noites pagas na hospedagem: as informadas no orçamento (quando cabem na viagem) ou as da viagem. */
+export function noitesPagas(b: Pick<Budget, 'schedule'> | undefined, t: { start_date: string; end_date: string }) {
+  const total = noitesDaViagem(t.start_date, t.end_date), n = Number(b?.schedule?.noites)
+  return n > 0 && n <= total ? n : total
+}
 /** Número de dias da viagem, contando ida e volta. */
 export function diasDaViagem(inicio: string, fim: string) {
   return Math.max(1, countTripDays(inicio, fim).dias)

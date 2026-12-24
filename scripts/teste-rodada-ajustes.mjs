@@ -29,7 +29,7 @@ await semear(page)
 // abas
 await page.goto(`${base}#/viagens/${id(1)}`); await page.waitForTimeout(1500)
 const abas = await page.getByRole('tab').allInnerTexts()
-confere(abas.join('|') === 'Gastos|Acerto de contas|Roteiro|Checklist|Orçamento', `ordem das abas: ${abas.join(' / ')}`)
+confere(abas.join('|') === 'Roteiro|Orçamento|Checklist|Gastos|Acerto de contas', `ordem das abas: ${abas.join(' / ')}`)
 // formulário de gasto
 await page.getByRole('button', { name: /registrar gasto/i }).first().click(); await page.waitForTimeout(600)
 confere(await page.getByLabel('Descrição').isVisible(), 'descrição visível junto do valor (sem abrir detalhes)')

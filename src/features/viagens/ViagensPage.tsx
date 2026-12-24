@@ -15,6 +15,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { expenses, trips } from '@/lib/data/store'
 import { gastoDaViagem } from '@/lib/finance'
 import { labels, type Trip } from '@/lib/types'
+import { FatosDaViagem, TotalDoCasal } from './FatosDaViagem'
 import { TripFormDialog } from './TripForm'
 import { CapaDaViagem } from '@/features/destinos/CapasLigadas'
 
@@ -49,7 +50,7 @@ export function ViagensPage() {
                         <Card className="gap-0 py-0 transition-colors hover:bg-accent/50 md:min-h-[21rem]">
                           <CardContent className="flex gap-3 p-3 sm:gap-4 md:flex-1">
                             <CapaDaViagem viagem={t} tamanho="card" zoom={false} className="min-h-28 w-[88px] shrink-0 self-stretch rounded-lg md:min-h-0 md:w-[42%] md:max-w-96" />
-                            <div className="grid min-w-0 flex-1 content-between gap-3 py-0.5 md:py-3 md:pr-2">
+                            <div className="flex min-w-0 flex-1 flex-col gap-3 py-0.5 md:py-3 md:pr-2">
                               <div className="grid gap-1.5 pr-9">
                                 {/* Nome, país, divisor e data na mesma linha. O divisor é a borda esquerda da data e o bloco fica recortado: se a data descer, o divisor sobra fora da vista, nunca sozinho. */}
                                 <div className="overflow-hidden">
@@ -59,13 +60,14 @@ export function ViagensPage() {
                                   </div>
                                 </div>
                               </div>
-                              <div className="grid gap-1.5">
-                                <p className="text-sm text-muted-foreground">Gasto</p>
-                                <div className="flex items-center justify-between gap-2">
-                                  <p className="min-w-0 text-sm font-medium tabular-nums"><AnimatedNumber valor={gasto} />{t.budget > 0 && <span className="font-normal text-muted-foreground"> de <AnimatedNumber valor={t.budget} /></span>}</p>
-                                  <Badge variant="secondary" className="shrink-0">{labels.tripStatus[t.status]}</Badge>
-                                </div>
+                              <FatosDaViagem viagem={t} className="md:border-t md:pt-3" />
+                              <div className="grid gap-2 md:mt-auto">
+                                <dl className="grid grid-cols-2 gap-x-3 text-sm">
+                                  <div className="min-w-0"><dt className="text-muted-foreground">Para o casal</dt><dd className="font-medium tabular-nums"><TotalDoCasal viagem={t} gasto={gasto} /></dd></div>
+                                  <div className="min-w-0"><dt className="text-muted-foreground">Gasto</dt><dd className="font-medium tabular-nums"><AnimatedNumber valor={gasto} /></dd></div>
+                                </dl>
                                 {t.budget > 0 && <Progress value={Math.min(100, (gasto / t.budget) * 100)} aria-label="Gasto em relação ao previsto" />}
+                                <Badge variant="secondary" className="w-fit">{labels.tripStatus[t.status]}</Badge>
                               </div>
                             </div>
                           </CardContent>

@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useDesktop } from '@/hooks/use-media-query'
+import { avisoDeFotos, avisoDeHistoria } from '@/lib/avisos'
 import { adicionarFotos, enviarCapa, fotosDoLivro, miniaturaDe, moverFoto, removerCapaEnviada, removerFotoDoLivro } from '@/lib/data/recordacoes'
 import { memories, memoryPhotos, notificarParceiro, removerRecordacao, trips } from '@/lib/data/store'
 import { formatarData } from '@/lib/finance'
@@ -31,7 +32,7 @@ export async function enviarFotosDoLivro(livro: Memory, arquivos: File[]) {
   if (r.ok && !r.falhas) toast.success(r.ok === 1 ? 'Foto adicionada ao livro.' : `${r.ok} fotos adicionadas ao livro.`, { id: aviso })
   else if (r.ok) toast.warning(`${r.ok} ${r.ok === 1 ? 'foto entrou' : 'fotos entraram'}; ${r.falhas} não ${r.falhas === 1 ? 'deu' : 'deram'} certo.`, { id: aviso })
   else toast.error('Não consegui adicionar as fotos. Escolha arquivos de imagem.', { id: aviso })
-  if (r.ok) notificarParceiro('recordacao', 'Novas fotos', `${r.ok} ${r.ok === 1 ? 'foto nova' : 'fotos novas'} em “${livro.title}”.`, `/recordacoes/${livro.id}`)
+  if (r.ok) notificarParceiro('recordacao', (quem) => avisoDeFotos(quem, r.ok, livro.title), `/recordacoes/${livro.id}`)
 }
 
 type Etapa = 'titulo' | 'historia' | 'capa' | 'fotos' | 'excluir' | null
@@ -161,7 +162,7 @@ function Historia({ livro, aoFechar }: { livro: Memory; aoFechar: () => void }) 
   function salvar() {
     memories.update(livro.id, { story: texto.trim() })
     localStorage.removeItem(chaveRascunho(livro.id))
-    notificarParceiro('recordacao', 'História atualizada', `A história de “${livro.title}” foi atualizada.`, `/recordacoes/${livro.id}`)
+    notificarParceiro('recordacao', (quem) => avisoDeHistoria(quem, livro.title), `/recordacoes/${livro.id}`)
     toast.success('História salva.')
     aoFechar()
   }

@@ -10,6 +10,7 @@ import { ResponsiveDialog, RodapeForm } from '@/components/ResponsiveDialog'
 import { Button } from '@/components/ui/button'
 import { Form, FormItem, FormLabel } from '@/components/ui/form'
 import { useDefaultCurrency } from '@/hooks/use-settings'
+import { avisoDeViagemAlterada, avisoDeViagemNova } from '@/lib/avisos'
 import { completarCoordenadas } from '@/lib/data/geocode'
 import { Flag, nomePais } from '@/components/Flag'
 import { destinosDisponiveis, rotuloLugar } from '@/lib/destinos'
@@ -86,10 +87,10 @@ function Formulario({ trip, modo, destinoId, aoFechar, aoExcluir }: Props & { ao
       trips.update(trip.id, { ...dados, ...coords })
       const fora = foraDoPeriodo(itinerary.all().filter((i) => i.trip_id === trip.id), diasDoPeriodo(dados.start_date, dados.end_date))
       if (fora.length) toast.warning(`${fora.length} ${fora.length === 1 ? 'item do roteiro ficou' : 'itens do roteiro ficaram'} fora do novo período. Veja “Fora do período” no Roteiro.`, { duration: 8000 })
-      notificarParceiro('viagem', 'Viagem alterada', `${dados.name} foi atualizada.`, `/viagens/${trip.id}`)
+      notificarParceiro('viagem', (quem) => avisoDeViagemAlterada(quem, { nome: dados.name, inicio: dados.start_date, fim: dados.end_date, mudouData: dados.start_date !== trip.start_date || dados.end_date !== trip.end_date }), `/viagens/${trip.id}`)
     } else {
       const nova = trips.insert({ ...dados, budget: 0, latitude: null, longitude: null, coords_ok: false, checklist_seeded: false, lodging_name: null, lodging_address: null, lodging_lat: null, lodging_lng: null, ...coords })
-      notificarParceiro('viagem', 'Nova viagem', `${dados.name} foi criada.`, `/viagens/${nova.id}`)
+      notificarParceiro('viagem', (quem) => avisoDeViagemNova(quem, { nome: dados.name, inicio: dados.start_date, fim: dados.end_date }), `/viagens/${nova.id}`)
     }
     garantirVinculos() // viagem sem destino escolhido: liga ao destino de mesmo nome (ou cria), para a capa vir sempre de Destinos
     // O status do destino (planejando / visitado) é automático: veja sincronizarStatusDestinos

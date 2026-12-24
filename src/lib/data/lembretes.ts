@@ -1,6 +1,6 @@
-import { lembretesDeContagem } from '../notificacoes'
+import { lembretesDeContagem, lembretesDoMes } from '../notificacoes'
 import { hojeISO } from '../finance'
-import { notifications, profiles, sincronizar, trips } from './store'
+import { contributions, goals, notifications, profiles, sincronizar, trips } from './store'
 import { supabase, supabaseConfigurado } from './supabase'
 
 let rodando = false
@@ -21,6 +21,8 @@ export async function garantirLembretes() {
       return
     }
     const quer = (p: 'hugo' | 'cecilia') => profiles.all().find((x) => x.person === p)?.notify_reminders !== false
-    for (const n of lembretesDeContagem(trips.all(), hojeISO(), notifications.all(), { hugo: quer('hugo'), cecilia: quer('cecilia') })) notifications.insert(n)
+    const querem = { hugo: quer('hugo'), cecilia: quer('cecilia') }
+    for (const n of lembretesDeContagem(trips.all(), hojeISO(), notifications.all(), querem)) notifications.insert(n)
+    for (const n of lembretesDoMes(goals.all(), contributions.all(), trips.all(), hojeISO(), notifications.all(), querem)) notifications.insert(n)
   } finally { rodando = false }
 }

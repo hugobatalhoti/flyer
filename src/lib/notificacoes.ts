@@ -1,4 +1,6 @@
-import type { Notification, Person, Row, Trip } from './types'
+import { avisoDeContagem, avisoDoMes } from './avisos'
+import { planoMensal } from './planoMensal'
+import type { Goal, GoalContribution, Notification, Person, Row, Trip } from './types'
 
 export const MARCOS = [30, 15, 7, 1] as const
 
@@ -25,14 +27,35 @@ export function lembretesDeContagem(viagens: Trip[], hoje: string, existentes: E
     const dias = diasAte(v.start_date, hoje)
     const marco = marcoDe(dias)
     if (marco == null) continue
-    const chave = `${v.id}:${marco}`
+    const chave = `${v.id}:${marco}`, aviso = avisoDeContagem(dias, marco, v.name, v.start_date)
     for (const para of ['hugo', 'cecilia'] as const) {
       if (!querAvisar[para] || ja.has(`${chave}|${para}`)) continue
       ja.add(`${chave}|${para}`)
       novos.push({
         from_person: null, to_person: para, kind: 'lembrete', link: `/viagens/${v.id}`, read_at: null, milestone_key: chave,
-        title: dias === 1 ? `Falta 1 dia para ${v.name}` : `Faltam ${dias} dias para ${v.name}`,
-        message: dias === 1 ? 'A viagem começa amanhã. Confira o checklist e as reservas.' : `A viagem começa em ${new Date(v.start_date + 'T12:00:00').toLocaleDateString('pt-BR')}.`,
+        title: aviso.titulo, message: aviso.mensagem,
+      })
+    }
+  }
+  return novos
+}
+
+/** No começo do mês e a partir do dia 15: "você já guardou a sua parte?", só para quem ainda não respondeu. */
+export function lembretesDoMes(metas: Goal[], aportes: GoalContribution[], viagens: Trip[], hoje: string, existentes: Existente[], querAvisar: Record<Person, boolean> = { hugo: true, cecilia: true }): Omit<Notification, keyof Row>[] {
+  const ja = new Set(existentes.map((e) => `${e.milestone_key}|${e.to_person}`))
+  const slot = Number(hoje.slice(8, 10)) >= 15 ? 'meio' : 'inicio'
+  const novos: Omit<Notification, keyof Row>[] = []
+  for (const meta of metas) {
+    const plano = planoMensal(meta, aportes, hoje, viagens.find((v) => v.id === meta.trip_id))
+    if (!plano) continue
+    const chave = `mes:${meta.id}:${plano.mes}:${slot}`
+    for (const para of ['hugo', 'cecilia'] as const) {
+      const parte = plano.pessoas[para]
+      if (parte.situacao !== 'aberto' || !querAvisar[para] || ja.has(`${chave}|${para}`)) continue
+      const aviso = avisoDoMes(plano.mes, parte.aGuardar, meta.title, slot === 'meio')
+      novos.push({
+        from_person: null, to_person: para, kind: 'lembrete', link: meta.trip_id ? `/viagens/${meta.trip_id}` : '/metas', read_at: null, milestone_key: chave,
+        title: aviso.titulo, message: aviso.mensagem,
       })
     }
   }

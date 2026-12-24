@@ -1,6 +1,7 @@
 import { Activity, ArrowRight, CalendarDays, Clock, ListChecks, Luggage, Receipt, Target } from 'lucide-react'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { TextoProgresso } from '@/features/metas/GoalCard'
+import { PlanoDoMes } from '@/features/metas/PlanoDoMes'
 import { Link } from 'react-router-dom'
 import { CardRecolhivel } from '@/components/CardRecolhivel'
 import { Flag, nomePais } from '@/components/Flag'
@@ -19,6 +20,7 @@ import { atividadeRecente, LIMITE_ATIVIDADES } from '@/lib/atividade'
 import { ordenarItens, progressoGeral } from '@/lib/checklist'
 import { rotuloDaViagem } from '@/lib/destinos'
 import { checklist, contributions, destinations, expenses, goals, settlements, trips } from '@/lib/data/store'
+import { FatosDaViagem } from '@/features/viagens/FatosDaViagem'
 import { CapaDaMeta, CapaDaViagem } from '@/features/destinos/CapasLigadas'
 import { calcularSaldo, formatarData, formatarMoeda, hojeISO, totalGasto } from '@/lib/finance'
 import { diasAte } from '@/lib/notificacoes'
@@ -54,6 +56,7 @@ function MetaResumo({ meta }: { meta: Goal }) {
       <div className="grid min-w-0 flex-1 content-start gap-3">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"><span className="min-w-0 font-medium">{meta.title}</span><SituacaoBadge situacao={status} /></div>
         <ProgressoDaMeta meta={meta} p={p} />
+        <PlanoDoMes meta={meta} />
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
           <span className="font-medium tabular-nums">{p.texto}</span>
           <span className="text-muted-foreground">{meta.deadline ? `Prazo: ${formatarData(meta.deadline)}` : 'Sem prazo'}</span>
@@ -97,6 +100,7 @@ export function VisaoGeralPage() {
                 <Titulo icone={Luggage}>Próxima viagem</Titulo>
                 <div className="mt-3 flex items-center gap-3"><Flag code={proxima.country_code} className="h-6 w-8" /><div><CardTitle className="text-xl">{proxima.name}</CardTitle><p className="text-sm text-muted-foreground">{rotuloDaViagem(proxima, destinations.all())} · {nomePais(proxima.country_code)}</p></div></div>
                 <p className="mt-2 flex items-center gap-1.5 text-sm"><CalendarDays className="size-4 text-muted-foreground" aria-hidden />{formatarData(proxima.start_date)} a {formatarData(proxima.end_date)}</p>
+                <FatosDaViagem viagem={proxima} className="mt-3" />
               </Secao>
               <Separator />
               <Secao>

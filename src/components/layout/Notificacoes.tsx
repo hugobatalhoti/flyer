@@ -1,8 +1,9 @@
-import { Bell, BellRing, BookOpen, Check, CheckCheck, MailOpen, Receipt, Settings, Sparkles, Target, Luggage, type LucideIcon } from 'lucide-react'
+import { Bell, BellRing, BookOpen, Check, CheckCheck, ChevronRight, MailOpen, Plane, Receipt, Settings, Sparkles, Target, Luggage, type LucideIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useNavigate } from 'react-router-dom'
 import { IconButton } from '@/components/IconButton'
+import { PessoaAvatar } from '@/components/PessoaAvatar'
 import { TelaCheia } from '@/components/TelaCheia'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -10,20 +11,43 @@ import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useDesktop } from '@/hooks/use-media-query'
 import { useAuth } from '@/lib/auth'
+import { acaoDoAviso } from '@/lib/avisos'
 import { notifications, useStatus } from '@/lib/data/store'
 import { agruparPorDia, tempoRelativo } from '@/lib/notificacoes'
 import type { Notification, NotificationKind } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { AvisosPush } from './AvisosPush'
 
-/** Ícone por tipo de aviso, em tons de cinza (o título sempre diz o que é). */
-const tipos: Record<NotificationKind, { icone: LucideIcon; cor: string }> = {
-  gasto: { icone: Receipt, cor: 'bg-muted text-foreground' },
-  meta: { icone: Target, cor: 'bg-muted text-foreground' },
-  viagem: { icone: Luggage, cor: 'bg-muted text-foreground' },
-  recordacao: { icone: BookOpen, cor: 'bg-muted text-foreground' },
-  lembrete: { icone: BellRing, cor: 'bg-muted text-foreground' },
-  sistema: { icone: Sparkles, cor: 'bg-muted text-muted-foreground' },
+/** Ícone por tipo de aviso. Quando foi o parceiro que fez algo, a foto dele vem na frente e o ícone vira um selo. */
+const tipos: Record<NotificationKind, LucideIcon> = { gasto: Receipt, meta: Target, viagem: Luggage, recordacao: BookOpen, lembrete: BellRing, sistema: Sparkles, passagem: Plane }
+
+function Simbolo({ n }: { n: Notification }) {
+  const Icone = tipos[n.kind] ?? Sparkles
+  if (!n.from_person) return <span className="grid size-10 shrink-0 place-items-center rounded-full bg-muted"><Icone className="size-5" aria-hidden /></span>
+  return (
+    <span className="relative size-10 shrink-0">
+      <PessoaAvatar person={n.from_person} className="size-10 text-xs" />
+      <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full border bg-background"><Icone className="size-3" aria-hidden /></span>
+    </span>
+  )
+}
+
+/** Título em uma linha, o que mudou logo abaixo e, no fim, quando foi e o que o toque abre. */
+function Conteudo({ n }: { n: Notification }) {
+  const acao = acaoDoAviso(n.link)
+  return (
+    <span className="min-w-0 flex-1 text-sm">
+      <span className="flex items-center gap-2">
+        <span className={cn('min-w-0 truncate', n.read_at ? 'font-medium' : 'font-semibold')} title={n.title}>{n.title}</span>
+        {!n.read_at && <><span aria-hidden className="size-2 shrink-0 rounded-full bg-foreground" /><span className="sr-only"> (não lida)</span></>}
+      </span>
+      {n.message && <span className="mt-0.5 block leading-5 text-pretty text-muted-foreground">{n.message}</span>}
+      <span className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+        {tempoRelativo(n.created_at)}
+        {acao && <span className="inline-flex items-center font-medium text-foreground">{acao}<ChevronRight className="size-3.5" aria-hidden /></span>}
+      </span>
+    </span>
+  )
 }
 
 function useAvisos() {
@@ -43,7 +67,7 @@ function useAvisos() {
     for (const n of todas) {
       if (vistas.current.has(n.id)) continue
       vistas.current.add(n.id)
-      if (!modoLocal && n.to_person === pessoa && !n.read_at) toast.info(n.title, { description: n.message || undefined, action: n.link ? { label: 'Ver', onClick: () => { lida(n); navegar(n.link!) } } : undefined })
+      if (!modoLocal && n.to_person === pessoa && !n.read_at) toast.info(n.title, { description: n.message || undefined, action: n.link ? { label: acaoDoAviso(n.link)!, onClick: () => { lida(n); navegar(n.link!) } } : undefined })
     }
   }, [todas, carregado]) // eslint-disable-line react-hooks/exhaustive-deps
   return { minhas, naoLidas, lida, marcarTodas: () => naoLidas.forEach((n) => lida(n)), navegar }
@@ -92,29 +116,12 @@ function TelaDoCelular({ minhas, naoLidas, lida, marcarTodas, navegar }: Avisos)
             <section key={g.rotulo} aria-label={g.rotulo} className="grid gap-2">
               <h3 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{g.rotulo}</h3>
               <ul className="grid gap-2">
-                {g.itens.map((n) => {
-                  const t = tipos[n.kind] ?? tipos.sistema
-                  return (
-                    <li key={n.id} className={cn('rounded-2xl border bg-card', !n.read_at && 'border-foreground/20')}>
-                      <button type="button" onClick={() => abrir(n)} className="flex w-full items-start gap-3 p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                        <span className={cn('relative grid size-10 shrink-0 place-items-center rounded-xl', t.cor)}>
-                          <t.icone className="size-5" aria-hidden />
-                          {!n.read_at && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-foreground ring-2 ring-card" />}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className={cn('block text-sm leading-5', n.read_at ? 'text-muted-foreground' : 'font-semibold')}>{n.title}{!n.read_at && <span className="sr-only"> (não lida)</span>}</span>
-                          {n.message && <span className="mt-0.5 block text-sm leading-5 text-muted-foreground">{n.message}</span>}
-                          <span className="mt-1 block text-xs text-muted-foreground">{tempoRelativo(n.created_at)}</span>
-                        </span>
-                      </button>
-                      {!n.read_at && (
-                        <div className="border-t px-1">
-                          <Button variant="ghost" className="h-11 w-full justify-start text-muted-foreground" onClick={() => lida(n)}><Check aria-hidden />Marcar como lida</Button>
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
+                {g.itens.map((n) => (
+                  <li key={n.id} className={cn('flex items-start rounded-2xl border bg-card', !n.read_at && 'border-foreground/20')}>
+                    <button type="button" onClick={() => abrir(n)} className="flex min-w-0 flex-1 items-start gap-3 rounded-2xl p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"><Simbolo n={n} /><Conteudo n={n} /></button>
+                    {!n.read_at && <IconButton label="Marcar como lida" className="mt-1.5 mr-1.5 -ml-3 size-11 shrink-0 text-muted-foreground" onClick={() => lida(n)}><Check aria-hidden /></IconButton>}
+                  </li>
+                ))}
               </ul>
             </section>
           ))}
@@ -160,27 +167,14 @@ function PainelDesktop({ minhas, naoLidas, lida, marcarTodas, navegar }: Avisos)
               <section key={g.rotulo} aria-label={g.rotulo}>
                 <h3 className="px-4 pt-2 pb-1 text-xs font-semibold text-muted-foreground">{g.rotulo}</h3>
                 <ul>
-                  {g.itens.map((n) => {
-                    const t = tipos[n.kind] ?? tipos.sistema
-                    return (
-                      <li key={n.id} className="group/aviso relative">
-                        <button type="button" onClick={() => abrir(n)} className="flex min-h-11 w-full cursor-pointer items-start gap-3 px-4 py-2.5 pr-14 text-left outline-none hover:bg-accent focus-visible:bg-accent">
-                          <span className={cn('relative mt-0.5 grid size-8 shrink-0 place-items-center rounded-md', t.cor)}>
-                            <t.icone className="size-4" aria-hidden />
-                            {!n.read_at && <span aria-hidden className="absolute -top-0.5 -left-0.5 size-2.5 rounded-full bg-foreground ring-2 ring-popover" />}
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className={cn('block truncate text-sm', n.read_at ? 'text-muted-foreground' : 'font-semibold')}>{n.title}{!n.read_at && <span className="sr-only"> (não lida)</span>}</span>
-                            {n.message && <span className="block text-sm text-muted-foreground">{n.message}</span>}
-                            <span className="block text-xs text-muted-foreground">{tempoRelativo(n.created_at)}</span>
-                          </span>
-                        </button>
-                        <span className="absolute top-2 right-2 flex gap-0.5 opacity-0 transition-opacity group-focus-within/aviso:opacity-100 group-hover/aviso:opacity-100">
-                          {!n.read_at ? <IconButton label="Marcar como lida" size="icon-sm" onClick={() => lida(n)}><Check aria-hidden /></IconButton> : <IconButton label="Marcar como não lida" size="icon-sm" onClick={() => lida(n, false)}><MailOpen aria-hidden /></IconButton>}
-                        </span>
-                      </li>
-                    )
-                  })}
+                  {g.itens.map((n) => (
+                    <li key={n.id} className="group/aviso relative">
+                      <button type="button" onClick={() => abrir(n)} className="flex w-full cursor-pointer items-start gap-3 px-4 py-3 pr-12 text-left outline-none hover:bg-accent focus-visible:bg-accent"><Simbolo n={n} /><Conteudo n={n} /></button>
+                      <span className="absolute top-2 right-2 flex gap-0.5 opacity-0 transition-opacity group-focus-within/aviso:opacity-100 group-hover/aviso:opacity-100">
+                        {!n.read_at ? <IconButton label="Marcar como lida" size="icon-sm" onClick={() => lida(n)}><Check aria-hidden /></IconButton> : <IconButton label="Marcar como não lida" size="icon-sm" onClick={() => lida(n, false)}><MailOpen aria-hidden /></IconButton>}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
               </section>
             ))}

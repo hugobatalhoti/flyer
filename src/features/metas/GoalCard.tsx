@@ -18,6 +18,8 @@ import { CapaDaMeta } from '@/features/destinos/CapasLigadas'
 import { ContributionFormDialog } from './ContributionForm'
 import { GoalFormDialog } from './GoalForm'
 import { ListaAportes } from './ListaAportes'
+import { planoMensal } from '@/lib/planoMensal'
+import { PlanoDoMes } from './PlanoDoMes'
 import { MenuMeta } from './MenuMeta'
 
 const iconeSituacao = { concluida: CheckCircle2, no_ritmo: TrendingUp, atrasada: Clock }
@@ -43,7 +45,10 @@ export function useGoalProgress(meta: Goal) {
   const alvo = meta.target_amount ?? 0
   const atual = totalGuardado(aportes)
   const pct = percentual(atual, alvo)
-  return { financeira: true as const, aportes, atual, alvo, pct, situacao: situacaoFinanceira(meta, aportes, hoje), texto: `${formatarMoeda(atual)} de ${formatarMoeda(alvo)} (${pct}%)`, viagens: [], mensal: valorMensalNecessario(alvo, atual, meta.deadline, hoje), porPessoa: guardadoPorPessoa(aportes) }
+  // Com plano mensal, "atrasada" é quando há dinheiro de um mês anterior acumulado
+  const plano = planoMensal(meta, aportes, hoje, viagens.find((v) => v.id === meta.trip_id))
+  const situacao: Situacao = plano && atual < alvo ? (plano.acumulado > 0 ? 'atrasada' : 'no_ritmo') : situacaoFinanceira(meta, aportes, hoje)
+  return { financeira: true as const, aportes, atual, alvo, pct, situacao, plano, texto: `${formatarMoeda(atual)} de ${formatarMoeda(alvo)} (${pct}%)`, viagens: [], mensal: valorMensalNecessario(alvo, atual, meta.deadline, hoje), porPessoa: guardadoPorPessoa(aportes) }
 }
 
 /** "R$ 100 de R$ 1.162 (9%)" com os números animados; metas de quantidade usam o texto simples. */
@@ -94,7 +99,8 @@ export function GoalCard({ meta }: { meta: Goal }) {
           <p className="text-sm font-medium"><TextoProgresso p={p} /></p>
           {p.financeira && <p className="text-xs text-muted-foreground">Total do casal · {formatarMoeda(p.alvo / 2)} para cada um</p>}
         </div>
-        {p.financeira && meta.status === 'ativa' && p.mensal > 0 && meta.deadline && (status === 'atrasada'
+        {p.financeira && p.plano && <PlanoDoMes meta={meta} />}
+        {p.financeira && !p.plano && meta.status === 'ativa' && p.mensal > 0 && meta.deadline && (status === 'atrasada'
           ? <p className="flex items-center gap-1.5 text-sm font-medium text-warning"><Clock className="size-4" aria-hidden />Atrasada: Guardar {formatarMoeda(p.mensal)} por mês para chegar a tempo.</p>
           : <p className="text-sm text-muted-foreground">Guardar {formatarMoeda(p.mensal)} por mês para chegar a tempo.</p>)}
         <div className="mt-auto flex flex-wrap gap-2">
@@ -115,7 +121,7 @@ function GoalDetails({ meta, aberto, aoMudar, aoEditar }: { meta: Goal; aberto: 
   const p = useGoalProgress(meta)
   return (
     <ResponsiveDialog aberto={aberto} aoMudar={aoMudar} titulo={meta.title} descricao={p.texto} largo compacto>
-      <div className="grid gap-4">
+      <div className="grid gap-6">
         <ProgressoDaMeta meta={meta} p={p} />
         {p.financeira ? (
           <ListaAportes meta={meta} aportes={p.aportes} />

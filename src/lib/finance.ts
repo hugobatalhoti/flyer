@@ -47,4 +47,6 @@ export const formatarMoeda = (valor: number, moeda: Currency = 'BRL') => {
 }
 
 export const formatarData = (iso: string | null | undefined) => (iso ? lerData(iso).toLocaleDateString('pt-BR') : '')
-export const hojeISO = hojeLocal
+/** No localhost, http://localhost:5199/?hoje=2027-01-02 simula outra data (só em desenvolvimento). */
+const dataSimulada = import.meta.env.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('hoje') : null
+export const hojeISO = dataSimulada ? () => dataSimulada : hojeLocal

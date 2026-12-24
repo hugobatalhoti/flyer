@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { avisoDeLivro } from '@/lib/avisos'
 import { memories, notificarParceiro, trips } from '@/lib/data/store'
 import { formatarData } from '@/lib/finance'
 import type { Memory } from '@/lib/types'
@@ -41,7 +42,7 @@ function Formulario({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar?: (m:
     if (!titulo.trim()) { setErro('Dê um título ao livro.'); return }
     const t = trips.all().find((x) => x.id === viagem)
     const novo = memories.insert({ trip_id: t?.id ?? null, destination_id: t?.destination_id ?? null, title: titulo.trim(), subtitle: subtitulo.trim(), story: '', color: corPadrao(memories.all().length), cover_url: null, cover_path: null, cover_font: 'padrao', happened_on: t?.start_date ?? null })
-    notificarParceiro('recordacao', 'Nova recordação', `O livro “${novo.title}” foi criado.`, `/recordacoes/${novo.id}`)
+    notificarParceiro('recordacao', (quem) => avisoDeLivro(quem, novo.title), `/recordacoes/${novo.id}`)
     toast.success('Livro novo na estante.')
     aoCriar?.(novo)
     aoFechar()

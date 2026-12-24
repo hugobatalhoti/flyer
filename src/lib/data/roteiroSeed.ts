@@ -13,7 +13,7 @@ let ultimo = ''
  */
 export function semearRoteiroCuritiba() {
   const t = trips.all().find(ehCuritiba)
-  if (!t) return
+  if (!t || itinerary.all().some((i) => i.trip_id === t.id && i.seed_key?.startsWith('sim:'))) return
   const chave = `${t.id}|${t.start_date}|${t.end_date}|${itinerary.all().filter((i) => i.trip_id === t.id && i.seed_key).length}`
   if (chave === ultimo) return
   ultimo = chave

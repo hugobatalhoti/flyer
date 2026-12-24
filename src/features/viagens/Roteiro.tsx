@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CalendarDays, CircleAlert, Clock, Hotel, Lightbulb, MapPin, MoreHorizontal, Pencil, Plus, Route, Trash2, TriangleAlert } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronsDownUp, ChevronsUpDown, CircleAlert, Clock, Hotel, Lightbulb, MapPin, MoreHorizontal, Pencil, Plus, Route, Trash2, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -13,7 +13,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Form } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
@@ -22,16 +23,23 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { geocodificarHospedagem, geocodificarItem } from '@/lib/data/geocodeRoteiro'
+import { mudarRoteiro } from '@/lib/data/roteiroCustos'
 import { budgets, itinerary, trips } from '@/lib/data/store'
+import { formatarMoeda } from '@/lib/finance'
 import { diasDoPeriodo, foraDoPeriodo, ideias, ordenarDia } from '@/lib/itinerary'
 import { foraDoHorario, hospedagemDaViagem, linhaDoItem, opcoesDuracao, ordenarPorProximidade, textoDuracao, totalPlanejado, type Ponto } from '@/lib/roteiro'
 import type { ItineraryItem, Trip } from '@/lib/types'
 
-const diaLongo = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })
+const diaLongo = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })
+/** Remove, move ou edita e conta quanto a viagem mudou de preço. */
+function mudar(tripId: string, mensagem: string, acao: () => void) {
+  const d = mudarRoteiro(tripId, acao)
+  toast.success(mensagem, d ? { description: `A meta da viagem ${d < 0 ? 'diminuiu' : 'aumentou'} ${formatarMoeda(Math.abs(d))} para o casal.` } : undefined)
+}
 const SEM_DIA = 'ideia'
 const schema = z.object({
   title: z.string().trim().min(1, 'Dê um título.'), time: z.string(), place: z.string(), notes: z.string(), day: z.string(),
-  opening_hours: z.string(), open_time: z.string(), close_time: z.string(), duration: z.string(),
+  opening_hours: z.string(), open_time: z.string(), close_time: z.string(), duration: z.string(), cost: z.string(),
 })
 type Valores = z.infer<typeof schema>
 
@@ -50,6 +58,7 @@ function ItemForm({ tripId, dias, dia, item, aoFechar }: { tripId: string; dias:
     defaultValues: {
       title: item?.title ?? '', time: item?.time ?? '', place: item?.place ?? '', notes: item?.notes ?? '', day: item ? (item.day ?? SEM_DIA) : dia || SEM_DIA,
       opening_hours: item?.opening_hours ?? '', open_time: item?.open_time?.slice(0, 5) ?? '', close_time: item?.close_time?.slice(0, 5) ?? '', duration: item?.duration_min ? String(item.duration_min) : 'nenhuma',
+      cost: item?.cost_info?.valor ? String(item.cost_info.valor * 2).replace('.', ',') : '',
     },
   })
   const opcoes = [...dias, ...(item?.day && !dias.includes(item.day) ? [item.day] : [])].map((d) => ({ valor: d, rotulo: diaLongo(d) }))
@@ -61,10 +70,13 @@ function ItemForm({ tripId, dias, dia, item, aoFechar }: { tripId: string; dias:
       place_name: local || null, ...(mudouLocal ? { place_lat: null, place_lng: null } : {}),
       opening_hours: v.opening_hours.trim(), open_24h: aberto24, open_time: aberto24 ? null : v.open_time || null, close_time: aberto24 ? null : v.close_time || null,
       duration_min: v.duration === 'nenhuma' ? null : Number(v.duration),
+      cost_info: v.cost.trim() || item?.cost_info ? { ...item?.cost_info, valor: Math.max(0, (Number(v.cost.replace(',', '.')) || 0) / 2) } : null,
     }
     let id = item?.id
-    if (item) itinerary.update(item.id, dados)
-    else id = itinerary.insert({ ...dados, place_lat: null, place_lng: null, sort_order: null, seed_key: null }).id
+    mudar(tripId, item ? 'Item atualizado.' : 'Item adicionado ao roteiro.', () => {
+      if (item) itinerary.update(item.id, dados)
+      else id = itinerary.insert({ ...dados, place_lat: null, place_lng: null, sort_order: null, seed_key: null }).id
+    })
     if (id && local && (mudouLocal || !item)) void geocodificarItem(id) // coordenadas em segundo plano, validadas dentro da cidade
     aoFechar()
   }
@@ -89,6 +101,7 @@ function ItemForm({ tripId, dias, dia, item, aoFechar }: { tripId: string; dias:
           <FormInput control={form.control} name="opening_hours" label="Horário em texto (opcional)" placeholder="Ex.: terça a domingo" />
         </fieldset>
         <FormSelect control={form.control} name="duration" label="Duração estimada" options={[{ valor: 'nenhuma', rotulo: 'Não informada' }, ...opcoesDuracao.map((m) => ({ valor: String(m), rotulo: m === 90 ? '1 h 30' : m === 150 ? '2 h 30' : textoDuracao(m) }))]} />
+        <FormInput control={form.control} name="cost" label="Custo para o casal (opcional)" inputMode="decimal" placeholder="Ex.: 120" description="Entra na meta da viagem." />
         <FormTextarea control={form.control} name="notes" label="Observações (opcional)" />
         <RodapeForm>
           <Button type="button" variant="ghost" onClick={aoFechar}>Cancelar</Button>
@@ -114,7 +127,7 @@ function MoverDialog({ item, dias, aoFechar }: { item?: ItineraryItem; dias: str
         </div>
         <RodapeForm>
           <Button type="button" variant="ghost" onClick={aoFechar}>Cancelar</Button>
-          <Button type="button" disabled={!dia} onClick={() => { if (item) { itinerary.update(item.id, { day: dia }); toast.success(`“${item.title}” foi para ${diaLongo(dia)}.`) } setDia(''); aoFechar() }}>Mover</Button>
+          <Button type="button" disabled={!dia} onClick={() => { if (item) mudar(item.trip_id, `“${item.title}” foi para ${diaLongo(dia)}.`, () => itinerary.update(item.id, { day: dia })); setDia(''); aoFechar() }}>Mover</Button>
         </RodapeForm>
       </div>
     </ResponsiveDialog>
@@ -130,7 +143,7 @@ function Linha({ i, hospedagem, aoEditar, aoMover }: { i: ItineraryItem; hospeda
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">{i.title}{fora && <Badge variant="outline" className="gap-1 text-[11px] font-normal"><CircleAlert aria-hidden />Fora do horário</Badge>}</p>
         {i.place && <p className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden /><span className="min-w-0 truncate">{i.place}</span></p>}
-        {info && <p className="text-xs text-muted-foreground">{info}</p>}
+        {(info || !!i.cost_info?.valor) && <p className="text-xs text-muted-foreground">{[info, i.cost_info?.valor ? `${formatarMoeda(i.cost_info.valor * 2)} para o casal` : ''].filter(Boolean).join(' · ')}</p>}
         {i.notes && <p className="text-sm text-muted-foreground">{i.notes}</p>}
       </div>
       <DropdownMenu>
@@ -140,7 +153,7 @@ function Linha({ i, hospedagem, aoEditar, aoMover }: { i: ItineraryItem; hospeda
           <DropdownMenuItem className="min-h-11 md:min-h-0" onSelect={aoMover}><CalendarDays className="size-4" aria-hidden />Mover para o dia</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <ConfirmDelete titulo={`Remover “${i.title}”?`} descricao="O item sai do roteiro." aoConfirmar={() => itinerary.remove(i.id)}><IconButton label={`Remover ${i.title}`}><Trash2 aria-hidden /></IconButton></ConfirmDelete>
+      <ConfirmDelete titulo={`Remover “${i.title}”?`} descricao="O item sai do roteiro e o custo dele sai da meta." aoConfirmar={() => mudar(i.trip_id, `“${i.title}” saiu do roteiro.`, () => itinerary.remove(i.id))}><IconButton label={`Remover ${i.title}`}><Trash2 aria-hidden /></IconButton></ConfirmDelete>
     </li>
   )
 }
@@ -197,6 +210,9 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
   const soltas = ideias(itens)
   const [dialogo, setDialogo] = useState<{ dia: string; item?: ItineraryItem }>()
   const [mover, setMover] = useState<ItineraryItem>()
+  // começa só com o primeiro dia aberto, para caber tudo na tela; a escolha vale enquanto a viagem está aberta
+  const [abertos, setAbertos] = useState<Set<string>>(() => new Set(dias.slice(0, 1)))
+  const todos = dias.length > 0 && dias.every((d) => abertos.has(d))
 
   function ordenar(d: string) {
     if (!hosp.ponto) return
@@ -217,11 +233,11 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
               {fora.sort((a, b) => (a.day ?? '').localeCompare(b.day ?? '')).map((i) => (
                 <li key={i.id} className="flex flex-wrap items-center gap-2 py-2">
                   <span className="min-w-0 flex-1 text-foreground"><span className="font-medium">{i.title}</span> · {diaLongo(i.day!)}</span>
-                  <Select onValueChange={(d) => itinerary.update(i.id, { day: d })}>
+                  <Select onValueChange={(d) => mudar(i.trip_id, `“${i.title}” foi para ${diaLongo(d)}.`, () => itinerary.update(i.id, { day: d }))}>
                     <SelectTrigger className="w-44" aria-label={`Mover ${i.title} para`}><SelectValue placeholder="Mover para…" /></SelectTrigger>
                     <SelectContent>{dias.map((d) => <SelectItem key={d} value={d}>{diaLongo(d)}</SelectItem>)}</SelectContent>
                   </Select>
-                  <ConfirmDelete titulo={`Excluir “${i.title}”?`} descricao="O item será apagado." aoConfirmar={() => itinerary.remove(i.id)}><IconButton label={`Excluir ${i.title}`}><Trash2 aria-hidden /></IconButton></ConfirmDelete>
+                  <ConfirmDelete titulo={`Excluir “${i.title}”?`} descricao="O item será apagado." aoConfirmar={() => mudar(i.trip_id, `“${i.title}” foi apagado.`, () => itinerary.remove(i.id))}><IconButton label={`Excluir ${i.title}`}><Trash2 aria-hidden /></IconButton></ConfirmDelete>
                 </li>
               ))}
             </ul>
@@ -229,22 +245,30 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
         </Alert>
       )}
       {dias.length === 0 ? <EmptyState icone={CalendarDays} titulo="Sem datas" texto="Defina o período da viagem para montar o roteiro." /> : (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-medium">Dia a dia</h2>
+            <Button variant="ghost" size="sm" className="min-h-11 md:min-h-8" onClick={() => setAbertos(new Set(todos ? [] : dias))}>{todos ? <ChevronsDownUp aria-hidden /> : <ChevronsUpDown aria-hidden />}{todos ? 'Recolher todos' : 'Expandir todos'}</Button>
+          </div>
+        <div className="grid items-start gap-4 xl:grid-cols-2">
           {dias.map((d, n) => {
             const doDia = itens.filter((i) => i.day === d)
             const { comHorario, semHorario } = ordenarDia(doDia)
             const total = totalPlanejado(doDia)
             const linha = (i: ItineraryItem) => <Linha key={i.id} i={i} hospedagem={hosp.ponto} aoEditar={() => setDialogo({ dia: d, item: i })} aoMover={() => setMover(i)} />
             return (
-              <Card key={d}>
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <CardTitle className="text-base">Dia {n + 1} · {diaLongo(d)}</CardTitle>
-                      {total && <p className="mt-0.5 text-sm text-muted-foreground">{total}</p>}
-                    </div>
+              <Card key={d} className="gap-0 py-0">
+                <Collapsible open={abertos.has(d)} onOpenChange={(a) => setAbertos((s) => { const n = new Set(s); if (a) n.add(d); else n.delete(d); return n })}>
+                  <div className="flex items-center gap-1 pr-4">
+                    <CollapsibleTrigger className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-xl px-6 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                      <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden />
+                      <span className="min-w-0">
+                        <span className="block font-semibold">Dia {n + 1}, {diaLongo(d)}</span>
+                        <span className="block text-sm text-muted-foreground">{doDia.length === 0 ? 'Nada planejado' : `${doDia.length} ${doDia.length === 1 ? 'item' : 'itens'}${total ? `, ${total}` : ''}`}</span>
+                      </span>
+                    </CollapsibleTrigger>
                     <div className="flex shrink-0 items-center gap-1">
-                      <Button variant="outline" size="sm" onClick={() => setDialogo({ dia: d })}><Plus aria-hidden />Adicionar</Button>
+                      <IconButton label={`Adicionar ao dia ${n + 1}`} onClick={() => setDialogo({ dia: d })}><Plus aria-hidden /></IconButton>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild><IconButton label={`Opções do dia ${n + 1}`}><MoreHorizontal aria-hidden /></IconButton></DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
@@ -254,8 +278,8 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
                       </DropdownMenu>
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent>
+                  <CollapsibleContent>
+                <CardContent className="border-t py-4">
                   {doDia.length === 0 ? <p className="text-sm text-muted-foreground">Nada planejado para este dia.</p> : (
                     <>
                       {comHorario.length > 0 && <ul className="divide-y" aria-label="Com horário">{comHorario.map(linha)}</ul>}
@@ -268,9 +292,12 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
                     </>
                   )}
                 </CardContent>
+                  </CollapsibleContent>
+                </Collapsible>
               </Card>
             )
           })}
+        </div>
         </div>
       )}
       <Accordion type="single" collapsible className="rounded-lg border px-4">

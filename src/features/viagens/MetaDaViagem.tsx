@@ -1,5 +1,5 @@
 import { AnimatedNumber } from '@/components/AnimatedNumber'
-import { History, Info, PiggyBank, Target } from 'lucide-react'
+import { BedDouble, Bus, Car, CarTaxiFront, Fuel, History, Info, Package, PiggyBank, Plane, ShoppingBag, Target, Ticket, Utensils, Wallet, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { ResponsiveDialog } from '@/components/ResponsiveDialog'
 import { Button } from '@/components/ui/button'
@@ -10,10 +10,12 @@ import { ProgressoDaMeta, SituacaoBadge, TextoProgresso, useGoalProgress } from 
 import { GoalFormDialog } from '@/features/metas/GoalForm'
 import { ListaAportes } from '@/features/metas/ListaAportes'
 import { MenuMeta } from '@/features/metas/MenuMeta'
-import { goals } from '@/lib/data/store'
+import { PlanoDoMes } from '@/features/metas/PlanoDoMes'
+import { totalCasal } from '@/lib/budgets'
+import { budgets, goals } from '@/lib/data/store'
 import { countTripDays } from '@/lib/datas'
 import { formatarData, formatarMoeda } from '@/lib/finance'
-import { linhasNaViagem, totalNaViagem } from '@/lib/metaCustos'
+import { linhasNaViagem, totalNaViagem, type ChaveCusto } from '@/lib/metaCustos'
 import type { Goal, Trip } from '@/lib/types'
 
 /** Card fixo da meta da viagem: aparece logo abaixo do título, em todas as abas. */
@@ -44,6 +46,28 @@ export function MetaDaViagem({ viagem }: { viagem: Trip }) {
   return <Cartao meta={meta} viagem={viagem} />
 }
 
+type LinhaDaDivisao = { icone: LucideIcon; rotulo: string; detalhe?: string; valor: number }
+const ICONE_DO_GASTO: Record<ChaveCusto, LucideIcon> = { alimentacao: Utensils, transporte: CarTaxiFront, passeios: Ticket, compras: ShoppingBag, outros: Wallet }
+
+function GrupoDaDivisao({ titulo, linhas }: { titulo: string; linhas: LinhaDaDivisao[] }) {
+  return (
+    <section className="mt-5">
+      <h3 className="font-medium text-muted-foreground">{titulo}</h3>
+      <dl className="mt-3 grid gap-4">
+        {linhas.map(({ icone: Icone, rotulo, detalhe, valor }) => (
+          <div key={rotulo} className="flex items-center gap-3">
+            <dt className="flex min-w-0 flex-1 items-center gap-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><Icone className="size-4" aria-hidden /></span>
+              <span className="min-w-0"><span className="block font-medium">{rotulo}</span>{detalhe && <span className="block text-xs text-muted-foreground tabular-nums">{detalhe}</span>}</span>
+            </dt>
+            <dd className="shrink-0 font-medium tabular-nums">{formatarMoeda(valor)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
 /** Total da meta; ao passar o mouse ou tocar, mostra a divisão entre antes da viagem e cada gasto previsto. */
 function DivisaoDaMeta({ meta, viagem, total }: { meta: Goal; viagem: Trip; total: number }) {
   const [aberto, setAberto] = useState(false)
@@ -51,6 +75,20 @@ function DivisaoDaMeta({ meta, viagem, total }: { meta: Goal; viagem: Trip; tota
   const custos = meta.planned_costs ?? {}
   const linhas = linhasNaViagem(custos, dias)
   const antes = meta.base_amount ?? meta.target_amount ?? 0
+  const escolhidos = budgets.useRows().filter((b) => b.trip_id === viagem.id && b.chosen)
+  const passagem = escolhidos.find((b) => b.category === 'passagem')?.kind ?? ''
+  const deCarro = passagem.startsWith('Carro')
+  // abre "antes da viagem" em passagem e hospedagem só quando os orçamentos escolhidos explicam o valor
+  const porTipo = (['passagem', 'hospedagem', 'pacote'] as const).map((c) => ({ c, valor: escolhidos.filter((b) => b.category === c).reduce((s, b) => s + totalCasal(b), 0) })).filter((x) => x.valor > 0)
+  const bate = Math.round(porTipo.reduce((s, x) => s + x.valor, 0) * 100) === Math.round(antes * 100)
+  const deAntes: LinhaDaDivisao[] = bate && porTipo.length > 0
+    ? porTipo.map(({ c, valor }) => c === 'passagem' ? { icone: deCarro ? Car : passagem === 'Ônibus' ? Bus : Plane, rotulo: deCarro ? 'Gasolina da ida e volta' : 'Passagens', valor } : c === 'hospedagem' ? { icone: BedDouble, rotulo: 'Hospedagem', valor } : { icone: Package, rotulo: 'Pacote', valor })
+    : [{ icone: Wallet, rotulo: 'Passagem e hospedagem', valor: antes }]
+  const la: LinhaDaDivisao[] = linhas.map((l) => ({
+    icone: l.chave === 'transporte' && deCarro ? Fuel : ICONE_DO_GASTO[l.chave], valor: l.valor,
+    rotulo: l.chave === 'alimentacao' ? 'Comida' : l.chave === 'transporte' ? (deCarro ? 'Gasolina no destino' : passagem ? 'Uber no destino' : 'Transporte no destino') : l.rotulo,
+    detalhe: l.detalhe ? `${formatarMoeda(custos[l.chave] ?? 0)} por dia, ${dias} ${dias === 1 ? 'dia' : 'dias'}` : undefined,
+  }))
   return (
     <Popover open={aberto} onOpenChange={setAberto}>
       <PopoverTrigger asChild>
@@ -58,17 +96,13 @@ function DivisaoDaMeta({ meta, viagem, total }: { meta: Goal; viagem: Trip; tota
           Total do casal · {formatarMoeda(total / 2)} para cada um<Info className="size-3.5 shrink-0" aria-hidden /><span className="sr-only">Ver divisão do valor-alvo</span>
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 max-w-[calc(100vw-2rem)] text-sm" onMouseEnter={() => setAberto(true)} onMouseLeave={() => setAberto(false)} onOpenAutoFocus={(e) => e.preventDefault()}>
-        <p className="mb-2 font-medium">Divisão do valor-alvo</p>
-        <dl className="grid gap-1.5">
-          <div className="flex justify-between gap-3"><dt>Antes da viagem</dt><dd className="font-medium"><AnimatedNumber valor={antes} /></dd></div>
-          {linhas.map((l) => (
-            <div key={l.chave} className="flex justify-between gap-3"><dt className="min-w-0">{l.rotulo}{l.detalhe && <span className="block text-xs text-muted-foreground">{l.detalhe}</span>}</dt><dd className="shrink-0 font-medium">{formatarMoeda(l.valor)}</dd></div>
-          ))}
-          {linhas.length === 0 && <p className="text-xs text-muted-foreground">Ainda sem gastos previstos na viagem. Edite a meta para estimar.</p>}
-          <div className="mt-1 flex justify-between gap-3 border-t pt-2 font-semibold"><dt>Total da meta</dt><dd><AnimatedNumber valor={total} /></dd></div>
-          {Math.round((antes + totalNaViagem(custos, dias)) * 100) !== Math.round(total * 100) && <p className="text-xs text-muted-foreground">O total foi ajustado à mão.</p>}
-        </dl>
+      <PopoverContent align="start" collisionPadding={16} className="max-h-(--radix-popover-content-available-height) w-96 max-w-[calc(100vw-2rem)] overflow-y-auto p-5 text-sm" onMouseEnter={() => setAberto(true)} onMouseLeave={() => setAberto(false)} onOpenAutoFocus={(e) => e.preventDefault()}>
+        <p className="text-base font-semibold">Para onde vai o dinheiro</p>
+        <p className="mt-0.5 text-muted-foreground">Valores para o casal</p>
+        <GrupoDaDivisao titulo="Antes da viagem" linhas={deAntes} />
+        {la.length > 0 ? <GrupoDaDivisao titulo="Durante a viagem" linhas={la} /> : <p className="mt-5 text-muted-foreground">Ainda sem gastos previstos na viagem. Edite a meta para estimar.</p>}
+        <div className="mt-5 flex items-baseline justify-between gap-3 border-t pt-4 font-semibold"><p>Total da meta</p><p className="text-base tabular-nums"><AnimatedNumber valor={total} /></p></div>
+        {Math.round((antes + totalNaViagem(custos, dias)) * 100) !== Math.round(total * 100) && <p className="mt-1 text-muted-foreground">O total foi ajustado à mão.</p>}
       </PopoverContent>
     </Popover>
   )
@@ -83,8 +117,8 @@ function Cartao({ meta, viagem }: { meta: Goal; viagem: Trip }) {
   return (
     <>
       <Card className="mb-4" aria-label="Meta do casal para a viagem">
-        <CardContent className="grid gap-3">
-          <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-2">
+        <CardContent className="grid gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex flex-wrap items-center gap-2"><Target className="size-5 text-muted-foreground" aria-hidden /><p className="font-medium">Meta do casal</p><SituacaoBadge situacao={situacao} /></div>
             <div className="flex items-center gap-1">
               <Button variant="ghost" onClick={() => setHistorico(true)}><History aria-hidden />Histórico</Button>
@@ -94,15 +128,14 @@ function Cartao({ meta, viagem }: { meta: Goal; viagem: Trip }) {
           </div>
           <ProgressoDaMeta meta={meta} p={p} />
           <div className="flex flex-wrap items-baseline justify-start gap-x-6 gap-y-1 text-sm">
-            <div>
-              <p className="font-medium"><TextoProgresso p={p} /></p>
-              <DivisaoDaMeta meta={meta} viagem={viagem} total={p.alvo} />
-            </div>
+            <p className="font-medium"><TextoProgresso p={p} /></p>
+            <DivisaoDaMeta meta={meta} viagem={viagem} total={p.alvo} />
             <p className="text-muted-foreground">
               {meta.deadline ? `Prazo: ${formatarData(meta.deadline)}` : 'Sem prazo'}
-              {p.mensal > 0 && meta.status === 'ativa' && ` · guardar ${formatarMoeda(p.mensal)} por mês`}
+              {!(p.financeira && p.plano) && p.mensal > 0 && meta.status === 'ativa' && ` · guardar ${formatarMoeda(p.mensal)} por mês`}
             </p>
           </div>
+          <PlanoDoMes meta={meta} />
         </CardContent>
       </Card>
       <ContributionFormDialog aberto={aporte} aoMudar={setAporte} meta={meta} />

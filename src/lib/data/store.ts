@@ -1,3 +1,4 @@
+import { semCapaIntocada } from '../capa'
 import { useSyncExternalStore } from 'react'
 import { acharLugar } from '@/data/popularPlaces'
 import type {
@@ -5,6 +6,7 @@ import type {
 } from '../types'
 import { db, tableNames, type QueueOp, type TableName } from './local'
 import { supabase, supabaseConfigurado } from './supabase'
+import type { Aviso } from '../avisos'
 import { migrarOrcamentoAntigo, previstoDaViagem } from '../budgets'
 import { destinosIniciais } from './seed'
 import { planejarVinculos } from '../vinculos'
@@ -64,7 +66,7 @@ function criarTabela<T extends Row>(nome: TableName) {
       if (!novo) return
       avisar()
       void persistir(novo)
-      void enfileirar({ op: 'upsert', table: nome, row: novo as never })
+      void enfileirar({ op: 'upsert', table: nome, row: semCapaIntocada(nome, novo, patch) as never })
     },
     remove(id: string) {
       rows = rows.filter((r) => r.id !== id)
@@ -143,7 +145,7 @@ async function enfileirar(op: QueueOp) {
 }
 
 /** Colunas novas que só existem depois de rodar a migração no Supabase. Enquanto faltarem, o envio segue sem elas (nada trava). */
-const COLUNAS_NOVAS: Record<string, string[]> = { memories: ['cover_url', 'cover_path', 'cover_font'] }
+const COLUNAS_NOVAS: Record<string, string[]> = { memories: ['cover_url', 'cover_path', 'cover_font'], goals: ['monthly_checks'], itinerary_items: ['cost_info'], price_watches: ['max_stops'], price_logs: ['departure_on', 'return_on'] }
 /**
  * Capas dos livros (cor da fonte, foto) que ainda não puderam ir para o servidor porque a migração das colunas não foi rodada.
  * Ficam guardadas aqui para (1) não sumirem quando o app baixa os dados do servidor e (2) serem enviadas assim que as colunas existirem.
@@ -182,6 +184,14 @@ async function enviarLinha(cli: NonNullable<typeof supabase>, tabela: string, li
   return r
 }
 
+/** Perfil sem a coluna nova (migração pendente): salva o resto, em vez de travar a fila. */
+async function enviarPerfil(cli: NonNullable<typeof supabase>, id: string, dados: Record<string, unknown>) {
+  const r = await cli.from('profiles').update(dados).eq('id', id)
+  if (!r.error || !/column|schema cache/i.test(r.error.message)) return r
+  const { notify_flights: _, ...resto } = dados
+  return cli.from('profiles').update(resto).eq('id', id)
+}
+
 let emVoo: Promise<void> | null = null
 export function sincronizar(): Promise<void> {
   if (!supabase || !navigator.onLine) return Promise.resolve()
@@ -210,7 +220,7 @@ async function executar() {
       if (op.op === 'upsert') {
         const r =
           op.table === 'profiles'
-            ? await cli.from('profiles').update({ name: op.row.name, avatar_url: op.row.avatar_url ?? null, hide_values: !!op.row.hide_values, notify_expenses: op.row.notify_expenses !== false, notify_goals: op.row.notify_goals !== false, notify_trips: op.row.notify_trips !== false, notify_reminders: op.row.notify_reminders !== false, color_key: op.row.color_key ?? op.row.person }).eq('id', op.row.id)
+            ? await enviarPerfil(cli, op.row.id, { name: op.row.name, avatar_url: op.row.avatar_url ?? null, hide_values: !!op.row.hide_values, notify_expenses: op.row.notify_expenses !== false, notify_goals: op.row.notify_goals !== false, notify_trips: op.row.notify_trips !== false, notify_reminders: op.row.notify_reminders !== false, notify_flights: op.row.notify_flights !== false, color_key: op.row.color_key ?? op.row.person })
             : await enviarLinha(cli, op.table, op.row)
         erro = r.error
       } else if (op.op === 'delete') {
@@ -285,7 +295,7 @@ export async function iniciar() {
     ;(porNome[nome] as { _definir(r: Row[]): void })._definir(linhas.map((l) => l.row as Row))
   }
   await normalizarLocal(d)
-  if (!supabaseConfigurado) { await prepararModoLocal(d); garantirVinculos() }
+  if (!supabaseConfigurado) { await prepararModoLocal(d); if (import.meta.env.DEV && new URLSearchParams(location.search).has('demo')) (await import('./demo')).criarDemonstracao(); if (import.meta.env.DEV && new URLSearchParams(location.search).has('espelho')) await (await import('./demo')).carregarEspelho(); garantirVinculos() }
   setStatus({ carregado: true, pendentes: await d.count('queue') })
   addEventListener('online', () => (setStatus({ online: true }), void sincronizar()))
   addEventListener('offline', () => setStatus({ online: false }))
@@ -312,10 +322,10 @@ async function normalizarLocal(d: Awaited<ReturnType<typeof db>>) {
   ajustar(trips, (r) => ({ coords_ok: r.latitude != null, checklist_seeded: false, lodging_name: null, lodging_address: null, lodging_lat: null, lodging_lng: null, ...r }))
   ajustar(checklist, (r) => ({ owner: 'hugo', created_by: 'hugo', checked_by: r.done ? 'hugo' : null, checked_at: r.done ? r.updated_at : null, category: null, catalog_key: null, ...r }))
   ajustar(itinerary, (r) => { const { text, ...resto } = r; return { title: text ?? '', time: null, place: '', notes: '', place_name: null, place_lat: null, place_lng: null, opening_hours: '', open_time: null, close_time: null, open_24h: false, duration_min: null, sort_order: null, seed_key: null, ...resto } })
-  ajustar(goals, (r) => ({ scope: 'casal', base_amount: r.target_amount ?? null, planned_costs: {}, ...r })) // base_amount = valor-alvo atual (nada muda de valor)
+  ajustar(goals, (r) => ({ scope: 'casal', base_amount: r.target_amount ?? null, planned_costs: {}, ...r, monthly_checks: Object.fromEntries(Object.entries(r.monthly_checks ?? {}).filter(([, v]) => !(v as { status?: string }).status)) })) // base_amount = valor-alvo atual (nada muda de valor)
   ajustar(budgets, (r) => ({ extras: [], schedule: {}, ...r }))
   ajustar(notifications, (r) => ({ kind: 'sistema', milestone_key: null, ...r, ...(r.kind === 'manual' ? { kind: 'sistema' } : {}) })) // mensagens manuais antigas viram avisos comuns (nada é apagado)
-  ajustar(profiles, (r) => ({ notify_reminders: true, color_key: r.person, ...r }))
+  ajustar(profiles, (r) => ({ notify_reminders: true, notify_flights: true, color_key: r.person, ...r }))
   ajustar(memories, (r) => ({ cover_url: null, cover_path: null, cover_font: 'padrao', ...r }))
   if (!(await d.get('meta', 'mig-orcamentos-v2'))) {
     // Orçamentos antigos (com itens) viram orçamentos por categoria, preservando valores, nome e observações.
@@ -356,22 +366,26 @@ export function garantirVinculos() {
 /** Quem está logado (definido pelo AuthProvider). Usado para notificar o parceiro. */
 let eu: Person | null = null
 export const definirEu = (p: Person | null) => { eu = p }
+/** No localhost, http://localhost:5199/?como=cecilia abre o app como a Cecília (só em desenvolvimento e sem servidor). */
+export const pessoaLocal = (): Person => (import.meta.env.DEV && new URLSearchParams(location.search).get('como') === 'cecilia' ? 'cecilia' : 'hugo')
 export const quemSouEu = () => eu
 
 const prefDe = { gasto: 'notify_expenses', meta: 'notify_goals', viagem: 'notify_trips', recordacao: 'notify_trips' } as const
 /** Avisa o parceiro sobre uma ação (gasto, aporte, viagem). Respeita as preferências de notificação dele. */
-export function notificarParceiro(tipo: keyof typeof prefDe, titulo: string, mensagem: string, link: string | null = null) {
+export function notificarParceiro(tipo: keyof typeof prefDe, montar: (quem: string, para: Person) => Aviso, link: string | null = null) {
   const de = eu ?? 'hugo'
   const para: Person = de === 'hugo' ? 'cecilia' : 'hugo'
   const perfil = profiles.all().find((p) => p.person === para)
   if (perfil && perfil[prefDe[tipo]] === false) return
+  const nome = profiles.all().find((p) => p.person === de)?.name.trim().split(/\s+/)[0] || (de === 'hugo' ? 'Hugo' : 'Cecília')
+  const { titulo, mensagem } = montar(nome, para)
   notifications.insert({ from_person: de, to_person: para, kind: tipo, title: titulo, message: mensagem, link, read_at: null, milestone_key: null })
 }
 
 /** Modo local: cria os perfis e os seis destinos iniciais (uma única vez). */
 async function prepararModoLocal(d: Awaited<ReturnType<typeof db>>) {
   if (await d.get('meta', 'semeado')) return
-  const base = { email: null, avatar_url: null, hide_values: false, notify_expenses: true, notify_goals: true, notify_trips: true, notify_reminders: true }
+  const base = { email: null, avatar_url: null, hide_values: false, notify_expenses: true, notify_goals: true, notify_trips: true, notify_reminders: true, notify_flights: true }
   profiles.insert({ person: 'hugo', name: 'Hugo', color_key: 'hugo', ...base })
   profiles.insert({ person: 'cecilia', name: 'Cecília', color_key: 'cecilia', ...base })
   for (const x of destinosIniciais) destinations.insert(x)

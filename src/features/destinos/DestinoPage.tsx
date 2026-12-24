@@ -1,29 +1,29 @@
 import { rotuloLugar } from "@/lib/destinos"
 import { capitalizar } from '@/lib/lugar'
-import { ArrowLeft, CalendarDays, Luggage, Plus, TicketsPlane, Wallet } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ArrowLeft, Plus, TicketsPlane } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { marcarRetornoParaLista } from '@/hooks/use-rolagem-da-lista'
 import { useDesktop } from '@/hooks/use-media-query'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { AnimatedNumber } from '@/components/AnimatedNumber'
-import { Flag, nomePais } from '@/components/Flag'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { nomeDaCapa, voltarParaDestinosComTransicao } from '@/lib/transicao'
 import { PageHeader } from '@/components/PageHeader'
 import { Carregavel, EmptyState } from '@/components/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { destinations, priceLogs, watches } from '@/lib/data/store'
+import { formatarMoeda } from '@/lib/finance'
 import { historicoDoAlerta } from '@/lib/prices'
 import { labels } from '@/lib/types'
 import { AlertaCard } from './AlertaCard'
 import { AlertaFormDialog } from './AlertaForm'
 import { DestinoCapa } from './DestinoCapa'
 import { MenuDestino } from './MenuDestino'
+import { Simulacao } from './Simulacao'
 
 export function DestinoPage() {
   const { id = '' } = useParams()
+  const aba = useSearchParams()[0].get('aba') ?? 'simulacao'
   const navegar = useNavigate()
   const destino = destinations.useRows().find((d) => d.id === id)
   const alertas = watches.useRows().filter((w) => w.destination_id === id)
@@ -31,6 +31,16 @@ export function DestinoPage() {
   const [novoAlerta, setNovoAlerta] = useState(false)
   const desktop = useDesktop()
   useEffect(() => { marcarRetornoParaLista() }, [])
+  // A foto acompanha a altura das três opções. Ao abrir uma delas (ou outra aba), fica com essa mesma altura, fixa, sem crescer junto com os cards.
+  const foto = useRef<HTMLElement>(null)
+  const temDestino = !!destino
+  useEffect(() => {
+    const el = foto.current
+    if (!el || !desktop) return
+    const ob = new ResizeObserver(() => { if (el.parentElement?.querySelector('[data-testid=opcao-simulacao]')) el.style.setProperty('--altura-da-foto', `${el.offsetHeight}px`) })
+    ob.observe(el)
+    return () => ob.disconnect()
+  }, [desktop, temDestino])
 
   return (
     <div>
@@ -40,46 +50,43 @@ export function DestinoPage() {
       ) : (
         <>
           <Button variant="ghost" size="sm" asChild className="-ml-3 mb-2 max-md:hidden"><Link to="/destinos" onClick={(e) => voltarParaDestinosComTransicao(e, navegar)}><ArrowLeft aria-hidden />Destinos</Link></Button>
-          <PageHeader titulo={rotuloLugar(destino)} descricao={labels.destinationStatus[destino.status]}
-            acao={desktop ? <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="size-10" /> : undefined} />
-          <div className="grid items-start gap-5 md:grid-cols-[minmax(0,22rem)_minmax(0,38rem)] md:justify-start md:gap-8">
-          <figure data-destino-detalhe className="relative min-w-0">
-            <DestinoCapa destino={destino} zoom={false} prioridade nomeTransicao={nomeDaCapa(destino.id)} className="aspect-[4/5] w-full rounded-xl border max-md:aspect-auto max-md:h-[44dvh]" />
+          <PageHeader titulo={rotuloLugar(destino)} descricao={labels.destinationStatus[destino.status]} />
+          <div className="group/destino grid gap-5 md:gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,3fr)_minmax(0,8fr)]">
+          <figure ref={foto} data-destino-detalhe className="relative min-w-0 lg:min-h-[34rem]">
+            <DestinoCapa destino={destino} zoom={false} prioridade tamanho={desktop ? 'grande' : 'banner'} nomeTransicao={nomeDaCapa(destino.id)} className="h-[30dvh] w-full rounded-xl border md:h-72 lg:sticky lg:top-24 lg:h-[min(var(--altura-da-foto,34rem),calc(100dvh-7rem))] min-[82.5rem]:group-has-[[data-testid=opcao-simulacao]]/destino:h-full" />
             {!desktop && <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="absolute top-2 right-2 size-11 bg-background/70 backdrop-blur" />}
-            {destino.cover_attribution && <figcaption className="mt-1.5 text-xs text-muted-foreground">{destino.cover_attribution}</figcaption>}
           </figure>
-          <Tabs defaultValue="detalhes" className="min-w-0">
-            <TabsList className="mb-4 max-md:mb-2 max-md:w-full">
-              <TabsTrigger value="detalhes" className="min-h-11 md:min-h-0">Detalhes</TabsTrigger>
+          <div className="min-w-0">
+          {(destino.ideal_season || destino.estimated_budget != null || destino.notes) && (
+            <div className="mb-5 grid gap-1 text-sm text-muted-foreground">
+              {(destino.ideal_season || destino.estimated_budget != null) && <p>{[destino.ideal_season && `Época ideal: ${capitalizar(destino.ideal_season)}`, destino.estimated_budget != null && `Orçamento estimado: ${formatarMoeda(destino.estimated_budget)}`].filter(Boolean).join('. ')}</p>}
+              {destino.notes && <p>{destino.notes}</p>}
+            </div>
+          )}
+          <Tabs key={aba} defaultValue={aba} className="min-w-0">
+            <div className="mb-6 flex items-center gap-2 max-md:mb-3">
+            <TabsList className="max-md:w-full">
+              <TabsTrigger value="simulacao" className="min-h-11 md:min-h-0">Simulação</TabsTrigger>
               <TabsTrigger value="passagens" className="min-h-11 md:min-h-0">Passagens{alertas.length > 0 && <Badge variant="secondary" className="ml-1.5">{alertas.length}</Badge>}</TabsTrigger>
             </TabsList>
+            {desktop && <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="size-9" />}
+            </div>
 
-            <TabsContent value="detalhes">
-              <Card>
-                <CardContent className="grid gap-4">
-                  <div className="flex items-center gap-3"><Flag code={destino.country_code} className="h-5 w-7" /><span>{rotuloLugar(destino)}, {nomePais(destino.country_code)}</span></div>
-                  <dl className="grid gap-3 text-sm sm:grid-cols-2">
-                    <div><dt className="flex items-center gap-1.5 text-muted-foreground"><CalendarDays className="size-4" aria-hidden />Época ideal</dt><dd className="mt-0.5 font-medium">{capitalizar(destino.ideal_season) || 'Qualquer época'}</dd></div>
-                    <div><dt className="flex items-center gap-1.5 text-muted-foreground"><Wallet className="size-4" aria-hidden />Orçamento estimado</dt><dd className="mt-0.5 font-medium">{destino.estimated_budget != null ? <AnimatedNumber valor={destino.estimated_budget} /> : 'Sem estimativa'}</dd></div>
-                  </dl>
-                  {destino.notes && <p className="text-sm">{destino.notes}</p>}
-                  <div><Button onClick={() => navegar(`/viagens?destino=${destino.id}`)}><Luggage aria-hidden />Planejar uma viagem</Button></div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+            <TabsContent value="simulacao"><Simulacao destino={destino} /></TabsContent>
 
             <TabsContent value="passagens" className="grid gap-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="max-w-xl text-sm text-muted-foreground">Registrem os preços que encontrarem. O app não consulta companhias aéreas sozinho: ele guarda o histórico e avisa quando um preço bate a meta.</p>
+                <p className="max-w-xl text-sm text-muted-foreground">Todo dia de manhã o app consulta os preços sozinho, compara com até 3 dias antes e depois e só avisa quando uma boa opção ficar bem abaixo do normal.</p>
                 <Button onClick={() => setNovoAlerta(true)}><Plus aria-hidden />Novo alerta</Button>
               </div>
               {alertas.length === 0
-                ? <EmptyState icone={TicketsPlane} titulo="Sem alertas de passagem" texto="Cadastre uma rota (ex.: MGF → SCL), a janela de datas e o preço-alvo por pessoa." />
-                : alertas.map((a) => <AlertaCard key={a.id} alerta={a} historico={historicoDoAlerta(logs, a.id)} />)}
+                ? <EmptyState icone={TicketsPlane} titulo="Sem alertas de passagem" texto="Criem um alerta para acompanhar o preço do voo." />
+                : alertas.map((a) => <AlertaCard key={a.id} alerta={a} historico={historicoDoAlerta(logs, a.id)} registros={logs} />)}
             </TabsContent>
           </Tabs>
           </div>
-          <AlertaFormDialog aberto={novoAlerta} aoMudar={setNovoAlerta} destinationId={destino.id} />
+          </div>
+          <AlertaFormDialog aberto={novoAlerta} aoMudar={setNovoAlerta} destino={destino} />
         </>
       )}
     </Carregavel>

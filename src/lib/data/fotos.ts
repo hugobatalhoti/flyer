@@ -1,6 +1,6 @@
 import { caminhoDaMiniaturaDoDestino } from '../capa'
 import { buscarCapa, prepararImagem } from '../foto'
-import { destinations } from './store'
+import { destinations, sincronizar } from './store'
 import { supabase } from './supabase'
 
 const tentando = new Set<string>()
@@ -25,6 +25,7 @@ let rodando: Promise<void> | null = null
 /** Idempotente: só busca para destinos que ainda não têm foto nem tentativa anterior. Rodada única para os existentes. */
 export function completarFotos(): Promise<void> {
   return (rodando ??= (async () => {
+    await sincronizar() // primeiro os dados do servidor: a foto pode ter sido escolhida em outro aparelho
     for (const d of destinations.all().filter((x) => !x.cover_url && !x.cover_source)) await buscarFotoDoDestino(d.id)
   })().finally(() => (rodando = null)))
 }

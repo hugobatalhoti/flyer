@@ -99,7 +99,7 @@ export function AparenciaSecao() {
 export function NotificacoesSecao() {
   const eu = useMeuPerfil()
   const parceiro = profiles.useRows().find((p) => p.person !== eu?.person)
-  const pref = (campo: keyof Pick<Profile, 'notify_expenses' | 'notify_goals' | 'notify_trips' | 'notify_reminders'>) => (v: boolean) => eu && profiles.update(eu.id, { [campo]: v })
+  const pref = (campo: keyof Pick<Profile, 'notify_expenses' | 'notify_goals' | 'notify_trips' | 'notify_reminders' | 'notify_flights'>) => (v: boolean) => eu && profiles.update(eu.id, { [campo]: v })
   return (<>
     <AvisosPush />
     <Card>
@@ -107,7 +107,8 @@ export function NotificacoesSecao() {
       <CardContent className="grid gap-4">
         <Preferencia id="n-gastos" titulo="Gastos" texto="Quando um gasto novo for registrado." valor={eu?.notify_expenses ?? true} aoMudar={pref('notify_expenses')} />
         <Preferencia id="n-viagens" titulo="Viagens e recordações" texto="Quando uma viagem ou um livro de recordações for criado ou alterado." valor={eu?.notify_trips ?? true} aoMudar={pref('notify_trips')} />
-        <Preferencia id="n-lembretes" titulo="Contagem regressiva" texto="Lembretes faltando 30, 15, 7 e 1 dia para cada viagem." valor={eu?.notify_reminders ?? true} aoMudar={pref('notify_reminders')} />
+        <Preferencia id="n-lembretes" titulo="Lembretes" texto="Contagem regressiva das viagens e a sua parte da meta em cada mês." valor={eu?.notify_reminders ?? true} aoMudar={pref('notify_reminders')} />
+        <Preferencia id="n-passagens" titulo="Passagens baratas" texto="Só quando uma boa opção dos seus alertas ficar bem abaixo do preço normal." valor={eu?.notify_flights ?? true} aoMudar={pref('notify_flights')} />
       </CardContent>
     </Card>
   </>)
