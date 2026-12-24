@@ -6,7 +6,7 @@ const linhas: Record<string, unknown>[] = []
 const update = vi.fn()
 vi.mock('./store', () => ({ destinations: { all: () => linhas, update }, sincronizar: async () => {} }))
 vi.mock('./supabase', () => ({ supabase: null }))
-const { completarFotos } = await import('./fotos')
+const { buscarFotoDoDestino, completarFotos } = await import('./fotos')
 
 const { semCapaIntocada } = await import('../capa')
 
@@ -27,5 +27,11 @@ describe('fotos escolhidas pelo casal', () => {
     linhas.push({ id: '4', place: 'Gramado', country_code: 'BR', cover_url: null, cover_source: null })
     await completarFotos()
     expect(update).toHaveBeenCalledTimes(1)
+    expect(update.mock.calls[0][2]).toBe('completarCapa') // e, no servidor, só se ainda não houver foto
+  })
+  it('"Buscar sozinho" troca a foto escolhida em dois passos, porque o banco a protege', async () => {
+    linhas.push({ id: '5', place: 'Paraty', country_code: 'BR', cover_url: 'https://banco/minha.webp', cover_source: 'upload' })
+    await buscarFotoDoDestino('5', true)
+    expect(update.mock.calls.map((c) => c[1].cover_source)).toEqual(['nenhuma', 'wikipedia'])
   })
 })

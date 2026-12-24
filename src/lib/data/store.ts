@@ -4,6 +4,7 @@ import { acharLugar } from '@/data/popularPlaces'
 import type {
   Budget, BudgetCustomOption, Memory, MemoryPhoto, LegacyBudgetItem, ChecklistItem, Destination, Notification, Person, Expense, Goal, GoalContribution, ItineraryItem, PriceLog, PriceWatch, Profile, Row, Settlement, Trip,
 } from '../types'
+import { enviarSemTrocar, type ModoAutomatico } from './envio'
 import { db, tableNames, type QueueOp, type TableName } from './local'
 import { supabase, supabaseConfigurado } from './supabase'
 import type { Aviso } from '../avisos'
@@ -50,23 +51,24 @@ function criarTabela<T extends Row>(nome: TableName) {
       void enfileirar({ op: 'upsert', table: nome, row: r as never })
       return r
     },
-    /** Como `insert`, mas com id escolhido: dois aparelhos que criam o mesmo registro geram a MESMA linha (o envio é um upsert). */
+    /** Como `insert`, mas com id escolhido: dois aparelhos que criam o mesmo registro geram a MESMA linha. Se ela já existe no servidor, vale a de lá. */
     inserirComId(id: string, dados: Omit<T, keyof Row>): T {
       const agora = new Date().toISOString()
       const r = { ...dados, id, created_at: agora, updated_at: agora } as T
       rows = [...rows.filter((x) => x.id !== id), r]
       avisar()
       void persistir(r)
-      void enfileirar({ op: 'upsert', table: nome, row: r as never })
+      void enfileirar({ op: 'upsert', table: nome, row: r as never, modo: 'criar' })
       return r
     },
-    update(id: string, patch: Partial<Omit<T, keyof Row>>) {
+    /** `modo`: só para o que o app grava sozinho (nunca troca o que já está no servidor). */
+    update(id: string, patch: Partial<Omit<T, keyof Row>>, modo?: ModoAutomatico) {
       let novo: T | undefined
       rows = rows.map((r) => (r.id === id ? (novo = { ...r, ...patch, updated_at: new Date().toISOString() }) : r))
       if (!novo) return
       avisar()
       void persistir(novo)
-      void enfileirar({ op: 'upsert', table: nome, row: semCapaIntocada(nome, novo, patch) as never })
+      void enfileirar({ op: 'upsert', table: nome, row: semCapaIntocada(nome, novo, patch) as never, ...(modo && { modo }) })
     },
     remove(id: string) {
       rows = rows.filter((r) => r.id !== id)
@@ -234,7 +236,7 @@ async function executar() {
         const r =
           op.table === 'profiles'
             ? await enviarPerfil(cli, op.row.id, { name: op.row.name, avatar_url: op.row.avatar_url ?? null, hide_values: !!op.row.hide_values, notify_expenses: op.row.notify_expenses !== false, notify_goals: op.row.notify_goals !== false, notify_trips: op.row.notify_trips !== false, notify_reminders: op.row.notify_reminders !== false, notify_flights: op.row.notify_flights !== false, color_key: op.row.color_key ?? op.row.person })
-            : await enviarLinha(cli, op.table, op.row)
+            : op.modo ? await enviarSemTrocar(cli, op.table, op.row, op.modo) : await enviarLinha(cli, op.table, op.row)
         erro = r.error
       } else if (op.op === 'delete') {
         erro = (await cli.from(op.table).delete().eq('id', op.id)).error
@@ -364,13 +366,15 @@ async function normalizarLocal(d: Awaited<ReturnType<typeof db>>) {
  * Casa pelo nome as viagens sem vínculo, cria o destino que faltar (ex.: Ilha do Mel) e nunca apaga nem troca uma capa existente. Idempotente.
  */
 export function garantirVinculos() {
-  const plano = planejarVinculos(trips.all(), destinations.all())
+  // No servidor, viagem nunca aponta para destino apagado (o vínculo vira vazio). Se aponta para um que não está aqui, a lista veio incompleta: não cria nada.
+  const incompleta = supabaseConfigurado && trips.all().some((t) => t.destination_id && !destinations.all().some((d) => d.id === t.destination_id))
+  const plano = incompleta ? { criar: [], ligar: [], copiarCapa: [] } : planejarVinculos(trips.all(), destinations.all())
   for (const c of plano.criar) {
     destinations.inserirComId(c.id, c.dados)
     for (const tripId of c.tripIds) trips.update(tripId, { destination_id: c.id })
   }
   for (const l of plano.ligar) trips.update(l.tripId, { destination_id: l.destinoId })
-  for (const c of plano.copiarCapa) destinations.update(c.destinoId, { cover_url: c.url, cover_source: 'link', cover_attribution: null })
+  for (const c of plano.copiarCapa) destinations.update(c.destinoId, { cover_url: c.url, cover_source: 'link', cover_attribution: null }, 'completarCapa')
   // O previsto da viagem é só a soma dos orçamentos escolhidos: valor antigo sem orçamento escolhido vira zero (estava sobrando)
   for (const t of trips.all()) { const total = previstoDaViagem(budgets.all().filter((b) => b.trip_id === t.id)); if (t.budget !== total) trips.update(t.id, { budget: total }) }
   if (plano.criar.length) void import('./fotos').then((m) => m.completarFotos()) // destino novo sem capa: tenta a foto da Wikipédia (dá para trocar em Destinos)

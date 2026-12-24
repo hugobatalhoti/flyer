@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { CardComFoto, linkQueCobre, Quadro, TelaDeCards } from '@/components/Vitrine'
+import { CardComFoto, GrupoDeCards, linkQueCobre, TelaDeCards } from '@/components/Vitrine'
 import { CapaDaViagem } from '@/features/destinos/CapasLigadas'
 import { useDesktop } from '@/hooks/use-media-query'
 import { useNovoPorUrl } from '@/hooks/use-novo'
@@ -21,7 +21,7 @@ import { expenses, trips } from '@/lib/data/store'
 import { periodoCompacto } from '@/lib/datas'
 import { formatarMoeda, gastoDaViagem } from '@/lib/finance'
 import { labels, type Trip } from '@/lib/types'
-import { listarViagens, type Mostrar, type OrdemDasViagens } from '@/lib/viagens'
+import { agruparViagens, type Mostrar, type OrdemDasViagens } from '@/lib/viagens'
 import { CabecalhoDaViagem, FatosDaViagem, useTotalDoCasal } from './FatosDaViagem'
 import { TripFormDialog } from './TripForm'
 
@@ -37,7 +37,7 @@ function useValores(t: Trip) {
 function CardDaViagem({ t, carrossel, aoEditar }: { t: Trip; carrossel: boolean; aoEditar: () => void }) {
   const { gasto, total } = useValores(t)
   return (
-    <CardComFoto carrossel={carrossel} cabecalho={<CabecalhoDaViagem viagem={t} link={<LinkViagem t={t} />} />}
+    <CardComFoto fotoFixa carrossel={carrossel} cabecalho={<CabecalhoDaViagem viagem={t} link={<LinkViagem t={t} />} />}
       foto={(c) => <CapaDaViagem viagem={t} className={c} />}
       menu={<IconButton label={`Opções de ${t.name}`} variant="secondary" className="absolute top-2 right-2 z-10 rounded-dentro" onClick={aoEditar}><MoreHorizontal aria-hidden /></IconButton>}>
       <FatosDaViagem viagem={t} />
@@ -78,15 +78,15 @@ export function ViagensPage() {
   const destinoParam = params.get('destino') ?? undefined
   const [novo, setNovo] = useNovoPorUrl()
   const [editando, setEditando] = useState<Trip>()
-  const visiveis = listarViagens(lista, f)
-  const raiz = useRolagemDaLista('viagens', visiveis.length > 0)
+  const grupos = agruparViagens(lista, f)
+  const raiz = useRolagemDaLista('viagens', grupos.length > 0)
   const opcoes = (flutuante: boolean) => lista.length > 0 && (
     <PainelDeOpcoes titulo="Viagens" flutuante={flutuante} atual={{ visao, ...f }} padrao={padrao} alterado={visao !== padrao.visao || f.ordem !== padrao.ordem || f.mostrar !== padrao.mostrar}
       aoAplicar={({ visao: v, ...resto }) => { setVisao(v); setF(resto) }}>
       {(r, mudar) => <>
         <GrupoDeOpcoes titulo="Visualização" opcoes={opcoesDeVisao} valor={r.visao} aoMudar={(v) => mudar({ visao: v })} />
         <GrupoDeOpcoes titulo="Ordenar por" opcoes={[['data', 'Data'], ['nome', 'Nome']] as const} valor={r.ordem} aoMudar={(ordem) => mudar({ ordem })} />
-        <GrupoDeOpcoes titulo="Mostrar" opcoes={[['todas', 'Todas'], ['proximas', 'Próximas'], ['passadas', 'Passadas']] as const} valor={r.mostrar} aoMudar={(mostrar) => mudar({ mostrar })} />
+        <GrupoDeOpcoes titulo="Mostrar" opcoes={[['todas', 'Todas'], ['proximas', 'Próximas'], ['concluidas', 'Concluídas']] as const} valor={r.mostrar} aoMudar={(mostrar) => mudar({ mostrar })} />
       </>}
     </PainelDeOpcoes>
   )
@@ -99,10 +99,16 @@ export function ViagensPage() {
       <Carregavel>
         {lista.length === 0 ? (
           <EmptyState icone={Luggage} titulo="Nenhuma viagem por aqui" texto="Crie a primeira viagem para registrar gastos, roteiro e metas." acao={<Button variant="outline" onClick={() => setNovo(true)}>Criar viagem</Button>} />
-        ) : visiveis.length === 0 ? (
+        ) : grupos.length === 0 ? (
           <EmptyState icone={SearchX} titulo="Nenhuma viagem com esses filtros" texto="Limpe os filtros para ver todas as viagens." acao={<Button variant="outline" onClick={() => setF({ ordem: 'data', mostrar: 'todas' })}>Limpar filtros</Button>} />
         ) : visao === 'quadro' ? (
-          <Quadro carrossel={!desktop}>{visiveis.map((t) => <CardDaViagem key={t.id} t={t} carrossel={!desktop} aoEditar={() => setEditando(t)} />)}</Quadro>
+          <div data-rolagem className="grid min-h-0 flex-1 content-start gap-8 max-md:-mx-4 max-md:gap-6 max-md:overflow-x-hidden max-md:overflow-y-auto max-md:pb-20">
+            {grupos.map((g) => (
+              <GrupoDeCards key={g.chave} id={`viagens-${g.chave}`} titulo={g.titulo} carrossel={!desktop}>
+                {g.viagens.map((t) => <CardDaViagem key={t.id} t={t} carrossel={!desktop} aoEditar={() => setEditando(t)} />)}
+              </GrupoDeCards>
+            ))}
+          </div>
         ) : (
           <div data-rolagem className="min-h-0 flex-1 max-md:overflow-y-auto max-md:p-px">
             <div className="rounded-xl ring-1 ring-border">
@@ -113,7 +119,12 @@ export function ViagensPage() {
                     <TableHead className="hidden sm:table-cell">Datas</TableHead><TableHead className="hidden text-right sm:table-cell">Para o casal</TableHead><TableHead className="hidden text-right lg:table-cell">Gasto</TableHead><TableHead className="w-12"><span className="sr-only">Opções</span></TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>{visiveis.map((t) => <LinhaDaViagem key={t.id} t={t} aoEditar={() => setEditando(t)} />)}</TableBody>
+                {grupos.map((g) => (
+                  <TableBody key={g.chave}>
+                    <TableRow className="bg-muted/50 hover:bg-muted/50"><th scope="rowgroup" colSpan={8} className="px-4 py-2 text-left text-sm font-semibold">{g.titulo}</th></TableRow>
+                    {g.viagens.map((t) => <LinhaDaViagem key={t.id} t={t} aoEditar={() => setEditando(t)} />)}
+                  </TableBody>
+                ))}
               </Table>
             </div>
           </div>

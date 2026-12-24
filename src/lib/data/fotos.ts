@@ -15,9 +15,11 @@ export async function buscarFotoDoDestino(id: string, forcar = false) {
     const capa = await buscarCapa(d.place, d.country_code, undefined, d.coords_ok && d.latitude != null && d.longitude != null ? { lat: d.latitude, lon: d.longitude } : undefined)
     const atual = destinations.all().find((x) => x.id === id)
     if (!atual || (!forcar && atual.cover_url)) return // o usuário pôs uma foto enquanto isso
+    // pedido por vocês ("Buscar sozinho"): solta antes a foto atual, senão o banco protege a escolhida e ignora a nova
+    if (forcar && capa && (atual.cover_source === 'upload' || atual.cover_source === 'link')) removerFotoDoDestino(id)
     destinations.update(id, capa
       ? { cover_url: capa.url, cover_source: capa.source, cover_attribution: capa.attribution }
-      : { cover_url: null, cover_source: 'nenhuma', cover_attribution: null })
+      : { cover_url: null, cover_source: 'nenhuma', cover_attribution: null }, forcar ? undefined : 'completarCapa')
   } finally { tentando.delete(id) }
 }
 

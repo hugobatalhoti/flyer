@@ -1,3 +1,4 @@
+import type { ModoAutomatico } from './envio'
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 
 export const tableNames = [
@@ -8,7 +9,7 @@ export const tableNames = [
 export type TableName = (typeof tableNames)[number]
 
 export type QueueOp =
-  | { op: 'upsert'; table: TableName; row: { id: string } & Record<string, unknown> }
+  | { op: 'upsert'; table: TableName; row: { id: string } & Record<string, unknown>; modo?: ModoAutomatico }
   | { op: 'delete'; table: TableName; id: string }
   | { op: 'upload'; path: string }
 

@@ -23,20 +23,31 @@ export function TelaDeCards({ raiz, topo, acoes, children }: { raiz?: Ref<HTMLDi
  * Três colunas só quando o cabeçalho da viagem cabe em uma linha dentro de cada uma.
  * No celular, a foto e as informações dividem as mesmas duas faixas em todos os cards: a foto tem sempre a mesma altura.
  */
+const gradeDeCards = 'grid gap-4 md:grid-cols-2 min-[128rem]:grid-cols-3'
 export function Quadro({ carrossel, children }: { carrossel: boolean; children: ReactNode }) {
   return (
     <div className="min-h-0 flex-1 max-md:pb-[4.5rem]">
-      <ul data-rolagem className={carrossel ? '-mx-4 grid h-full snap-x snap-mandatory auto-cols-[86%] grid-flow-col grid-rows-[minmax(0,1fr)_auto] scroll-px-4 gap-x-3 overflow-x-auto overflow-y-hidden px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden has-[>:only-child]:auto-cols-[100%]' : 'grid gap-4 md:grid-cols-2 min-[128rem]:grid-cols-3'}>{children}</ul>
+      <ul data-rolagem className={carrossel ? '-mx-4 grid h-full snap-x snap-mandatory auto-cols-[86%] grid-flow-col grid-rows-[minmax(0,1fr)_auto] scroll-px-4 gap-x-3 overflow-x-auto overflow-y-hidden px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden has-[>:only-child]:auto-cols-[100%]' : gradeDeCards}>{children}</ul>
     </div>
   )
 }
 
+/** Grupo de cards com título (ex.: próximas viagens, viagens concluídas). No celular, cada grupo passa para o lado e a tela rola para baixo. */
+export function GrupoDeCards({ id, titulo, carrossel, children }: { id: string; titulo: string; carrossel: boolean; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="grid min-w-0 gap-3 md:gap-4">
+      <h2 id={id} className="text-xl font-semibold max-md:px-4">{titulo}</h2>
+      <ul className={carrossel ? 'grid snap-x snap-mandatory auto-cols-[86%] grid-flow-col grid-rows-[auto_auto] scroll-px-4 gap-x-3 overflow-x-auto overflow-y-hidden px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden has-[>:only-child]:auto-cols-[100%]' : gradeDeCards}>{children}</ul>
+    </section>
+  )
+}
+
 /** Foto em cima, menu ⋯ sobre a foto, bandeira com nome e país, selo de status e, abaixo, as informações da tela. O `link` cobre o card inteiro. */
-export function CardComFoto({ carrossel, foto, menu, pais = '', link, selo, cabecalho, children }: { carrossel: boolean; foto: (className: string) => ReactNode; menu: ReactNode; pais?: string; link?: ReactNode; selo?: string; /** No lugar de bandeira, nome, país e selo */ cabecalho?: ReactNode; children: ReactNode }) {
+export function CardComFoto({ carrossel, foto, menu, pais = '', link, selo, cabecalho, fotoFixa, children }: { carrossel: boolean; /** Foto 16:9 também no celular, em vez de ocupar a sobra da tela */ fotoFixa?: boolean; foto: (className: string) => ReactNode; menu: ReactNode; pais?: string; link?: ReactNode; selo?: string; /** No lugar de bandeira, nome, país e selo */ cabecalho?: ReactNode; children: ReactNode }) {
   return (
     <li className={carrossel ? 'row-span-2 grid grid-rows-subgrid snap-start' : undefined}>
       <Card className={cn('group/capa relative h-full gap-0 overflow-hidden py-0 transition-colors hover:bg-accent/40', carrossel && 'row-span-2 grid grid-rows-subgrid')}>
-        {foto(carrossel ? 'h-full min-h-0' : 'aspect-video')}
+        {foto(carrossel && !fotoFixa ? 'h-full min-h-0' : 'aspect-video')}
         {menu}
         <CardContent className={cn('flex flex-1 flex-col', carrossel ? 'gap-4 p-4' : 'gap-5 p-5')}>
           {cabecalho ?? <div className="flex items-center gap-3">
