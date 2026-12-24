@@ -36,9 +36,9 @@ export function MetasArrastaveis({ metas, className, children }: { metas: Goal[]
 
 function Item({ meta, fixo, children }: { meta: Goal; fixo: boolean; children: (alca: ReactNode) => ReactNode }) {
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({ id: meta.id, disabled: fixo })
-  // janelas e menus abertos pelo card ficam fora dele na tela: mexer neles não pode arrastar a meta
-  const soNoCard = Object.fromEntries(Object.entries(listeners ?? {}).map(([nome, fn]) => [nome, (e: SyntheticEvent) => { if (e.currentTarget.contains(e.target as Node)) fn(e) }]))
-  const alca = fixo ? null : <IconButton ref={setActivatorNodeRef} {...attributes} label={`Mudar a ordem de ${meta.title}`} className="size-9 shrink-0 cursor-grab text-muted-foreground active:cursor-grabbing"><GripVertical aria-hidden /></IconButton>
+  // Só o card e a alça arrastam: os botões continuam clicando mesmo se o mouse escorregar, e as janelas abertas pelo card ficam de fora
+  const soNoCard = Object.fromEntries(Object.entries(listeners ?? {}).map(([nome, fn]) => [nome, (e: SyntheticEvent) => { const alvo = e.target as Element, botao = alvo.closest('button, a, input'); if (e.currentTarget.contains(alvo) && (!botao || botao.hasAttribute('data-alca'))) fn(e) }]))
+  const alca = fixo ? null : <IconButton data-alca ref={setActivatorNodeRef} {...attributes} label={`Mudar a ordem de ${meta.title}`} className="size-9 shrink-0 cursor-grab transition-opacity focus-visible:opacity-100 [@media(hover:hover)]:not-focus-visible:not-group-hover/meta:opacity-0 text-muted-foreground active:cursor-grabbing"><GripVertical className="size-5" aria-hidden /></IconButton>
   return (
     <li ref={setNodeRef} {...soNoCard} onDragStart={(e) => e.preventDefault()} data-meta={meta.id} style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn('min-w-0 [-webkit-touch-callout:none]', !fixo && 'max-md:select-none', isDragging && 'relative z-10 cursor-grabbing rounded-xl shadow-lg select-none')}>

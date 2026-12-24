@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 
-const CHAVE = 'flyer:destinos-rolagem'
-const VOLTANDO = 'flyer:destinos-voltando'
+type Tela = 'destinos' | 'viagens'
+const chaves = (tela: Tela) => ({ CHAVE: `flyer:${tela}-rolagem`, VOLTANDO: `flyer:${tela}-voltando` })
 
 /** Chamado pela tela de detalhe: avisa que o próximo retorno à lista deve recuperar a posição de rolagem. */
-export const marcarRetornoParaLista = () => { try { sessionStorage.setItem(VOLTANDO, '1') } catch { /* sem armazenamento */ } }
+export const marcarRetornoParaLista = (tela: Tela) => { try { sessionStorage.setItem(chaves(tela).VOLTANDO, '1') } catch { /* sem armazenamento */ } }
 
 type Pos = { janela: number; interna: number }
 
@@ -12,7 +12,8 @@ type Pos = { janela: number; interna: number }
  * Guarda a posição de rolagem da lista (da janela e do contêiner interno marcado com data-rolagem) e a devolve quando
  * a pessoa volta do detalhe (botão voltar do app, gesto do iOS ou botão do navegador). Só restaura no retorno do detalhe.
  */
-export function useRolagemDaLista(pronto: boolean) {
+export function useRolagemDaLista(tela: Tela, pronto: boolean) {
+  const { CHAVE, VOLTANDO } = chaves(tela)
   const raiz = useRef<HTMLDivElement>(null)
   const restaurado = useRef(false)
 
@@ -26,7 +27,7 @@ export function useRolagemDaLista(pronto: boolean) {
     // scroll não "sobe" na árvore: a captura pega o da janela e o dos contêineres
     window.addEventListener('scroll', guardar, { capture: true, passive: true })
     return () => { window.removeEventListener('scroll', guardar, { capture: true }) }
-  }, [])
+  }, [CHAVE])
 
   useEffect(() => {
     if (!pronto || restaurado.current) return
@@ -46,7 +47,7 @@ export function useRolagemDaLista(pronto: boolean) {
       if (++tentativas < 6) requestAnimationFrame(aplicar) // imagens e listas ainda podem estar medindo
     }
     aplicar()
-  }, [pronto])
+  }, [pronto, CHAVE, VOLTANDO])
 
   return raiz
 }

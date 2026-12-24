@@ -141,7 +141,7 @@ export function AnimatedNumber({ valor, formato = 'moeda', moeda, casas, classNa
   const texto = formatarValor(valor, formato, { moeda, casas })
   const [ref, visivel] = useVisivel()
   return (
-    <span ref={ref} className={cn('tabular-nums', className)}>
+    <span ref={ref} data-numero className={cn('tabular-nums', className)}>
       {visivel ? <Odometro texto={texto} /> : <span className="opacity-0" aria-label={texto} role="text">{texto}</span>}
     </span>
   )

@@ -1,3 +1,4 @@
+import { AcoesDoCard } from '@/components/AcoesDoCard'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CalendarDays, ChevronDown, ChevronsDownUp, ChevronsUpDown, CircleAlert, Clock, Hotel, Lightbulb, MapPin, MoreHorizontal, Pencil, Plus, Route, Trash2, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
@@ -178,7 +179,7 @@ function HospedagemPopover({ viagem, nomePadrao }: { viagem: Trip; nomePadrao: s
   const rotulo = h.ponto ? 'Localizada no mapa' : situacao === 'buscando' ? 'Localizando…' : h.nome || h.endereco ? 'Ainda sem localização no mapa' : ''
   return (
     <Card>
-      <CardContent className="flex flex-wrap items-center justify-start gap-x-6 gap-y-3">
+      <CardContent className="grid gap-4 md:flex md:items-end md:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <Hotel className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0">
@@ -187,14 +188,14 @@ function HospedagemPopover({ viagem, nomePadrao }: { viagem: Trip; nomePadrao: s
             {rotulo && <p className="text-xs text-muted-foreground" aria-live="polite">{rotulo}</p>}
           </div>
         </div>
-        <Popover open={aberto} onOpenChange={(a) => { setAberto(a); if (a) { setNome(h.nome); setEndereco(h.endereco) } }}>
-          <PopoverTrigger asChild><Button variant="outline"><Pencil aria-hidden />{h.nome ? 'Editar' : 'Informar'}</Button></PopoverTrigger>
+        <AcoesDoCard><Popover open={aberto} onOpenChange={(a) => { setAberto(a); if (a) { setNome(h.nome); setEndereco(h.endereco) } }}>
+          <PopoverTrigger asChild><Button><Pencil aria-hidden />{h.nome ? 'Editar' : 'Informar'}</Button></PopoverTrigger>
           <PopoverContent align="end" className="grid w-80 max-w-[calc(100vw-2rem)] gap-3">
             <div className="grid gap-2"><Label htmlFor="hosp-nome">Nome</Label><Input id="hosp-nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder={nomePadrao || 'Ex.: Hotel Centro'} /></div>
             <div className="grid gap-2"><Label htmlFor="hosp-end">Endereço</Label><Input id="hosp-end" value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Rua, número, bairro" /></div>
             <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setAberto(false)}>Cancelar</Button><Button onClick={() => void salvar()}>Salvar</Button></div>
           </PopoverContent>
-        </Popover>
+        </Popover></AcoesDoCard>
       </CardContent>
     </Card>
   )
@@ -248,7 +249,7 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
         <div className="grid gap-3">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-medium">Dia a dia</h2>
-            <Button variant="ghost" size="sm" className="min-h-11 md:min-h-8" onClick={() => setAbertos(new Set(todos ? [] : dias))}>{todos ? <ChevronsDownUp aria-hidden /> : <ChevronsUpDown aria-hidden />}{todos ? 'Recolher todos' : 'Expandir todos'}</Button>
+            <Button variant="ghost" size="sm" className="-mr-3 min-h-11 md:min-h-8" onClick={() => setAbertos(new Set(todos ? [] : dias))}>{todos ? <ChevronsDownUp aria-hidden /> : <ChevronsUpDown aria-hidden />}{todos ? 'Recolher todos' : 'Expandir todos'}</Button>
           </div>
         <div className="grid items-start gap-4 xl:grid-cols-2">
           {dias.map((d, n) => {
@@ -259,7 +260,7 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
             return (
               <Card key={d} className="gap-0 py-0">
                 <Collapsible open={abertos.has(d)} onOpenChange={(a) => setAbertos((s) => { const n = new Set(s); if (a) n.add(d); else n.delete(d); return n })}>
-                  <div className="flex items-center gap-1 pr-4">
+                  <div className="flex items-center gap-1 pr-3 md:pr-4">
                     <CollapsibleTrigger className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-xl px-6 py-3 text-left outline-none focus-visible:ring-4 focus-visible:ring-ring/50">
                       <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden />
                       <span className="min-w-0">
@@ -268,9 +269,9 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
                       </span>
                     </CollapsibleTrigger>
                     <div className="flex shrink-0 items-center gap-1">
-                      <IconButton label={`Adicionar ao dia ${n + 1}`} onClick={() => setDialogo({ dia: d })}><Plus aria-hidden /></IconButton>
+                      <IconButton label={`Adicionar ao dia ${n + 1}`} onClick={() => setDialogo({ dia: d })}><Plus className="size-5" aria-hidden /></IconButton>
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild><IconButton label={`Opções do dia ${n + 1}`}><MoreHorizontal aria-hidden /></IconButton></DropdownMenuTrigger>
+                        <DropdownMenuTrigger asChild><IconButton label={`Opções do dia ${n + 1}`}><MoreHorizontal className="size-5" aria-hidden /></IconButton></DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem className="min-h-11 md:min-h-0" disabled={!hosp.ponto} onSelect={() => ordenar(d)}><Route className="size-4" aria-hidden />Ordenar por proximidade da hospedagem</DropdownMenuItem>
                           {!hosp.ponto && <p className="px-2 pb-2 text-xs text-muted-foreground">Informe a hospedagem e aguarde a localização.</p>}
@@ -300,7 +301,7 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
         </div>
         </div>
       )}
-      <Accordion type="single" collapsible className="rounded-lg ring-1 ring-border px-4">
+      <Accordion type="single" collapsible className="rounded-xl bg-card px-6 shadow-sm ring-1 ring-border">
         <AccordionItem value="ideias" className="border-b-0">
           <AccordionTrigger><span className="flex items-center gap-2"><Lightbulb className="size-4 text-muted-foreground" aria-hidden />Ideias (sem dia) <span className="font-normal text-muted-foreground">({soltas.length})</span></span></AccordionTrigger>
           <AccordionContent>

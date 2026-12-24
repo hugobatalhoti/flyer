@@ -30,7 +30,7 @@ export function DestinoPage() {
   const logs = priceLogs.useRows()
   const [novoAlerta, setNovoAlerta] = useState(false)
   const desktop = useDesktop()
-  useEffect(() => { marcarRetornoParaLista() }, [])
+  useEffect(() => { marcarRetornoParaLista('destinos') }, [])
   // A foto acompanha a altura das três opções. Ao abrir uma delas (ou outra aba), fica com essa mesma altura, fixa, sem crescer junto com os cards.
   const foto = useRef<HTMLElement>(null)
   const temDestino = !!destino

@@ -24,7 +24,7 @@ function Capa({ livro, fotos, pais, aoAbrir }: { livro: Memory; fotos: MemoryPho
       <span className="block transition-transform duration-300 ease-out group-hover/livro:-translate-y-1 group-focus-visible/livro:-translate-y-1 motion-reduce:transition-none">
         <CapaDoLivro titulo={livro.title} subtitulo={livro.subtitle} cor={livro.color} fonte={livro.cover_font} foto={livro.cover_url} miniatura={daCapa ? miniaturaDe(daCapa) : null} className="group-focus-visible/livro:ring-2 group-focus-visible/livro:ring-ring" />
       </span>
-      <span className="mt-3 flex items-center justify-between gap-2 px-1 text-xs leading-5 text-muted-foreground">
+      <span className="mt-3 flex items-center justify-between gap-2 text-xs leading-5 text-muted-foreground">
         <span className="flex min-w-0 items-center gap-2">{pais && <Flag code={pais} />}<span className="truncate">{ano || 'Sem data'}</span></span>
         <span className="shrink-0 tabular-nums">{fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}</span>
       </span>

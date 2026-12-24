@@ -43,7 +43,7 @@ function ListaMobile() {
     <nav aria-label="Perfil e configurações" className="grid gap-6">
       {gruposDaLista().map((g) => (
         <section key={g.titulo} aria-label={g.titulo}>
-          <h2 className="mb-2 px-1 text-xs font-medium text-muted-foreground">{g.titulo}</h2>
+          <h2 className="mb-2 text-xs font-medium text-muted-foreground">{g.titulo}</h2>
           <div className="grid gap-3">{g.itens.map((s) => <Linha key={s.id} to={s.to} icone={s.icone} titulo={s.titulo} detalhe={s.detalhe} />)}</div>
         </section>
       ))}
@@ -76,7 +76,7 @@ function NavegacaoLateral({ atual }: { atual: string }) {
 function Topo({ compacto }: { compacto?: boolean }) {
   const { nome, email, pessoa } = useAuth()
   return (
-    <Link to="/config/conta" className={cn('rounded-2xl p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring', compacto ? 'mb-2 flex items-center gap-3' : 'mb-8 grid justify-items-center gap-1 text-center')}>
+    <Link to="/config/conta" className={cn('rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring', compacto ? 'mb-2 px-3 flex items-center gap-3' : 'mb-8 grid justify-items-center gap-1 text-center')}>
       <PessoaAvatar person={pessoa ?? 'hugo'} className={compacto ? 'size-12 text-base' : 'mb-2 size-28 text-4xl'} />
       <span className="min-w-0 max-w-full">
         <span className={cn('block truncate font-semibold', compacto ? 'text-base' : 'text-xl')}>{nome}</span>

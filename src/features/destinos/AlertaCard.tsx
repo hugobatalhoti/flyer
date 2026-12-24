@@ -1,3 +1,4 @@
+import { AcoesDoCard } from '@/components/AcoesDoCard'
 import { BellRing, CalendarSearch, ExternalLink, RefreshCw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts'
@@ -71,10 +72,10 @@ export function AlertaCard({ alerta: a, historico, registros }: { alerta: PriceW
             </LineChart>
           </ChartContainer>
         )}
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild><a href={linkGoogleVoos(melhor ? { ...a, window_start: melhor.ida, window_end: melhor.volta } : a)} target="_blank" rel="noreferrer"><ExternalLink aria-hidden />Abrir no Google Voos</a></Button>
-          {historico.length > 0 && <Button variant="ghost" onClick={() => setAberto((x) => !x)}>{aberto ? 'Ocultar histórico' : 'Ver histórico'}</Button>}
-        </div>
+        <AcoesDoCard>
+          {historico.length > 0 && <Button variant="outline" onClick={() => setAberto((x) => !x)}>{aberto ? 'Ocultar histórico' : 'Ver histórico'}</Button>}
+          <Button asChild><a href={linkGoogleVoos(melhor ? { ...a, window_start: melhor.ida, window_end: melhor.volta } : a)} target="_blank" rel="noreferrer"><ExternalLink aria-hidden />Abrir no Google Voos</a></Button>
+        </AcoesDoCard>
         {aberto && (
           <ul className="grid divide-y rounded-md border text-sm">
             {[...historico].reverse().map((p) => (

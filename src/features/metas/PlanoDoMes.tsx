@@ -47,7 +47,7 @@ function responder(meta: Goal, mes: string, eu: Person, valor: number, guardou: 
 }
 
 /** A parte de cada um neste mês. Cada pessoa confirma só a própria parte, na própria conta. */
-export function PlanoDoMes({ meta, className = '' }: { meta: Goal; className?: string }) {
+export function PlanoDoMes({ meta, className = '', semDestaque }: { meta: Goal; className?: string; /** O card já tem um botão em destaque: aqui os dois ficam só com contorno */ semDestaque?: boolean }) {
   const plano = usePlanoMensal(meta)
   const pessoas = usePeople()
   const { pessoa: eu } = useAuth()
@@ -72,7 +72,7 @@ export function PlanoDoMes({ meta, className = '' }: { meta: Goal; className?: s
                 </div>
                 {x.situacao === 'aberto' && p === eu ? (
                   <div className="flex w-full gap-2 *:flex-1 @sm:w-auto @sm:shrink-0">
-                    <Button className="min-h-11 md:min-h-8" size="sm" onClick={() => responder(meta, plano.mes, p, x.aGuardar, true)}>Guardei</Button>
+                    <Button variant={semDestaque ? 'outline' : 'default'} className="min-h-11 md:min-h-8" size="sm" onClick={() => responder(meta, plano.mes, p, x.aGuardar, true)}>Guardei</Button>
                     <Button variant="outline" className="min-h-11 md:min-h-8" size="sm" onClick={() => responder(meta, plano.mes, p, x.aGuardar, false)}>Não guardei</Button>
                   </div>
                 ) : (

@@ -8,14 +8,14 @@ import { contributions, removerMeta } from '@/lib/data/store'
 import type { Goal } from '@/lib/types'
 
 /** Menu ⋯ da meta: Editar e Excluir (a exclusão confirma e avisa quantos aportes saem junto). */
-export function MenuMeta({ meta, aoEditar }: { meta: Goal; aoEditar: () => void }) {
+export function MenuMeta({ meta, className, aoEditar }: { meta: Goal; className?: string; aoEditar: () => void }) {
   const [confirmando, setConfirmando] = useState(false)
   const aportes = contributions.useRows().filter((c) => c.goal_id === meta.id).length
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <IconButton label={`Opções da meta ${meta.title}`} variant="ghost"><MoreHorizontal aria-hidden /></IconButton>
+          <IconButton label={`Opções da meta ${meta.title}`} variant="ghost" className={className}><MoreHorizontal className="size-5" aria-hidden /></IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem className="min-h-11 md:min-h-0" onSelect={aoEditar}><Pencil className="size-4" aria-hidden />Editar</DropdownMenuItem>

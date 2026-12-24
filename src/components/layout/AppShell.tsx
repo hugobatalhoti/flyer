@@ -48,10 +48,10 @@ export function AppShell() {
       <AppSidebar />
       <SidebarInset className="min-w-0">
         {/* Duas zonas: menu e caminho à esquerda; ocultar valores, avisos (e perfil ou +) à direita */}
-        <header className="sticky top-0 z-30 grid min-h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b vidro-leve px-3 pt-[env(safe-area-inset-top)] md:px-4">
-          <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+        <header className="sticky top-0 z-30 grid min-h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b vidro-leve px-3 pt-[env(safe-area-inset-top)] md:px-6 lg:px-8">
+          <div className="-ml-2 flex min-w-0 items-center gap-2 overflow-hidden pl-2">
             <VoltarMobile />
-            <SidebarTrigger aria-label="Abrir ou recolher o menu" className="max-md:hidden" />
+            <SidebarTrigger aria-label="Abrir ou recolher o menu" className="-ml-2 max-md:hidden [&_svg]:size-5" />
             <Separator orientation="vertical" className="mr-1 hidden h-5 sm:block" />
             <Migalhas />
           </div>

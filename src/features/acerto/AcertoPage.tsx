@@ -1,3 +1,4 @@
+import { AcoesDoCard } from '@/components/AcoesDoCard'
 import { HandCoins, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
@@ -56,12 +57,12 @@ export function AcertoPage() {
             <CardHeader><CardDescription>Saldo geral (todas as viagens)</CardDescription><CardTitle className="text-3xl">{saldo ? <AnimatedNumber valor={saldo.valor} /> : 'Tudo certo'}</CardTitle></CardHeader>
             <CardContent className="grid gap-3">
               <p className="text-sm text-muted-foreground">{saldo ? `${pessoas[saldo.devedor]} deve a ${pessoas[saldo.credor]}.` : 'Ninguém deve nada.'} Total gasto: {formatarMoeda(totalGasto(gastos))}.</p>
-              {saldo && <div><Button className="h-11" onClick={() => abrir({ tripId: null, titulo: 'Acerto geral', devedor: saldo.devedor, credor: saldo.credor, sugestao: saldo.valor })}><HandCoins aria-hidden />Registrar pagamento</Button></div>}
+              {saldo && <AcoesDoCard><Button className="h-11" onClick={() => abrir({ tripId: null, titulo: 'Acerto geral', devedor: saldo.devedor, credor: saldo.credor, sugestao: saldo.valor })}><HandCoins aria-hidden />Registrar pagamento</Button></AcoesDoCard>}
             </CardContent>
           </Card>
 
           <section aria-label="Por viagem" className="grid gap-3">
-            <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Por viagem</h2>
+            <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Por viagem</h2>
             {porViagem.length === 0 && <p className="text-sm text-muted-foreground">Quando vocês registrarem gastos, o acerto de cada viagem aparece aqui.</p>}
             <ul className="grid gap-2">
               {porViagem.map(({ t, total, saldo: s }) => (
@@ -79,7 +80,7 @@ export function AcertoPage() {
 
           {historico.length > 0 && (
             <section aria-label="Pagamentos já feitos" className="grid gap-3">
-              <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Pagamentos já feitos</h2>
+              <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Pagamentos já feitos</h2>
               <ul className="divide-y rounded-2xl ring-1 ring-border bg-card">
                 {historico.map((a) => (
                   <li key={a.id} className="flex items-center justify-between gap-2 px-4 py-2">

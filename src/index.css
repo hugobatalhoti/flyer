@@ -410,3 +410,9 @@ html.dark .barra-flutuante { box-shadow: 0 10px 32px -8px rgb(0 0 0 / .6), 0 2px
 @utility rounded-dentro {
   border-radius: calc(var(--radius-xl) - 0.5rem);
 }
+
+/* Tudo que se clica mostra a mãozinha (o Tailwind 4 deixa os botões com a seta comum). Fica na base: cursor-grab e outros ainda valem. */
+@layer base {
+  button:not(:disabled), select:not(:disabled), summary, label[for], input:is([type="checkbox"], [type="radio"], [type="file"]):not(:disabled),
+  [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="checkbox"], [role="option"], [role^="menuitem"] { cursor: pointer; }
+}

@@ -1,3 +1,4 @@
+import { AcoesDoCard } from '@/components/AcoesDoCard'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { BedDouble, Bus, Car, CarTaxiFront, Fuel, History, Info, Package, PiggyBank, Plane, ShoppingBag, Target, Ticket, Utensils, Wallet, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -28,7 +29,7 @@ export function MetaDaViagem({ viagem }: { viagem: Trip }) {
     return (
       <>
         <Card className="mb-4">
-          <CardContent className="flex flex-wrap items-center justify-start gap-x-6 gap-y-3">
+          <CardContent className="grid gap-4">
             <div className="flex items-start gap-3">
               <Target className="mt-1 size-5 text-muted-foreground" aria-hidden />
               <div>
@@ -36,7 +37,7 @@ export function MetaDaViagem({ viagem }: { viagem: Trip }) {
                 <p className="text-sm text-muted-foreground">{sugerido > 0 ? `Valor-alvo sugerido: ${formatarMoeda(sugerido)}, a soma dos orçamentos escolhidos.` : 'Escolha orçamentos na aba Orçamento para sugerir o valor-alvo.'}</p>
               </div>
             </div>
-            <Button variant="secondary" onClick={() => setDefinir(true)}>Definir meta</Button>
+            <AcoesDoCard><Button onClick={() => setDefinir(true)}>Definir meta</Button></AcoesDoCard>
           </CardContent>
         </Card>
         <GoalFormDialog aberto={definir} aoMudar={setDefinir} tripId={viagem.id} />
@@ -118,13 +119,9 @@ function Cartao({ meta, viagem }: { meta: Goal; viagem: Trip }) {
     <>
       <Card className="mb-4" aria-label="Meta do casal para a viagem">
         <CardContent className="grid gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-2"><Target className="size-5 text-muted-foreground" aria-hidden /><p className="font-medium">Meta do casal</p><SituacaoBadge situacao={situacao} /></div>
-            <div className="flex items-center gap-1">
-              <Button variant="ghost" onClick={() => setHistorico(true)}><History aria-hidden />Histórico</Button>
-              {meta.status === 'ativa' && <Button variant="secondary" onClick={() => setAporte(true)}><PiggyBank aria-hidden />Guardar valor</Button>}
-              <MenuMeta meta={meta} aoEditar={() => setEditar(true)} />
-            </div>
+            <MenuMeta className="-mr-3 md:-mr-2" meta={meta} aoEditar={() => setEditar(true)} />
           </div>
           <ProgressoDaMeta meta={meta} p={p} />
           <div className="flex flex-wrap items-baseline justify-start gap-x-6 gap-y-1 text-sm">
@@ -135,8 +132,11 @@ function Cartao({ meta, viagem }: { meta: Goal; viagem: Trip }) {
               {!(p.financeira && p.plano) && p.mensal > 0 && meta.status === 'ativa' && ` · guardar ${formatarMoeda(p.mensal)} por mês`}
             </p>
           </div>
-          {/* a 0,5rem da borda do card; o texto de dentro continua alinhado com o de fora */}
-          <PlanoDoMes meta={meta} className="-mx-4 -mb-4" />
+          <PlanoDoMes meta={meta} semDestaque={meta.status === 'ativa'} />
+          <AcoesDoCard>
+            <Button variant={meta.status === 'ativa' ? 'outline' : 'default'} onClick={() => setHistorico(true)}><History aria-hidden />Histórico</Button>
+            {meta.status === 'ativa' && <Button onClick={() => setAporte(true)}><PiggyBank aria-hidden />Guardar valor</Button>}
+          </AcoesDoCard>
         </CardContent>
       </Card>
       <ContributionFormDialog aberto={aporte} aoMudar={setAporte} meta={meta} />

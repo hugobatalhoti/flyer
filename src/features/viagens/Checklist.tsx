@@ -49,7 +49,7 @@ export function Checklist({ viagem }: { viagem: Trip }) {
           {colunas.map((c, i) => (
             <div key={c.chave} className="contents">
               {i > 0 && <><Separator className="md:hidden" /><Separator orientation="vertical" className="hidden md:block" /></>}
-              <div className="grid gap-2 p-5">
+              <div className="grid gap-2 p-6">
                 <p className="text-sm font-medium text-muted-foreground">{c.rotulo}</p>
                 <p className="text-4xl font-semibold tracking-tight tabular-nums">{c.p.pct}%</p>
                 <p className="text-sm text-muted-foreground">{c.p.feitos} de {c.p.total} {c.p.total === 1 ? 'item' : 'itens'}</p>
@@ -93,7 +93,7 @@ function ListaDaPessoa({ tripId, dono, itens }: { tripId: string; dono: Person; 
   return (
     <Card>
       <CardHeader className="flex items-center gap-3">
-        <PessoaAvatar person={dono} anel className="size-9" />
+        <PessoaAvatar person={dono} anel className="ml-1 size-9" />
         <h3 className="min-w-0 flex-1 truncate font-semibold">{pessoas[dono]}{dono === eu && <span className="font-normal text-muted-foreground"> (você)</span>}</h3>
       </CardHeader>
       <CardContent className="grid gap-3">
@@ -135,7 +135,7 @@ function ItemLinha({ i, marcar, remover }: { i: ChecklistItem; marcar: (i: Check
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <IconButton label={`Opções de ${i.text}`} className="md:opacity-0 md:transition-opacity md:group-hover/item:opacity-100 md:group-focus-within/item:opacity-100 md:data-[state=open]:opacity-100"><MoreHorizontal aria-hidden /></IconButton>
+          <IconButton label={`Opções de ${i.text}`} className="-mr-3 md:-mr-2 md:opacity-0 md:transition-opacity md:group-hover/item:opacity-100 md:group-focus-within/item:opacity-100 md:data-[state=open]:opacity-100"><MoreHorizontal className="size-5" aria-hidden /></IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem variant="destructive" onSelect={() => remover(i)}><Trash2 aria-hidden />Remover</DropdownMenuItem>

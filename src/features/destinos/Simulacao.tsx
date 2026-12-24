@@ -1,3 +1,4 @@
+import { AcoesDoCard } from '@/components/AcoesDoCard'
 import { ArrowLeft, BedDouble, BellPlus, Bus, Car, CarTaxiFront, ChevronDown, Clock, ExternalLink, Fuel, Moon, Plane, Star, Ticket, Undo2, Utensils, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -131,7 +132,7 @@ function CartaoDaOpcao({ o, base, recomendada, aoAbrir }: { o: Opcao; base: Base
           <Fato icone={<Utensils className="size-4" aria-hidden />}>{reais(p.custos.comida + p.custos.passeios)} de comida e passeios</Fato>
           <Fato icone={<IconeLocal meio={e.meio} />}>{reais(p.custos.local)} de {rotuloLocal(e.meio)}</Fato>
         </ul>
-        <Button variant={recomendada ? 'default' : 'outline'} className="mt-auto min-h-11 w-full md:min-h-9" onClick={aoAbrir}>Ver roteiro e links</Button>
+        <AcoesDoCard><Button variant={recomendada ? 'default' : 'outline'} onClick={aoAbrir}>Ver roteiro e links</Button></AcoesDoCard>
       </CardContent>
     </Card>
   )

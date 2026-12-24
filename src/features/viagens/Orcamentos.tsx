@@ -1,3 +1,4 @@
+import { AcoesDoCard } from '@/components/AcoesDoCard'
 import { ArrowLeft, Check, Clock, Copy, ExternalLink, MoreHorizontal, Pencil, Plus, Scale, Trash2, Undo2 } from 'lucide-react'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
 import { useMemo, useState } from 'react'
@@ -93,7 +94,7 @@ export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
                           </div>
                           <MenuOrcamento b={b} aoEditar={() => setForm({ aberto: true, orc: b })} aoDuplicar={() => { const novo = duplicarOrcamento(b); toast.success('Orçamento duplicado.'); setForm({ aberto: true, orc: novo }) }} />
                         </div>
-                        <CardDescription className="truncate">{b.kind}{b.quality != null && <> · <span className="inline-flex translate-y-1 items-center gap-1"><Estrelas nota={b.quality} className="size-4" />{nota(b.quality)}/10</span></>}</CardDescription>
+                        <CardDescription className="truncate">{b.kind}{b.quality != null && <> · <span className="inline-flex items-center gap-1 align-bottom"><Estrelas nota={b.quality} className="size-4" />{nota(b.quality)}/10</span></>}</CardDescription>
                       </CardHeader>
                       <CardContent className="flex min-w-0 flex-1 flex-col gap-3">
                         <div>
@@ -117,12 +118,11 @@ export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
                           )}
                           {horario && <SecaoRecolhivel lembrar id={secao('horarios')} titulo="Horários"><ResumoHorarios b={b} viagem={viagem} /></SecaoRecolhivel>}
                         </div>
-                        <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
-                          {b.chosen
-                            ? <Button variant="outline" className="col-span-2" onClick={() => escolher(b, false)}><Undo2 aria-hidden />Remover escolha</Button>
-                            : <Button variant="secondary" className="col-span-2" onClick={() => escolher(b, true)}><Check aria-hidden />Escolher este</Button>}
-                          <Button variant="outline" className="col-span-2" onClick={() => setDetalhe(b)}>Detalhes</Button>
-                        </div>
+                        <AcoesDoCard className="pt-1">
+                          {b.chosen && <Button variant="outline" onClick={() => escolher(b, false)}><Undo2 aria-hidden />Remover escolha</Button>}
+                          <Button variant={b.chosen ? 'default' : 'outline'} onClick={() => setDetalhe(b)}>Detalhes</Button>
+                          {!b.chosen && <Button onClick={() => escolher(b, true)}><Check aria-hidden />Escolher este</Button>}
+                        </AcoesDoCard>
                       </CardContent>
                     </Card>
                   </li>
@@ -144,7 +144,7 @@ function MenuOrcamento({ b, aoEditar, aoDuplicar }: { b: Budget; aoEditar: () =>
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild><IconButton label={`Opções do orçamento ${b.name}`} variant="ghost" className="-mt-1 -mr-2 shrink-0"><MoreHorizontal aria-hidden /></IconButton></DropdownMenuTrigger>
+        <DropdownMenuTrigger asChild><IconButton label={`Opções do orçamento ${b.name}`} variant="ghost" className="-mt-1 shrink-0 -mr-3 md:-mr-2"><MoreHorizontal className="size-5" aria-hidden /></IconButton></DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem className="min-h-11 md:min-h-0" onSelect={aoEditar}><Pencil className="size-4" aria-hidden />Editar</DropdownMenuItem>
           <DropdownMenuItem className="min-h-11 md:min-h-0" onSelect={aoDuplicar}><Copy className="size-4" aria-hidden />Duplicar</DropdownMenuItem>

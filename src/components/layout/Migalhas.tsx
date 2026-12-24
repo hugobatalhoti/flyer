@@ -18,7 +18,7 @@ export function VoltarMobile() {
   if (partes.length < 2 && pathname !== '/acerto') return null
   if (partes[0] === 'recordacoes' && partes.length === 2) return null // o livro tem a própria barra com voltar
   const pai = pathname === '/acerto' ? '/config' : `/${partes[0]}`
-  return <IconButton label="Voltar" className="-ml-1 size-11 md:hidden" onClick={() => (window.history.state?.idx > 0 ? navegar(-1) : navegar(pai, { replace: true }))}><ArrowLeft className="size-6" aria-hidden /></IconButton>
+  return <IconButton label="Voltar" className="-ml-2 size-11 md:hidden" onClick={() => (window.history.state?.idx > 0 ? navegar(-1) : navegar(pai, { replace: true }))}><ArrowLeft className="size-5" aria-hidden /></IconButton>
 }
 
 /** Caminho da tela atual no header: Visão geral > Viagens > Chile 2027. */
@@ -35,7 +35,7 @@ export function Migalhas() {
     trilha.push({ rotulo: secao === 'config' && mobile ? 'Perfil' : (nomes[secao] ?? 'Visão geral'), to: id ? `/${secao}` : undefined })
     if (id) trilha.push({ rotulo: (secao === 'config' ? tituloConfig(id) : secao === 'viagens' ? viagens.find((t) => t.id === id)?.name : secao === 'recordacoes' ? livros.find((m) => m.id === id)?.title : ((d) => (d ? rotuloLugar(d) : undefined))(dests.find((x) => x.id === id))) ?? '…' })
   }
-  if (mobile) return <h1 className="ml-6 min-w-0 truncate text-xl font-semibold tracking-tight">{trilha.length ? trilha[trilha.length - 1].rotulo : 'Visão geral'}</h1>
+  if (mobile) return <h1 className="ml-1 min-w-0 truncate text-xl font-semibold tracking-tight">{trilha.length ? trilha[trilha.length - 1].rotulo : 'Visão geral'}</h1>
   return (
     <Breadcrumb className="min-w-0">
       <BreadcrumbList className="flex-nowrap">

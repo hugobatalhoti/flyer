@@ -1,6 +1,8 @@
+import { AcoesDoCard } from '@/components/AcoesDoCard'
+import { marcarRetornoParaLista } from '@/hooks/use-rolagem-da-lista'
 import { ArrowLeft, ChevronRight, HandCoins, MoreHorizontal, Receipt, Trash2 } from 'lucide-react'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDesktop } from '@/hooks/use-media-query'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ConfirmDelete } from '@/components/ConfirmDelete'
@@ -33,6 +35,7 @@ export function ViagemPage() {
   const [editando, setEditando] = useState(false)
   const [gastoEdit, setGastoEdit] = useState<Expense>()
   const desktop = useDesktop()
+  useEffect(() => { marcarRetornoParaLista('viagens') }, [])
 
   return (
     <div>
@@ -95,7 +98,7 @@ export function ViagemPage() {
                       <div><dt className="text-muted-foreground">{pessoas.hugo} pagou</dt><dd className="font-semibold"><AnimatedNumber valor={pagou.hugo} /></dd></div>
                       <div><dt className="text-muted-foreground">{pessoas.cecilia} pagou</dt><dd className="font-semibold"><AnimatedNumber valor={pagou.cecilia} /></dd></div>
                     </dl>
-                    {saldo && <div><Button variant="secondary" onClick={() => settlements.insert({ trip_id: viagem.id, from_person: saldo.devedor, to_person: saldo.credor, amount: saldo.valor, paid_on: hojeISO() })}><HandCoins aria-hidden />Marcar como pago</Button></div>}
+                    {saldo && <AcoesDoCard><Button onClick={() => settlements.insert({ trip_id: viagem.id, from_person: saldo.devedor, to_person: saldo.credor, amount: saldo.valor, paid_on: hojeISO() })}><HandCoins aria-hidden />Marcar como pago</Button></AcoesDoCard>}
                   </CardContent>
                 </Card>
                 {acertos.length > 0 && (
