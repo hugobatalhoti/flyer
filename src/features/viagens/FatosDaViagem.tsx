@@ -1,6 +1,6 @@
 import { BedDouble, Bus, CalendarDays, Car, MapPinned, Moon, Plane } from 'lucide-react'
 import type { ComponentType, ReactNode } from 'react'
-import { Flag, nomePais } from '@/components/Flag'
+import { NomeEPais } from '@/components/Vitrine'
 import { Badge } from '@/components/ui/badge'
 import { budgets, goals, itinerary } from '@/lib/data/store'
 import { noitesPagas } from '@/lib/budgets'
@@ -48,10 +48,7 @@ export function FatosDaViagem({ viagem, className }: { viagem: Trip; className?:
 export function CabecalhoDaViagem({ viagem, link }: { viagem: Trip; link?: ReactNode }) {
   return (
     <div className="overflow-hidden" data-testid="cabecalho-viagem"><div className="-ml-6 flex flex-wrap items-center gap-y-1">
-      <div className="flex max-w-full min-w-0 items-center pl-6">
-        <Flag code={viagem.country_code} className="mr-3 h-5 w-7" />
-        <p className="flex min-w-0 items-center gap-2"><span className="min-w-0 truncate font-semibold">{link ?? viagem.name}</span><span aria-hidden className="size-1 shrink-0 rounded-full bg-muted-foreground" /><span className="shrink-0 text-muted-foreground">{nomePais(viagem.country_code)}</span></p>
-      </div>
+      <div className="max-w-full min-w-0 pl-6"><NomeEPais pais={viagem.country_code}>{link ?? viagem.name}</NomeEPais></div>
       <div className="flex max-w-full flex-auto flex-wrap items-center justify-between gap-y-1">
         <p className="relative flex items-center gap-2 pr-2 pl-6 leading-5 whitespace-nowrap text-muted-foreground before:absolute before:inset-y-0 before:left-3 before:w-px before:bg-border"><CalendarDays className="size-4 shrink-0" aria-hidden />{periodoCompacto(viagem.start_date, viagem.end_date)}</p>
         <Badge variant="secondary" className="ml-auto">{labels.tripStatus[viagem.status]}</Badge>

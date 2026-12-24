@@ -37,7 +37,7 @@ function useValores(t: Trip) {
 function CardDaViagem({ t, carrossel, aoEditar }: { t: Trip; carrossel: boolean; aoEditar: () => void }) {
   const { gasto, total } = useValores(t)
   return (
-    <CardComFoto fotoFixa carrossel={carrossel} cabecalho={<CabecalhoDaViagem viagem={t} link={<LinkViagem t={t} />} />}
+    <CardComFoto carrossel={carrossel} cabecalho={<CabecalhoDaViagem viagem={t} link={<LinkViagem t={t} />} />}
       foto={(c) => <CapaDaViagem viagem={t} className={c} />}
       menu={<IconButton label={`Opções de ${t.name}`} variant="secondary" className="absolute top-2 right-2 z-10 rounded-dentro" onClick={aoEditar}><MoreHorizontal aria-hidden /></IconButton>}>
       <FatosDaViagem viagem={t} />
@@ -102,7 +102,7 @@ export function ViagensPage() {
         ) : grupos.length === 0 ? (
           <EmptyState icone={SearchX} titulo="Nenhuma viagem com esses filtros" texto="Limpe os filtros para ver todas as viagens." acao={<Button variant="outline" onClick={() => setF({ ordem: 'data', mostrar: 'todas' })}>Limpar filtros</Button>} />
         ) : visao === 'quadro' ? (
-          <div data-rolagem className="grid min-h-0 flex-1 content-start gap-8 max-md:-mx-4 max-md:gap-6 max-md:overflow-x-hidden max-md:overflow-y-auto max-md:pb-20">
+          <div data-rolagem className="grid min-h-0 flex-1 content-start gap-8 max-md:-mx-4 max-md:overflow-x-hidden max-md:overflow-y-auto max-md:pb-[4.5rem] max-md:[container-type:size]">
             {grupos.map((g) => (
               <GrupoDeCards key={g.chave} id={`viagens-${g.chave}`} titulo={g.titulo} carrossel={!desktop}>
                 {g.viagens.map((t) => <CardDaViagem key={t.id} t={t} carrossel={!desktop} aoEditar={() => setEditando(t)} />)}
