@@ -74,10 +74,12 @@ export function GoalCard({ meta }: { meta: Goal }) {
   const [detalhes, setDetalhes] = useState(false)
   const status = meta.status === 'concluida' ? 'concluida' : p.situacao
   return (
-    <Card className="h-full flex-row gap-0 overflow-hidden py-0 md:min-h-[21rem]">
-      <div className="w-20 shrink-0 p-3 pr-0 sm:w-28 md:w-[42%] md:max-w-96 md:pb-3 md:pr-0"><CapaDaMeta meta={meta} tamanho="card" zoom={false} className="h-full min-h-24 w-full rounded-lg" alt="" /></div>
+    <Card className="h-full gap-0 md:flex-row overflow-hidden py-0 md:min-h-[21rem]">
+      <div className="shrink-0 p-3 pr-0 max-md:hidden md:w-[42%] md:max-w-96"><CapaDaMeta meta={meta} tamanho="card" zoom={false} className="h-full min-h-24 w-full rounded-lg" alt="" /></div>
       <div className="flex min-w-0 flex-1 flex-col gap-4 py-5">
-      <CardHeader className="px-4 sm:px-5">
+      <CardHeader className="px-4 max-md:flex max-md:items-center max-md:gap-4 sm:px-5">
+        <CapaDaMeta meta={meta} tamanho="card" zoom={false} className="aspect-square w-24 shrink-0 rounded-lg md:hidden" alt="" />
+        <div className="grid min-w-0 flex-1 gap-1.5">
         <div className="flex items-start gap-2">
           <div className="grid min-w-0 flex-1 gap-1">
             <p className="text-xs font-medium text-muted-foreground">{meta.kind === 'quantidade' ? 'Meta do casal · quantidade' : 'Meta do casal'}</p>
@@ -92,6 +94,7 @@ export function GoalCard({ meta }: { meta: Goal }) {
         <CardDescription>
           {meta.kind === 'quantidade' ? `Viagens de ${meta.year}` : meta.deadline ? `Prazo: ${formatarData(meta.deadline)}` : 'Sem prazo'}
         </CardDescription>
+        </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3 px-4 sm:px-5">
         <ProgressoDaMeta meta={meta} p={p} />

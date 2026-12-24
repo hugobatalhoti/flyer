@@ -42,7 +42,7 @@ export function AcertoPage() {
     if (!(v > 0)) { toast.error('Informe um valor maior que zero.'); return }
     settlements.insert({ trip_id: alvo.tripId, from_person: alvo.devedor, to_person: alvo.credor, amount: v, paid_on: hojeISO() })
     const falta = calcularSaldo(expenses.all(), settlements.all())
-    notificarParceiro('gasto', () => avisoDeAcerto({ devedor: pessoas[alvo.devedor], credor: pessoas[alvo.credor], valor: v, resta: falta?.devedor === alvo.devedor ? falta.valor : 0 }), '/acerto')
+    notificarParceiro('gasto', () => avisoDeAcerto({ devedor: pessoas[alvo.devedor], valor: v, resta: falta?.devedor === alvo.devedor ? falta.valor : 0 }), '/acerto')
     toast.success('Pagamento registrado.')
     setAlvo(null)
   }

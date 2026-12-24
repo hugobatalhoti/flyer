@@ -27,7 +27,7 @@ export function lembretesDeContagem(viagens: Trip[], hoje: string, existentes: E
     const dias = diasAte(v.start_date, hoje)
     const marco = marcoDe(dias)
     if (marco == null) continue
-    const chave = `${v.id}:${marco}`, aviso = avisoDeContagem(dias, marco, v.name, v.start_date)
+    const chave = `${v.id}:${marco}`, aviso = avisoDeContagem(dias, marco, v.name)
     for (const para of ['hugo', 'cecilia'] as const) {
       if (!querAvisar[para] || ja.has(`${chave}|${para}`)) continue
       ja.add(`${chave}|${para}`)

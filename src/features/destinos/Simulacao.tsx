@@ -159,7 +159,7 @@ function criarViagem(destino: Destination, e: Escolha, p: Plano, links: { transp
   definirEscolha(salvarOrcamento(viagem.id, { ...comum, name: `${rotuloMeio[e.meio]} ida e volta`, category: 'passagem', kind: e.meio === 'aviao' ? 'Avião' : e.meio === 'carro' ? 'Carro próprio' : 'Ônibus', amount: e.passagem, per_person: e.meio !== 'carro', link: links.transporte, schedule: {}, extras: [] }), true)
   const dias = countTripDays(p.inicio, p.fim).dias
   goals.insert({ kind: 'financeira_viagem', title: `Viagem: ${nome}`, base_amount: p.meta.antes, planned_costs: p.meta.naViagem, target_amount: totalDaMeta(p.meta.antes, p.meta.naViagem, dias), target_quantity: null, deadline: p.inicio, year: null, trip_id: viagem.id, destination_id: null, status: 'ativa', scope: 'casal' })
-  notificarParceiro('viagem', (quem) => avisoDeViagemNova(quem, { nome, inicio: p.inicio, fim: p.fim, simulada: true }), `/viagens/${viagem.id}`)
+  notificarParceiro('viagem', (quem) => avisoDeViagemNova(quem, { nome, inicio: p.inicio, fim: p.fim }), `/viagens/${viagem.id}`)
   garantirVinculos()
   sincronizarStatusDestinos()
   return viagem.id

@@ -51,15 +51,18 @@ function MetaResumo({ meta }: { meta: Goal }) {
   const p = useGoalProgress(meta)
   const status = meta.status === 'concluida' ? 'concluida' : p.situacao
   return (
-    <li className="flex gap-3 rounded-lg border p-3 sm:gap-4 sm:p-4">
-      <CapaDaMeta meta={meta} tamanho="mini" zoom={false} className="min-h-16 w-14 shrink-0 self-stretch rounded-md sm:w-20 sm:rounded-lg" alt="" />
-      <div className="grid min-w-0 flex-1 content-start gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"><span className="min-w-0 font-medium">{meta.title}</span><SituacaoBadge situacao={status} /></div>
-        <ProgressoDaMeta meta={meta} p={p} />
-        <PlanoDoMes meta={meta} />
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
-          <span className="font-medium tabular-nums">{p.texto}</span>
-          <span className="text-muted-foreground">{meta.deadline ? `Prazo: ${formatarData(meta.deadline)}` : 'Sem prazo'}</span>
+    <li className="@container rounded-lg border p-3 sm:p-4" data-testid="meta-resumo">
+      {/* Foto quadrada no celular e deitada no computador: a altura é dela, não acompanha o quadro da meta */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 @[44rem]:grid-rows-[auto_1fr] @[44rem]:items-start @[44rem]:gap-x-5 @[44rem]:gap-y-3">
+        <CapaDaMeta meta={meta} tamanho="card" zoom={false} className="aspect-square w-24 rounded-lg @md:aspect-[3/2] @md:w-44 @[44rem]:row-span-2 @[44rem]:w-60" alt="" />
+        <div className="grid min-w-0 gap-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"><span className="min-w-0 font-medium">{meta.title}</span><SituacaoBadge situacao={status} /></div>
+          <p className="text-sm text-muted-foreground">{meta.deadline ? `Prazo: ${formatarData(meta.deadline)}` : 'Sem prazo'}</p>
+        </div>
+        <div className="col-span-2 grid min-w-0 gap-3 @[44rem]:col-span-1 @[44rem]:col-start-2">
+          <p className="text-sm font-medium tabular-nums"><TextoProgresso p={p} /></p>
+          <ProgressoDaMeta meta={meta} p={p} />
+          <PlanoDoMes meta={meta} />
         </div>
       </div>
     </li>

@@ -113,7 +113,7 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
     }
     toast.success(`Gasto de ${formatarMoeda(dados.amount, dados.currency)} ${gasto ? 'atualizado' : 'registrado'}.`)
     if (!gasto) notificarParceiro('gasto', (quem, para) => avisoDeGasto(quem, {
-      oQue: dados.description || labels.category[dados.category], valor: dados.amount, moeda: dados.currency, viagem: todas.find((t) => t.id === dados.trip_id)?.name ?? '',
+      oQue: dados.description || labels.category[dados.category], valor: dados.amount, moeda: dados.currency,
       suaParte: dados.amount * (para === 'hugo' ? dados.share_hugo : 100 - dados.share_hugo) / 100, vocePagou: dados.paid_by === para,
     }), `/viagens/${dados.trip_id}?aba=gastos`)
     aoFechar()

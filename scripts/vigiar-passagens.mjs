@@ -66,13 +66,11 @@ if (achado && interessados.length) {
     if (unico === false) console.log('Conferido: volta ruim ou bilhetes separados. Sem aviso.')
     else if (!motivoDoAviso(lido.preco, normal, Number(a.target_price))) console.log('Conferido: com a volta, o preço não está baixo. Sem aviso.')
     else {
-      const detalhes = [lido.companhia, textoEscalas(lido.escalas)].filter(Boolean).join(', ')
-      const mensagem = [
-        `${a.label.split(',')[0]}, ${dia(ida)} a ${dia(volta)}: ${reais(lido.preco * 2)} para o casal, ida e volta.`,
-        normal && normal > lido.preco && `O normal é ${reais(normal * 2)}.`, detalhes && `${detalhes}.`, unico == null && 'Confira as conexões antes de comprar.',
-      ].filter(Boolean).join(' ')
+      // uma linha no celular; datas, companhia e escalas ficam no card que o toque abre
+      const mensagem = `${a.label.split(',')[0].slice(0, 14)}: ${reais(lido.preco * 2)} o casal${normal && normal > lido.preco ? ` (normal ${reais(normal * 2).replace(/^R\$\s/, '')})` : ''}`
+
       for (const { person } of interessados) {
-        await banco('notifications', { method: 'POST', body: JSON.stringify({ from_person: null, to_person: person, kind: 'passagem', title: motivo === 'meta' ? 'Passagem no valor de vocês' : 'Passagem abaixo do normal', message: mensagem, link: `/destinos/${a.destination_id}?aba=passagens`, milestone_key: chaveDoAviso(a.id, lido.preco, hoje) }) })
+        await banco('notifications', { method: 'POST', body: JSON.stringify({ from_person: null, to_person: person, kind: 'passagem', title: unico == null ? 'Barata: confira as conexões' : motivo === 'meta' ? 'Passagem no valor de vocês' : 'Passagem abaixo do normal', message: mensagem, link: `/destinos/${a.destination_id}?aba=passagens`, milestone_key: chaveDoAviso(a.id, lido.preco, hoje) }) })
       }
       console.log('Aviso enviado.')
     }

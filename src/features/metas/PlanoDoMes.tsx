@@ -53,31 +53,30 @@ export function PlanoDoMes({ meta, className = '' }: { meta: Goal; className?: s
   if (!plano || plano.falta <= 0) return null
   return (
     <div className={`@container rounded-lg bg-muted p-4 ${className}`} data-testid="plano-do-mes">
-        <ul className="grid gap-4 @3xl:flex @3xl:items-center @3xl:gap-0">
+        <ul className="grid gap-4 @[43rem]:flex @[43rem]:items-center @[43rem]:gap-0">
           {PESSOAS_DO_PLANO.map((p) => {
             const x = plano.pessoas[p], proxima = x.parcelas[0]
-            const depois = proxima ? `${formatarMoeda(proxima.valor)} em ${nomeDoMes(proxima.mes, plano.mes)}` : x.falta > 0 ? `Faltam ${formatarMoeda(x.falta)}` : 'Parte completa'
+            const depois = proxima ? `${formatarMoeda(proxima.valor)} em ${nomeDoMes(proxima.mes)}` : x.falta > 0 ? `Faltam ${formatarMoeda(x.falta)}` : 'Parte completa'
             return (
-              <li key={p} className="flex flex-wrap items-center gap-x-4 gap-y-3 border-foreground/10 not-first:border-t not-first:pt-4 @3xl:flex-nowrap @3xl:not-first:ml-6 @3xl:not-first:border-t-0 @3xl:not-first:border-l @3xl:not-first:pt-0 @3xl:not-first:pl-6" data-testid={`parte-${p}`}>
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <PessoaAvatar person={p} className="size-8 text-[11px] @3xl:hidden @[52rem]:flex" />
+              <li key={p} className="flex flex-wrap items-center gap-x-4 gap-y-3 border-foreground/10 not-first:border-t not-first:pt-4 @[43rem]:flex-nowrap @[43rem]:not-first:ml-6 @[43rem]:not-first:border-t-0 @[43rem]:not-first:border-l @[43rem]:not-first:pt-0 @[43rem]:not-first:pl-6" data-testid={`parte-${p}`}>
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <PessoaAvatar person={p} className="size-8 text-[11px]" />
                   <div className="min-w-0 text-sm">
                     <p className="flex items-center gap-1.5 font-medium whitespace-nowrap">{pessoas[p]}
                       {x.situacao === 'guardado' && <><CheckCircle2 className="size-4 text-success" aria-hidden /><span className="sr-only">Guardado</span></>}
                       {x.situacao === 'nao' && <><X className="size-4 text-muted-foreground" aria-hidden /><span className="sr-only">Não guardou</span></>}
                       {x.situacao === 'aberto' && <span className="tabular-nums">· {formatarMoeda(x.aGuardar)}</span>}</p>
-                    <p className="text-xs text-muted-foreground">{x.situacao === 'aberto' ? (x.acumulado > 0 ? `Inclui ${formatarMoeda(x.acumulado)} do mês anterior` : 'A guardar neste mês') : x.falta > 0 && proxima ? `Próxima: ${depois}` : depois}</p>
+                    <p className="text-xs text-muted-foreground">{x.situacao === 'aberto' ? (x.acumulado > 0 ? `Inclui ${formatarMoeda(x.acumulado)} do mês anterior` : p === eu ? 'A guardar neste mês' : 'Ainda não confirmou') : x.falta > 0 && proxima ? `Próxima: ${depois}` : depois}</p>
                   </div>
                 </div>
                 {x.situacao === 'aberto' && p === eu ? (
-                  <div className="flex shrink-0 gap-2">
+                  <div className="flex w-full gap-2 *:flex-1 @sm:w-auto @sm:shrink-0">
                     <Button className="min-h-11 md:min-h-8" size="sm" onClick={() => responder(meta, plano.mes, p, x.aGuardar, true)}>Guardei</Button>
                     <Button variant="outline" className="min-h-11 md:min-h-8" size="sm" onClick={() => responder(meta, plano.mes, p, x.aGuardar, false)}>Não guardei</Button>
                   </div>
                 ) : (
                   <p className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
-                    {x.situacao === 'aberto' && 'Ainda não confirmou'}
-                    {p === eu && meta.monthly_checks?.[plano.mes]?.[p] && <Button variant="ghost" size="sm" className="min-h-11 md:min-h-8" onClick={() => desfazer(meta, plano.mes, p)}>Mudar</Button>}
+                    {p === eu && meta.monthly_checks?.[plano.mes]?.[p] && <Button variant="ghost" size="sm" className="-mr-2 min-h-11 md:min-h-8 @[43rem]:mr-0" onClick={() => desfazer(meta, plano.mes, p)}>Mudar</Button>}
                   </p>
                 )}
               </li>
