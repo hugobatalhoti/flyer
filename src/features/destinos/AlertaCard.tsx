@@ -50,14 +50,14 @@ export function AlertaCard({ alerta: a, historico, registros }: { alerta: PriceW
             </div>
             {melhor && (
               <div>
-                <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><CalendarSearch className="size-4" aria-hidden />Dias mais baratos por perto</p>
+                <p className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarSearch className="size-4" aria-hidden />Dias mais baratos por perto</p>
                 <p className="mt-1 text-2xl font-semibold tabular-nums">{formatarMoeda(melhor.preco * 2)}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{melhor.dasDatas ? 'As datas de vocês já são as mais baratas.' : `De ${periodoCompacto(melhor.ida, melhor.volta)}, ${formatarMoeda((ultimo.price - melhor.preco) * 2)} a menos para o casal.`}</p>
               </div>
             )}
           </div>
         ) : (
-          <p className="flex items-start gap-2 text-sm text-muted-foreground"><RefreshCw className="mt-0.5 size-4 shrink-0" aria-hidden />Ainda sem preço. A consulta é automática, todo dia de manhã, e mostra só opções sem espera longa.</p>
+          <p className="flex items-start gap-2 text-sm text-muted-foreground"><RefreshCw className="mt-1 size-4 shrink-0" aria-hidden />Ainda sem preço. A consulta é automática, todo dia de manhã, e mostra só opções sem espera longa.</p>
         )}
         {historico.length >= 2 && (
           <ChartContainer config={{ price: { label: 'Preço', color: 'var(--chart-1)' } }} className="aspect-auto h-44 w-full">

@@ -63,10 +63,23 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  /* Tudo em múltiplos de 4 px. O texto "sm" é 16 px: 14 não existe aqui. */
+  --text-xs: 0.75rem; --text-xs--line-height: 1rem;
+  --text-sm: 1rem; --text-sm--line-height: 1.5rem;
+  --text-base: 1rem; --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem; --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem; --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem; --text-2xl--line-height: 2rem;
+  --text-3xl: 2rem; --text-3xl--line-height: 2.5rem;
+  --text-4xl: 2.25rem; --text-4xl--line-height: 2.5rem;
+  --text-5xl: 3rem; --text-5xl--line-height: 3.5rem;
+
+  --radius-xs: 4px;
   --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px); /* card: 20 */
+  --radius-2xl: 24px;
 }
 
 /* Neutros do shadcn (base "neutral"). O Aqua Splash (#85CED1 = oklch 80.5% 0.073 199.1) só aparece em:
@@ -389,3 +402,11 @@ html.dark .barra-flutuante { box-shadow: 0 10px 32px -8px rgb(0 0 0 / .6), 0 2px
 /* ===== Puxar para atualizar ===== */
 .ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 4.25rem); z-index: 45; transform: translate(-50%, calc(var(--ptr, 0) * 1px - 3rem)); opacity: calc(var(--ptr, 0) / 70); pointer-events: none; }
 .ptr[data-solto] { transition: transform .25s ease, opacity .25s ease; }
+
+/*
+ * Raio concêntrico: o que fica dentro de um card, a 0,5rem (p-2) da borda, tem raio = raio do card − margem (20 − 8 = 12). A borda do card é um ring, por fora, e não entra na conta.
+ * Use sempre `rounded-dentro` com margem p-2; se mudar um, mude o outro. scripts/teste-raio.mjs confere na tela.
+ */
+@utility rounded-dentro {
+  border-radius: calc(var(--radius-xl) - 0.5rem);
+}

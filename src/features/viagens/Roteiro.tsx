@@ -89,7 +89,7 @@ function ItemForm({ tripId, dias, dia, item, aoFechar }: { tripId: string; dias:
           <FormInput control={form.control} name="time" label="Horário (opcional)" type="time" />
         </div>
         <FormInput control={form.control} name="place" label="Local (opcional)" description="Achamos o ponto no mapa sozinhos, só dentro da cidade do destino." />
-        <fieldset className="grid gap-3 rounded-lg border p-3">
+        <fieldset className="grid gap-3 rounded-lg ring-1 ring-border p-3">
           <legend className="px-1 text-sm font-medium">Funcionamento</legend>
           <div className="flex items-center gap-2"><Switch id="h24" checked={aberto24} onCheckedChange={setAberto24} /><Label htmlFor="h24" className="font-normal">Aberto 24 horas</Label></div>
           {!aberto24 && (
@@ -118,7 +118,7 @@ function MoverDialog({ item, dias, aoFechar }: { item?: ItineraryItem; dias: str
   return (
     <ResponsiveDialog aberto={!!item} aoMudar={(a) => !a && aoFechar()} titulo="Mover para o dia" descricao={item?.title}>
       <div className="grid gap-4 pt-1">
-        <div className="grid gap-1.5">
+        <div className="grid gap-2">
           <Label htmlFor="mover-dia">Dia da viagem</Label>
           <Select value={dia} onValueChange={setDia}>
             <SelectTrigger id="mover-dia" className="w-full"><SelectValue placeholder="Escolha o dia" /></SelectTrigger>
@@ -139,10 +139,10 @@ function Linha({ i, hospedagem, aoEditar, aoMover }: { i: ItineraryItem; hospeda
   const fora = foraDoHorario(i)
   return (
     <li className="flex items-start gap-3 py-2">
-      <span className="w-12 shrink-0 pt-0.5 text-sm font-medium tabular-nums">{i.time ?? ''}</span>
+      <span className="w-12 shrink-0 pt-1 text-sm font-medium tabular-nums">{i.time ?? ''}</span>
       <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">{i.title}{fora && <Badge variant="outline" className="gap-1 text-[11px] font-normal"><CircleAlert aria-hidden />Fora do horário</Badge>}</p>
-        {i.place && <p className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-3.5 shrink-0" aria-hidden /><span className="min-w-0 truncate">{i.place}</span></p>}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">{i.title}{fora && <Badge variant="outline" className="gap-1 text-xs font-normal"><CircleAlert aria-hidden />Fora do horário</Badge>}</p>
+        {i.place && <p className="flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden /><span className="min-w-0 truncate">{i.place}</span></p>}
         {(info || !!i.cost_info?.valor) && <p className="text-xs text-muted-foreground">{[info, i.cost_info?.valor ? `${formatarMoeda(i.cost_info.valor * 2)} para o casal` : ''].filter(Boolean).join(' · ')}</p>}
         {i.notes && <p className="text-sm text-muted-foreground">{i.notes}</p>}
       </div>
@@ -180,7 +180,7 @@ function HospedagemPopover({ viagem, nomePadrao }: { viagem: Trip; nomePadrao: s
     <Card>
       <CardContent className="flex flex-wrap items-center justify-start gap-x-6 gap-y-3">
         <div className="flex min-w-0 items-start gap-3">
-          <Hotel className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+          <Hotel className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0">
             <p className="font-medium">Hospedagem <span className="font-normal text-muted-foreground">(ponto de partida)</span></p>
             <p className="truncate text-sm text-muted-foreground" title={`${h.nome} ${h.endereco}`}>{h.nome ? `${h.nome}${h.endereco ? ` · ${h.endereco}` : ''}` : 'Opcional: informe para ver as distâncias e ordenar por proximidade.'}</p>
@@ -190,8 +190,8 @@ function HospedagemPopover({ viagem, nomePadrao }: { viagem: Trip; nomePadrao: s
         <Popover open={aberto} onOpenChange={(a) => { setAberto(a); if (a) { setNome(h.nome); setEndereco(h.endereco) } }}>
           <PopoverTrigger asChild><Button variant="outline"><Pencil aria-hidden />{h.nome ? 'Editar' : 'Informar'}</Button></PopoverTrigger>
           <PopoverContent align="end" className="grid w-80 max-w-[calc(100vw-2rem)] gap-3">
-            <div className="grid gap-1.5"><Label htmlFor="hosp-nome">Nome</Label><Input id="hosp-nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder={nomePadrao || 'Ex.: Hotel Centro'} /></div>
-            <div className="grid gap-1.5"><Label htmlFor="hosp-end">Endereço</Label><Input id="hosp-end" value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Rua, número, bairro" /></div>
+            <div className="grid gap-2"><Label htmlFor="hosp-nome">Nome</Label><Input id="hosp-nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder={nomePadrao || 'Ex.: Hotel Centro'} /></div>
+            <div className="grid gap-2"><Label htmlFor="hosp-end">Endereço</Label><Input id="hosp-end" value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Rua, número, bairro" /></div>
             <div className="flex justify-end gap-2"><Button variant="ghost" onClick={() => setAberto(false)}>Cancelar</Button><Button onClick={() => void salvar()}>Salvar</Button></div>
           </PopoverContent>
         </Popover>
@@ -260,7 +260,7 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
               <Card key={d} className="gap-0 py-0">
                 <Collapsible open={abertos.has(d)} onOpenChange={(a) => setAbertos((s) => { const n = new Set(s); if (a) n.add(d); else n.delete(d); return n })}>
                   <div className="flex items-center gap-1 pr-4">
-                    <CollapsibleTrigger className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-xl px-6 py-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                    <CollapsibleTrigger className="group flex min-h-16 min-w-0 flex-1 items-center gap-3 rounded-xl px-6 py-3 text-left outline-none focus-visible:ring-4 focus-visible:ring-ring/50">
                       <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden />
                       <span className="min-w-0">
                         <span className="block font-semibold">Dia {n + 1}, {diaLongo(d)}</span>
@@ -273,7 +273,7 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
                         <DropdownMenuTrigger asChild><IconButton label={`Opções do dia ${n + 1}`}><MoreHorizontal aria-hidden /></IconButton></DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem className="min-h-11 md:min-h-0" disabled={!hosp.ponto} onSelect={() => ordenar(d)}><Route className="size-4" aria-hidden />Ordenar por proximidade da hospedagem</DropdownMenuItem>
-                          {!hosp.ponto && <p className="px-2 pb-1.5 text-xs text-muted-foreground">Informe a hospedagem e aguarde a localização.</p>}
+                          {!hosp.ponto && <p className="px-2 pb-2 text-xs text-muted-foreground">Informe a hospedagem e aguarde a localização.</p>}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -285,7 +285,7 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
                       {comHorario.length > 0 && <ul className="divide-y" aria-label="Com horário">{comHorario.map(linha)}</ul>}
                       {semHorario.length > 0 && (
                         <section className={comHorario.length ? 'mt-3' : ''}>
-                          <h3 className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Clock className="size-3.5" aria-hidden />Sem horário definido</h3>
+                          <h3 className="mb-1 flex items-center gap-2 text-xs font-medium text-muted-foreground"><Clock className="size-4" aria-hidden />Sem horário definido</h3>
                           <ul className="divide-y">{semHorario.map(linha)}</ul>
                         </section>
                       )}
@@ -300,7 +300,7 @@ export function Roteiro({ viagem }: { viagem: Trip }) {
         </div>
         </div>
       )}
-      <Accordion type="single" collapsible className="rounded-lg border px-4">
+      <Accordion type="single" collapsible className="rounded-lg ring-1 ring-border px-4">
         <AccordionItem value="ideias" className="border-b-0">
           <AccordionTrigger><span className="flex items-center gap-2"><Lightbulb className="size-4 text-muted-foreground" aria-hidden />Ideias (sem dia) <span className="font-normal text-muted-foreground">({soltas.length})</span></span></AccordionTrigger>
           <AccordionContent>

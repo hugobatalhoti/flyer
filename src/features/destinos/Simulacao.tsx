@@ -87,8 +87,8 @@ export function Simulacao({ destino }: { destino: Destination }) {
     <div className="grid gap-5">
       <div className="grid gap-3">
         <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-          <div className="grid w-full gap-1.5 sm:w-56"><Label htmlFor="sim-ida">Data de ida</Label><DatePicker id="sim-ida" valor={ida} aoMudar={(d) => d && setIda(d)} desde={hojeISO()} /></div>
-          <div className="grid w-full gap-1.5 sm:w-96"><Label>Ritmo e noites no destino</Label>
+          <div className="grid w-full gap-2 sm:w-56"><Label htmlFor="sim-ida">Data de ida</Label><DatePicker id="sim-ida" valor={ida} aoMudar={(d) => d && setIda(d)} desde={hojeISO()} /></div>
+          <div className="grid w-full gap-2 sm:w-96"><Label>Ritmo e noites no destino</Label>
             <Segmentado rotulo="Ritmo e noites no destino" valor={ritmo} aoMudar={setRitmo} opcoes={(['essencial', 'completo', 'folga'] as const).map((r) => ({ valor: r, rotulo: `${{ essencial: 'Essencial', completo: 'Completo', folga: 'Com folga' }[r]} · ${noitesDoRitmo(base, ida, r)}` }))} />
           </div>
         </div>
@@ -110,7 +110,7 @@ export function Simulacao({ destino }: { destino: Destination }) {
 function CartaoDaOpcao({ o, base, recomendada, aoAbrir }: { o: Opcao; base: Base; recomendada: boolean; aoAbrir: () => void }) {
   const { escolha: e, plano: p } = o
   return (
-    <Card className={`w-full ${recomendada ? 'border-foreground' : ''}`} data-testid="opcao-simulacao">
+    <Card className={`w-full ${recomendada ? 'ring-foreground' : ''}`} data-testid="opcao-simulacao">
       <CardContent className="flex flex-1 flex-col gap-6 px-6">
         <div className="grid gap-1">
           <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
@@ -136,7 +136,7 @@ function CartaoDaOpcao({ o, base, recomendada, aoAbrir }: { o: Opcao; base: Base
     </Card>
   )
 }
-const Fato = ({ icone, children }: { icone: ReactNode; children: ReactNode }) => <li className="flex items-start gap-2"><span className="mt-0.5 shrink-0 text-muted-foreground">{icone}</span><span className="min-w-0">{children}</span></li>
+const Fato = ({ icone, children }: { icone: ReactNode; children: ReactNode }) => <li className="flex items-start gap-2"><span className="mt-1 shrink-0 text-muted-foreground">{icone}</span><span className="min-w-0">{children}</span></li>
 
 function criarViagem(destino: Destination, e: Escolha, p: Plano, links: { transporte: string; hospedagem: string }) {
   const nome = destino.place
@@ -178,7 +178,7 @@ function Detalhe({ destino, base, ida, aoMudarIda, inicial, aoVoltar }: { destin
   const numero = (v: string) => Math.max(0, Number(v.replace(/\D/g, '')) || 0)
   const jaAvisa = !!guia?.aeroporto && alertas.some((a) => a.destination_id === destino.id && a.window_start === p.inicio && a.window_end === p.checkout)
   const campo = (id: string, rotulo: string, valor: number, mudar: (n: number) => void) => (
-    <div className="grid content-start gap-1.5"><Label htmlFor={id}>{rotulo}</Label><Input id={id} inputMode="numeric" value={valor || ''} onChange={(ev) => mudar(numero(ev.target.value))} /></div>
+    <div className="grid content-start gap-2"><Label htmlFor={id}>{rotulo}</Label><Input id={id} inputMode="numeric" value={valor || ''} onChange={(ev) => mudar(numero(ev.target.value))} /></div>
   )
   const endereco = (v: string) => (/^https?:\/\//i.test(v.trim()) ? v.trim() : '')
 
@@ -217,7 +217,7 @@ function Detalhe({ destino, base, ida, aoMudarIda, inicial, aoVoltar }: { destin
             <p className="text-sm text-muted-foreground">{textoTempo(t.min)}{t.km ? ` e ${t.km.toLocaleString('pt-BR')} km` : ''} por trecho. {e.meio === 'carro' ? `Gasolina a ${reais(GASOLINA)} o litro, fazendo ${KM_POR_LITRO} km por litro. Pedágios à parte.` : `Costuma ficar entre ${reais(t.de * 4)} e ${reais(t.ate * 4)} para o casal, ida e volta.`} {t.nota}</p>
             <div className="grid gap-4 @md:grid-cols-[10rem_minmax(0,1fr)]">
               {campo('sim-passagem', e.meio === 'carro' ? 'Gasolina (R$)' : 'Para o casal (R$)', p.custos.transporte, (v) => setE({ ...e, passagem: e.meio === 'carro' ? v : v / 2 }))}
-              <div className="grid content-start gap-1.5"><Label htmlFor="sim-link-t">Link escolhido (opcional)</Label><Input id="sim-link-t" type="url" inputMode="url" placeholder="Colem o endereço" value={linkTransporte} onChange={(ev) => setLinkTransporte(ev.target.value)} /></div>
+              <div className="grid content-start gap-2"><Label htmlFor="sim-link-t">Link escolhido (opcional)</Label><Input id="sim-link-t" type="url" inputMode="url" placeholder="Colem o endereço" value={linkTransporte} onChange={(ev) => setLinkTransporte(ev.target.value)} /></div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Links links={linksDeTransporte(e.meio, lugar, p.inicio, p.checkout, { origem: guia?.origemAerea, destino: guia?.aeroporto })} />
@@ -233,7 +233,7 @@ function Detalhe({ destino, base, ida, aoMudarIda, inicial, aoVoltar }: { destin
             <div className="grid grid-cols-2 gap-4 @md:grid-cols-[6rem_8rem_minmax(0,1fr)]">
               {campo('sim-noites', 'Noites', e.noites, (n) => setE({ ...e, noites: Math.min(30, Math.max(1, n)) }))}
               {campo('sim-diaria', 'Diária (R$)', e.diaria, (diaria) => setE({ ...e, diaria }))}
-              <div className="col-span-2 grid content-start gap-1.5 @md:col-span-1"><Label htmlFor="sim-link-h">Link escolhido (opcional)</Label><Input id="sim-link-h" type="url" inputMode="url" placeholder="Colem o endereço" value={linkHospedagem} onChange={(ev) => setLinkHospedagem(ev.target.value)} /></div>
+              <div className="col-span-2 grid content-start gap-2 @md:col-span-1"><Label htmlFor="sim-link-h">Link escolhido (opcional)</Label><Input id="sim-link-h" type="url" inputMode="url" placeholder="Colem o endereço" value={linkHospedagem} onChange={(ev) => setLinkHospedagem(ev.target.value)} /></div>
             </div>
             <Links links={linksDeHospedagem(lugar, p.checkin, p.checkout)} />
           </CardContent>
@@ -242,7 +242,7 @@ function Detalhe({ destino, base, ida, aoMudarIda, inicial, aoVoltar }: { destin
 
       <section className="grid gap-4" aria-labelledby="sim-roteiro">
         <h3 id="sim-roteiro" className="text-lg font-semibold">Roteiro dia a dia</h3>
-        <ol className="divide-y overflow-hidden rounded-xl border bg-card shadow-sm" data-testid="roteiro-simulado">
+        <ol className="divide-y overflow-hidden rounded-xl ring-1 ring-border bg-card shadow-sm" data-testid="roteiro-simulado">
           {p.dias.map((d, n) => (
             <li key={d.data}>
               <Collapsible>
@@ -287,11 +287,11 @@ function Detalhe({ destino, base, ida, aoMudarIda, inicial, aoVoltar }: { destin
               {campo('sim-comida', 'Comida por dia', e.comida, (comida) => setE({ ...e, comida }))}
               {campo('sim-passeios', 'Passeios', p.custos.passeios, (passeios) => setE({ ...e, passeios }))}
             </div>
-            <div className="grid gap-1.5"><Label htmlFor="sim-ida">Data de ida</Label><DatePicker id="sim-ida" valor={ida} aoMudar={(d) => d && aoMudarIda(d)} desde={hojeISO()} /></div>
+            <div className="grid gap-2"><Label htmlFor="sim-ida">Data de ida</Label><DatePicker id="sim-ida" valor={ida} aoMudar={(d) => d && aoMudarIda(d)} desde={hojeISO()} /></div>
           </div>
           <div className="grid content-between gap-5">
             <dl className="divide-y">
-              {linhas.map((l) => <div key={l.rotulo} className="flex items-center gap-3 py-1.5 text-sm first:pt-0 @sm:py-2.5"><dt className="flex min-w-0 flex-1 items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">{l.icone}</span>{l.rotulo}</dt><dd className="font-medium tabular-nums">{reais(l.valor)}</dd></div>)}
+              {linhas.map((l) => <div key={l.rotulo} className="flex items-center gap-3 py-2 text-sm first:pt-0 @sm:py-3"><dt className="flex min-w-0 flex-1 items-center gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">{l.icone}</span>{l.rotulo}</dt><dd className="font-medium tabular-nums">{reais(l.valor)}</dd></div>)}
             </dl>
             <div className="grid gap-2">
               <Button className="min-h-11" onClick={() => {

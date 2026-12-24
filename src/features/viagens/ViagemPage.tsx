@@ -53,7 +53,7 @@ export function ViagemPage() {
 
             <Tabs key={aba} defaultValue={aba} className="min-w-0">
               <TabsList className="mb-4 h-auto w-full justify-start overflow-x-auto [scrollbar-width:none] max-md:mb-2 max-md:grid max-md:shrink-0 max-md:grid-cols-4 max-md:overflow-visible sm:w-fit [&::-webkit-scrollbar]:hidden" aria-label="Seções da viagem">
-                {[['roteiro', 'Roteiro'], ['orcamento', 'Orçamento'], ['checklist', 'Checklist'], ['gastos', 'Gastos'], ['acerto', 'Acerto de contas']].map(([v, r]) => <TabsTrigger key={v} value={v} className={`min-h-10 flex-none px-3 md:min-h-8 max-md:flex-1 max-md:px-1 max-md:text-[13px] ${v === 'acerto' ? 'max-md:hidden' : ''}`}>{r}</TabsTrigger>)}
+                {[['roteiro', 'Roteiro'], ['orcamento', 'Orçamento'], ['checklist', 'Checklist'], ['gastos', 'Gastos'], ['acerto', 'Acerto de contas']].map(([v, r]) => <TabsTrigger key={v} value={v} className={`min-h-10 flex-none px-3 md:min-h-8 max-md:flex-1 max-md:px-1 max-md:text-xs ${v === 'acerto' ? 'max-md:hidden' : ''}`}>{r}</TabsTrigger>)}
               </TabsList>
 
               <TabsContent value="gastos">
@@ -63,7 +63,7 @@ export function ViagemPage() {
                   <ul className="grid gap-2">
                     {gastos.map((g) => (
                       <li key={g.id}>
-                        <button type="button" onClick={() => setGastoEdit(g)} aria-label={`Editar gasto: ${g.description || labels.category[g.category]}`} className="flex min-h-14 w-full items-center gap-3 rounded-lg border bg-card px-4 py-2 text-left transition-colors hover:bg-accent/50">
+                        <button type="button" onClick={() => setGastoEdit(g)} aria-label={`Editar gasto: ${g.description || labels.category[g.category]}`} className="flex min-h-14 w-full items-center gap-3 rounded-lg ring-1 ring-border bg-card px-4 py-2 text-left transition-colors hover:bg-accent/50">
                           <div className="min-w-0 flex-1">
                             <p className="truncate font-medium">{g.description || labels.category[g.category]}</p>
                             <p className="text-sm text-muted-foreground">{g.description && `${labels.category[g.category]} · `}{formatarData(g.spent_on)} · {pessoas[g.paid_by]} pagou{g.share_hugo !== 50 && ` · ${pessoas.hugo} ${g.share_hugo}%`}</p>
@@ -79,7 +79,7 @@ export function ViagemPage() {
                   </ul>
                 )}
                 {!desktop && (
-                  <Link to="/acerto" className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2 text-sm">
+                  <Link to="/acerto" className="mt-3 flex min-h-12 items-center justify-between gap-3 rounded-xl ring-1 ring-border bg-card px-4 py-2 text-sm">
                     <span>Acerto desta viagem: <strong className="font-semibold">{saldo ? `${pessoas[saldo.devedor]} deve ${formatarMoeda(saldo.valor)} a ${pessoas[saldo.credor]}` : 'em dia'}</strong></span>
                     <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   </Link>
@@ -103,7 +103,7 @@ export function ViagemPage() {
                     <CardHeader><CardTitle className="text-base">Acertos já pagos</CardTitle></CardHeader>
                     <CardContent className="grid divide-y text-sm">
                       {acertos.map((a) => (
-                        <div key={a.id} className="flex items-center justify-between gap-2 py-1.5">
+                        <div key={a.id} className="flex items-center justify-between gap-2 py-2">
                           <span>{formatarData(a.paid_on)} · {pessoas[a.from_person]} pagou {formatarMoeda(a.amount)} a {pessoas[a.to_person]}</span>
                           <ConfirmDelete titulo="Desfazer este acerto?" descricao="O saldo volta a considerar este valor como devido." aoConfirmar={() => settlements.remove(a.id)}>
                             <IconButton label="Desfazer acerto"><Trash2 aria-hidden /></IconButton>

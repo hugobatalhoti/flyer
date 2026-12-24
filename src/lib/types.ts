@@ -72,6 +72,7 @@ export type Goal = Row & {
   trip_id: string | null
   destination_id: string | null
   status: GoalStatus
+  sort_order?: number | null // ordem escolhida pelo casal ao arrastar; vazio = no fim, pela criação
   scope: 'casal' // a meta é sempre do casal: o valor-alvo é o total para os dois
   base_amount: number | null // "antes da viagem": parte do valor-alvo vinda do orçamento escolhido
   planned_costs: CustosPrevistos // estimativas na viagem (valores do casal; alimentação e transporte são por dia)

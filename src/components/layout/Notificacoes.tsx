@@ -41,10 +41,10 @@ function Conteudo({ n }: { n: Notification }) {
         <span className={cn('min-w-0 truncate', n.read_at ? 'font-medium' : 'font-semibold')} title={n.title}>{n.title}</span>
         {!n.read_at && <><span aria-hidden className="size-2 shrink-0 rounded-full bg-foreground" /><span className="sr-only"> (não lida)</span></>}
       </span>
-      {n.message && <span className="mt-0.5 block leading-5 text-pretty text-muted-foreground">{n.message}</span>}
-      <span className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+      {n.message && <span className="mt-1 block leading-5 text-pretty text-muted-foreground">{n.message}</span>}
+      <span className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
         {tempoRelativo(n.created_at)}
-        {acao && <span className="inline-flex items-center font-medium text-foreground">{acao}<ChevronRight className="size-3.5" aria-hidden /></span>}
+        {acao && <span className="inline-flex items-center font-medium text-foreground">{acao}<ChevronRight className="size-4" aria-hidden /></span>}
       </span>
     </span>
   )
@@ -74,7 +74,7 @@ function useAvisos() {
 }
 type Avisos = ReturnType<typeof useAvisos>
 
-const Contador = ({ n }: { n: number }) => n > 0 ? <span aria-hidden className="pointer-events-none absolute -top-0.5 -right-0.5 grid min-w-4 place-items-center rounded-full bg-foreground px-1 text-[10px] leading-4 font-semibold text-background tabular-nums">{n > 9 ? '9+' : n}</span> : null
+const Contador = ({ n }: { n: number }) => n > 0 ? <span aria-hidden className="pointer-events-none absolute top-0 right-0 grid min-w-4 place-items-center rounded-full bg-foreground px-1 text-xs leading-4 font-semibold text-background tabular-nums">{n > 9 ? '9+' : n}</span> : null
 const rotuloSino = (n: number) => (n ? `Notificações (${n} não lidas)` : 'Notificações')
 
 /** Sino: no desktop, painel flutuante; no celular, tela cheia com cartões. */
@@ -117,9 +117,9 @@ function TelaDoCelular({ minhas, naoLidas, lida, marcarTodas, navegar }: Avisos)
               <h3 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{g.rotulo}</h3>
               <ul className="grid gap-2">
                 {g.itens.map((n) => (
-                  <li key={n.id} className={cn('flex items-start rounded-2xl border bg-card', !n.read_at && 'border-foreground/20')}>
+                  <li key={n.id} className={cn('flex items-start rounded-2xl ring-1 ring-border bg-card', !n.read_at && 'border-foreground/20')}>
                     <button type="button" onClick={() => abrir(n)} className="flex min-w-0 flex-1 items-start gap-3 rounded-2xl p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"><Simbolo n={n} /><Conteudo n={n} /></button>
-                    {!n.read_at && <IconButton label="Marcar como lida" className="mt-1.5 mr-1.5 -ml-3 size-11 shrink-0 text-muted-foreground" onClick={() => lida(n)}><Check aria-hidden /></IconButton>}
+                    {!n.read_at && <IconButton label="Marcar como lida" className="mt-2 mr-2 -ml-3 size-11 shrink-0 text-muted-foreground" onClick={() => lida(n)}><Check aria-hidden /></IconButton>}
                   </li>
                 ))}
               </ul>
@@ -170,7 +170,7 @@ function PainelDesktop({ minhas, naoLidas, lida, marcarTodas, navegar }: Avisos)
                   {g.itens.map((n) => (
                     <li key={n.id} className="group/aviso relative">
                       <button type="button" onClick={() => abrir(n)} className="flex w-full cursor-pointer items-start gap-3 px-4 py-3 pr-12 text-left outline-none hover:bg-accent focus-visible:bg-accent"><Simbolo n={n} /><Conteudo n={n} /></button>
-                      <span className="absolute top-2 right-2 flex gap-0.5 opacity-0 transition-opacity group-focus-within/aviso:opacity-100 group-hover/aviso:opacity-100">
+                      <span className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity group-focus-within/aviso:opacity-100 group-hover/aviso:opacity-100">
                         {!n.read_at ? <IconButton label="Marcar como lida" size="icon-sm" onClick={() => lida(n)}><Check aria-hidden /></IconButton> : <IconButton label="Marcar como não lida" size="icon-sm" onClick={() => lida(n, false)}><MailOpen aria-hidden /></IconButton>}
                       </span>
                     </li>

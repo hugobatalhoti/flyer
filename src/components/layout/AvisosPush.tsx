@@ -16,12 +16,12 @@ export function AvisosPush({ className, aoResolver }: { className?: string; aoRe
     try { setEstado(await ativarNotificacoes()) } finally { setOcupado(false); aoResolver?.() }
   }
   return (
-    <div className={`grid gap-3 rounded-xl border bg-card p-4 ${className ?? ''}`}>
+    <div className={`grid gap-3 rounded-xl ring-1 ring-border bg-card p-4 ${className ?? ''}`}>
       <div className="flex items-start gap-3">
-        {estado === 'instalar' ? <Share className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden /> : <BellRing className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />}
+        {estado === 'instalar' ? <Share className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden /> : <BellRing className="mt-1 size-5 shrink-0 text-muted-foreground" aria-hidden />}
         <div className="min-w-0">
           <p className="text-sm font-medium">Receber avisos neste aparelho</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             {estado === 'instalar' && 'No iPhone, instale o app primeiro: toque em Compartilhar e depois em Adicionar à Tela de Início. Depois, abra o Flyer pelo ícone e volte aqui.'}
             {estado === 'pedir' && 'Saiba na hora quando o outro registrar um gasto, uma viagem ou uma recordação.'}
             {estado === 'negado' && 'Os avisos estão bloqueados. Libere nas configurações do aparelho (Notificações > Flyer) e abra o app de novo.'}

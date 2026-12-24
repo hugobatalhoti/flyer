@@ -56,7 +56,7 @@ export function MapaPage() {
   /** Números, viagens por país e detalhes do país escolhido (painel flutuante no desktop, gaveta no celular). */
   const conteudoLista = (
     <div className="grid gap-4 pb-4">
-      <dl className="grid grid-cols-3 divide-x rounded-lg border">
+      <dl className="grid grid-cols-3 divide-x rounded-lg ring-1 ring-border">
         {[['Países', r.paises], ['Lugares', lugaresVisitados], ['Na lista', naLista]].map(([rot, val]) => (
           <div key={rot} className="min-w-0 px-3 py-2">
             <dt className="truncate text-xs text-muted-foreground">{rot}</dt>
@@ -113,7 +113,7 @@ export function MapaPage() {
 
           {desktop ? (
             <>
-              <aside aria-label="Resumo e viagens por país" className="absolute top-3 left-3 flex max-h-[calc(100%-1.5rem)] w-80 flex-col gap-3 overflow-y-auto rounded-xl border bg-card/95 p-3 shadow-sm backdrop-blur">
+              <aside aria-label="Resumo e viagens por país" className="absolute top-3 left-3 flex max-h-[calc(100%-1.5rem)] w-80 flex-col gap-3 overflow-y-auto rounded-xl ring-1 ring-border bg-card/95 p-3 shadow-sm backdrop-blur">
                 {filtroAno}
                 {conteudoLista}
               </aside>

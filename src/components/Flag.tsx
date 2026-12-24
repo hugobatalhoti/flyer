@@ -13,7 +13,7 @@ export function Flag({ code, className = 'h-4 w-6' }: { code: string; className?
     void carregar().then((m) => vivo && setSvg(m[code.toUpperCase()]))
     return () => { vivo = false }
   }, [code])
-  return <span aria-hidden className={`inline-block shrink-0 overflow-hidden rounded-[2px] border border-border bg-muted [&>svg]:size-full ${className}`} dangerouslySetInnerHTML={{ __html: svg ?? '' }} />
+  return <span aria-hidden className={`inline-block shrink-0 overflow-hidden rounded-xs ring-1 ring-border bg-muted [&>svg]:size-full ${className}`} dangerouslySetInnerHTML={{ __html: svg ?? '' }} />
 }
 
 

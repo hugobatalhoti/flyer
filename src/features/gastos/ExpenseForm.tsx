@@ -176,7 +176,7 @@ function Formulario({ tripId, gasto, aoFechar, mobile }: Props & { aoFechar: () 
                 <FormControl><Input type="file" accept="image/*" capture="environment" onChange={(e) => setArquivo(e.target.files?.[0] ?? null)} /></FormControl>
                 {gasto?.receipt_path && <IconButton label="Ver comprovante atual" variant="outline" onClick={verComprovante}><Eye aria-hidden /></IconButton>}
               </div>
-              <FormDescription className="flex items-start gap-1.5"><Paperclip className="size-3.5" aria-hidden />Opcional. Fica guardada com segurança e sobe quando houver internet.</FormDescription>
+              <FormDescription className="flex items-start gap-2"><Paperclip className="size-4" aria-hidden />Opcional. Fica guardada com segurança e sobe quando houver internet.</FormDescription>
             </FormItem>
             </div>
           </CollapsibleContent>

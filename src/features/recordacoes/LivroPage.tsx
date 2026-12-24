@@ -59,11 +59,11 @@ export function LivroPage() {
         <header className="grid justify-items-center gap-5 text-center md:gap-6">
           <div className="w-44 md:w-56"><CapaDoLivro titulo={livro.title} subtitulo={livro.subtitle} cor={livro.color} fonte={livro.cover_font} foto={livro.cover_url} miniatura={daCapa ? miniaturaDe(daCapa) : null} /></div>
           <div className="grid max-w-xl justify-items-center gap-2">
-            <h2 className="text-3xl leading-tight font-semibold tracking-tight text-balance md:text-4xl" style={{ fontFamily: fonte.familia }}>{livro.title}</h2>
+            <h2 className="text-3xl font-semibold tracking-tight text-balance md:text-4xl" style={{ fontFamily: fonte.familia }}>{livro.title}</h2>
             {livro.subtitle && <p className="text-base text-muted-foreground">{livro.subtitle}</p>}
             <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
               {quando && <span className="whitespace-nowrap">{quando}</span>}
-              {viagem && <><span aria-hidden>·</span><span className="flex items-center gap-1.5"><Flag code={viagem.country_code} />{rotuloDaViagem(viagem, destinations.all())}, {nomePais(viagem.country_code)}</span></>}
+              {viagem && <><span aria-hidden>·</span><span className="flex items-center gap-2"><Flag code={viagem.country_code} />{rotuloDaViagem(viagem, destinations.all())}, {nomePais(viagem.country_code)}</span></>}
             </p>
           </div>
         </header>
@@ -115,8 +115,8 @@ export function LivroPage() {
           <section aria-labelledby="titulo-viagem" className="mt-12 border-t pt-8 md:mt-16 md:pt-10">
             <h2 id="titulo-viagem" className="mb-4 text-sm font-medium text-muted-foreground">A viagem</h2>
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
-              <div><dt className="text-muted-foreground">Quando</dt><dd className="mt-0.5 font-medium whitespace-nowrap">{periodoCompacto(viagem.start_date, viagem.end_date)}</dd></div>
-              {gastosDaViagem.length > 0 && <div><dt className="text-muted-foreground">Gastaram, os dois juntos</dt><dd className="mt-0.5 text-lg font-semibold whitespace-nowrap tabular-nums"><AnimatedNumber valor={total} /></dd></div>}
+              <div><dt className="text-muted-foreground">Quando</dt><dd className="mt-1 font-medium whitespace-nowrap">{periodoCompacto(viagem.start_date, viagem.end_date)}</dd></div>
+              {gastosDaViagem.length > 0 && <div><dt className="text-muted-foreground">Gastaram, os dois juntos</dt><dd className="mt-1 text-lg font-semibold whitespace-nowrap tabular-nums"><AnimatedNumber valor={total} /></dd></div>}
             </dl>
             <Button variant="outline" className="mt-5 h-11" asChild><Link to={`/viagens/${viagem.id}`}>Ver a viagem</Link></Button>
           </section>

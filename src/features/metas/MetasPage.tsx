@@ -6,9 +6,11 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { goals } from '@/lib/data/store'
+import { ordenarMetas } from '@/lib/goals'
 import type { GoalStatus } from '@/lib/types'
 import { GoalCard } from './GoalCard'
 import { GoalFormDialog } from './GoalForm'
+import { MetasArrastaveis } from './MetasArrastaveis'
 
 const abas: { valor: GoalStatus; rotulo: string }[] = [{ valor: 'ativa', rotulo: 'Ativas' }, { valor: 'concluida', rotulo: 'Concluídas' }, { valor: 'arquivada', rotulo: 'Arquivadas' }]
 
@@ -25,13 +27,13 @@ export function MetasPage() {
         ) : (
           <Tabs defaultValue="ativa">
             <TabsList className="mb-4 grid w-full grid-cols-3 sm:inline-flex sm:w-fit">
-              {abas.map((a) => <TabsTrigger key={a.valor} value={a.valor} className="max-sm:px-2">{a.rotulo}<Badge variant="secondary" className="ml-1.5 max-sm:hidden">{todas.filter((m) => m.status === a.valor).length}</Badge></TabsTrigger>)}
+              {abas.map((a) => <TabsTrigger key={a.valor} value={a.valor} className="max-sm:px-2">{a.rotulo}<Badge variant="secondary" className="ml-2 max-sm:hidden">{todas.filter((m) => m.status === a.valor).length}</Badge></TabsTrigger>)}
             </TabsList>
             {abas.map((a) => {
-              const lista = todas.filter((m) => m.status === a.valor)
+              const lista = ordenarMetas(todas).filter((m) => m.status === a.valor)
               return (
                 <TabsContent key={a.valor} value={a.valor}>
-                  {lista.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Nada por aqui.</p> : <div className="grid gap-4 md:grid-cols-2">{lista.map((m) => <GoalCard key={m.id} meta={m} />)}</div>}
+                  {lista.length === 0 ? <p className="py-6 text-sm text-muted-foreground">Nada por aqui.</p> : <MetasArrastaveis metas={lista} className="grid gap-4 md:grid-cols-2">{(m, alca) => <GoalCard meta={m} alca={alca} />}</MetasArrastaveis>}
                 </TabsContent>
               )
             })}

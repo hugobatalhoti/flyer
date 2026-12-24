@@ -13,7 +13,7 @@ export function Segmentado<T extends string>({ valor, aoMudar, opcoes, rotulo, c
     <Tabs value={valor} onValueChange={(v) => aoMudar(v as T)} className={className}>
       <TabsList aria-label={rotulo} className="grid w-full select-none gap-1" style={{ gridTemplateColumns: `repeat(${opcoes.length}, minmax(0, 1fr))` }}>
         {opcoes.map((o) => (
-          <TabsTrigger key={o.valor} value={o.valor} className={cn('min-h-10 gap-1.5 px-2 md:min-h-8 md:px-3')}>{o.icone}<span className={o.soIcone ? 'sr-only' : 'whitespace-nowrap'}>{o.rotulo}</span></TabsTrigger>
+          <TabsTrigger key={o.valor} value={o.valor} className={cn('min-h-10 gap-2 px-2 md:min-h-8 md:px-3')}>{o.icone}<span className={o.soIcone ? 'sr-only' : 'whitespace-nowrap'}>{o.rotulo}</span></TabsTrigger>
         ))}
       </TabsList>
     </Tabs>
@@ -25,7 +25,7 @@ export function BotaoSegmentado({ rotulo, icone, onClick, className }: { rotulo:
   return (
     <Tabs value="" className={className}>
       <TabsList>
-        <TabsTrigger value="acao" onClick={onClick} className="min-h-10 gap-1.5 px-3 md:min-h-8">{icone}<span className="whitespace-nowrap">{rotulo}</span></TabsTrigger>
+        <TabsTrigger value="acao" onClick={onClick} className="min-h-10 gap-2 px-3 md:min-h-8">{icone}<span className="whitespace-nowrap">{rotulo}</span></TabsTrigger>
       </TabsList>
     </Tabs>
   )

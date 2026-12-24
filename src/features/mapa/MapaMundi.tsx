@@ -189,10 +189,10 @@ export function MapaMundi({ lugares, destaque, selecionado, aoDestacar, aoSeleci
         <IconButton label="Afastar" variant="outline" className="size-11 bg-card shadow-sm md:size-9" onClick={() => aproximar(1 / 1.6)}><Minus aria-hidden /></IconButton>
         <IconButton label="Restaurar visão geral" variant="outline" className="size-11 bg-card shadow-sm md:size-9" onClick={() => (aoSelecionar(null), restaurar())}><RotateCcw aria-hidden /></IconButton>
       </div>
-      <p className="pointer-events-none absolute bottom-1.5 left-3 flex items-center gap-1.5 rounded bg-map-ocean/80 px-1.5 text-xs text-muted-foreground">
-        <span className="inline-block size-2.5 rounded-full border-2 border-marker-outline bg-marker" aria-hidden />Lugar visitado
+      <p className="pointer-events-none absolute bottom-2 left-3 flex items-center gap-2 rounded bg-map-ocean/80 px-2 text-xs text-muted-foreground">
+        <span className="inline-block size-3 rounded-full border-2 border-marker-outline bg-marker" aria-hidden />Lugar visitado
       </p>
-      <p className="pointer-events-none absolute right-3 bottom-1.5 rounded bg-map-ocean/80 px-1.5 text-xs text-muted-foreground">Cartografia: Natural Earth</p>
+      <p className="pointer-events-none absolute right-3 bottom-2 rounded bg-map-ocean/80 px-2 text-xs text-muted-foreground">Cartografia: Natural Earth</p>
     </div>
   )
 }

@@ -78,3 +78,11 @@ export function segmentosDaMeta(aportes: GoalContribution[], alvo: number) {
   const escala = alvo > 0 && total > alvo ? alvo / total : 1
   return (['hugo', 'cecilia'] as const).map((person) => ({ person, valor: por[person], pct: alvo > 0 ? Math.min(100, (por[person] / alvo) * 100 * escala) : 0 }))
 }
+
+/** Ordem escolhida pelo casal; as sem ordem vão para o fim, na ordem em que foram criadas. */
+export const ordenarMetas = (metas: Goal[]) => [...metas].sort((a, b) => (a.sort_order ?? Infinity) - (b.sort_order ?? Infinity) || a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id))
+/** `ids`: as metas da tela, na ordem nova. As que não estão na tela ficam onde estavam. Devolve só o que mudou. */
+export function novaOrdem(todas: Goal[], ids: string[]): { id: string; sort_order: number }[] {
+  const fila = [...ids]
+  return ordenarMetas(todas).map((m) => (ids.includes(m.id) ? fila.shift()! : m.id)).map((id, i) => ({ id, sort_order: i })).filter((x) => todas.find((m) => m.id === x.id)!.sort_order !== x.sort_order)
+}

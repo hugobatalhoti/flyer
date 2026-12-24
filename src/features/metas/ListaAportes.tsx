@@ -25,10 +25,10 @@ export function ListaAportes({ meta, aportes }: { meta: Goal; aportes: GoalContr
           const x = plano?.pessoas[p]
           return (
             <div key={p} className="grid content-start gap-3 rounded-lg bg-muted p-4">
-              <dt className="flex min-w-0 items-center gap-2 font-medium"><PessoaAvatar person={p} className="size-7 shrink-0 bg-background text-[10px]" /><span className="truncate">{pessoas[p]}</span></dt>
+              <dt className="flex min-w-0 items-center gap-2 font-medium"><PessoaAvatar person={p} className="size-7 shrink-0 bg-background text-xs" /><span className="truncate">{pessoas[p]}</span></dt>
               <dd>
                 <p className="text-lg font-semibold"><AnimatedNumber valor={por[p]} /></p>
-                <p className="mt-0.5 text-muted-foreground tabular-nums">{x ? (x.falta > 0 ? `Faltam ${formatarMoeda(x.falta)}` : 'Parte completa') : 'Já guardado'}</p>
+                <p className="mt-1 text-muted-foreground tabular-nums">{x ? (x.falta > 0 ? `Faltam ${formatarMoeda(x.falta)}` : 'Parte completa') : 'Já guardado'}</p>
               </dd>
             </div>
           )
@@ -40,7 +40,7 @@ export function ListaAportes({ meta, aportes }: { meta: Goal; aportes: GoalContr
           <ul className="divide-y text-sm">
             {aportes.map((a) => (
               <li key={a.id} className="flex items-center gap-3 py-3">
-                <PessoaAvatar person={a.person} className="size-8 shrink-0 text-[11px]" />
+                <PessoaAvatar person={a.person} className="size-8 shrink-0 text-xs" />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{pessoas[a.person]}</p>
                   <p className="break-words text-muted-foreground">{formatarData(a.contributed_on)}{a.note && `, ${a.note}`}</p>

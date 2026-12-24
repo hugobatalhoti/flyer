@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { esperadoAteHoje, guardadoPorPessoa, segmentosDaMeta, totalDaMetaDoCasal, mesesRestantes, percentual, progressoQuantidade, situacaoFinanceira, situacaoQuantidade, totalGuardado, valorMensalNecessario } from './goals'
+import { esperadoAteHoje, guardadoPorPessoa, segmentosDaMeta, totalDaMetaDoCasal, mesesRestantes, percentual, progressoQuantidade, situacaoFinanceira, situacaoQuantidade, totalGuardado, valorMensalNecessario, novaOrdem, ordenarMetas } from './goals'
 import type { Goal, GoalContribution, Trip } from './types'
 
 const meta = (p: Partial<Goal>): Goal => ({
@@ -70,5 +70,20 @@ describe('meta do casal', () => {
     const ap = (person: 'hugo' | 'cecilia', amount: number): GoalContribution => ({ id: person, created_at: '', updated_at: '', goal_id: 'm', amount, contributed_on: '2027-01-02', person, note: '' })
     const s = segmentosDaMeta([ap('hugo', 3000), ap('cecilia', 1000)], 2000)
     expect(s[0].pct + s[1].pct).toBeCloseTo(100)
+  })
+})
+
+describe('ordem das metas', () => {
+  const g = (id: string, sort_order?: number) => ({ id, sort_order, created_at: id }) as Goal
+  const ids = (l: Goal[]) => l.map((x) => x.id).join('')
+  const aplicar = (l: Goal[], nova: string) => { const m = novaOrdem(l, [...nova]); return ids(ordenarMetas(l.map((x) => ({ ...x, ...m.find((y) => y.id === x.id) })))) }
+  it('sem ordem escolhida, vale a criação; meta nova vai para o fim', () => {
+    expect(ids(ordenarMetas([g('b'), g('a')]))).toBe('ab')
+    expect(ids(ordenarMetas([g('a'), g('c', 0), g('b', 1)]))).toBe('cba')
+  })
+  it('arrastar muda só as que estão na tela', () => {
+    expect(aplicar([g('a'), g('b'), g('c')], 'cab')).toBe('cab')
+    expect(aplicar([g('a'), g('b'), g('c'), g('d')], 'da')).toBe('dbca')
+    expect(novaOrdem([g('a', 0), g('b', 1), g('c', 2)], ['b', 'a'])).toEqual([{ id: 'b', sort_order: 0 }, { id: 'a', sort_order: 1 }])
   })
 })

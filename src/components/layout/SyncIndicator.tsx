@@ -10,8 +10,8 @@ export function SyncIndicator() {
   const Icone = !online ? CloudOff : sincronizando ? Loader2 : RefreshCw
   const texto = !online ? (pendentes ? `Offline · ${pendentes} pendente${pendentes > 1 ? 's' : ''}` : 'Offline') : sincronizando ? 'Sincronizando…' : `${pendentes} pendente${pendentes > 1 ? 's' : ''}`
   return (
-    <Badge variant="outline" role="status" className="gap-1.5">
-      <Icone className={`size-3.5 ${sincronizando ? 'animate-spin' : ''}`} aria-hidden />
+    <Badge variant="outline" role="status" className="gap-2">
+      <Icone className={`size-4 ${sincronizando ? 'animate-spin' : ''}`} aria-hidden />
       <span className="max-sm:sr-only">{texto}</span>
     </Badge>
   )

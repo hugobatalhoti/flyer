@@ -18,7 +18,7 @@ const nota = (n: number | null) => (n == null ? 'Sem nota' : `${String(n).replac
 const cinza = '[&_[data-slot=progress-indicator]]:!bg-muted-foreground'
 
 /** Barra fina proporcional ao maior valor da linha: cinza, e na cor da marca só para o melhor. */
-const Barra = ({ pct, melhor, rotulo }: { pct: number; melhor: boolean; rotulo: string }) => <Progress value={pct} aria-label={rotulo} className={`mt-1.5 ml-auto w-full ${melhor ? '' : cinza}`} />
+const Barra = ({ pct, melhor, rotulo }: { pct: number; melhor: boolean; rotulo: string }) => <Progress value={pct} aria-label={rotulo} className={`mt-2 ml-auto w-full ${melhor ? '' : cinza}`} />
 
 export function ComparacaoOrcamentos({ orcamentos, categoria, viagem, aoVoltar }: { orcamentos: Budget[]; categoria: BudgetCategory; viagem: Trip; aoVoltar: () => void }) {
   const c = compararCategoria(orcamentos)
@@ -68,9 +68,9 @@ export function ComparacaoOrcamentos({ orcamentos, categoria, viagem, aoVoltar }
                     <TableCell key={o.id} className="text-right whitespace-normal">
                       {itens.length === 0 ? <span className="text-muted-foreground">Nenhum</span> : (
                         <Tooltip>
-                          <TooltipTrigger asChild><button type="button" className="inline-flex items-center gap-1 rounded-sm underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">{formatarMoeda(ad)}<Info className="size-3.5 text-muted-foreground" aria-hidden /><span className="sr-only">Ver os {itens.length} itens de {o.name}</span></button></TooltipTrigger>
+                          <TooltipTrigger asChild><button type="button" className="inline-flex items-center gap-1 rounded-sm underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/50">{formatarMoeda(ad)}<Info className="size-4 text-muted-foreground" aria-hidden /><span className="sr-only">Ver os {itens.length} itens de {o.name}</span></button></TooltipTrigger>
                           <TooltipContent className="max-w-64">
-                            <ul className="grid gap-0.5 text-left">{itens.map((e) => <li key={e.id} className="flex justify-between gap-3"><span>{e.name}{e.per_person ? ' (por pessoa)' : ''}</span><span>{formatarMoeda(e.amount * (o.currency === 'BRL' ? 1 : o.exchange_rate) * (e.per_person ? 2 : 1))}</span></li>)}</ul>
+                            <ul className="grid gap-1 text-left">{itens.map((e) => <li key={e.id} className="flex justify-between gap-3"><span>{e.name}{e.per_person ? ' (por pessoa)' : ''}</span><span>{formatarMoeda(e.amount * (o.currency === 'BRL' ? 1 : o.exchange_rate) * (e.per_person ? 2 : 1))}</span></li>)}</ul>
                           </TooltipContent>
                         </Tooltip>
                       )}
@@ -85,7 +85,7 @@ export function ComparacaoOrcamentos({ orcamentos, categoria, viagem, aoVoltar }
                   return (
                     <TableCell key={o.id} className="text-right align-top whitespace-normal">
                       <AnimatedNumber valor={total(o)} formato="moeda" className="block text-lg font-semibold" />
-                      <span className="mt-0.5 block min-h-5 text-sm text-muted-foreground">{barato ? <Badge variant="success" className="px-1.5 py-0 text-[11px]">Mais barato</Badge> : texto}</span>
+                      <span className="mt-1 block min-h-5 text-sm text-muted-foreground">{barato ? <Badge variant="success" className="px-2 py-0 text-xs">Mais barato</Badge> : texto}</span>
                       <Barra pct={proporcao(total(o), maiorTotal)} melhor={barato} rotulo={`Total de ${o.name} em relação ao mais caro`} />
                     </TableCell>
                   )
@@ -196,7 +196,7 @@ function Lista({ rotulo, listas, ids, vazio }: { rotulo: string; listas: string[
 
 const hora = (h?: string, dia?: string) => (h ? `${h}${dia === '1' ? ' (+1 dia)' : ''}` : null)
 const NaoInformado = () => <span className="text-muted-foreground">Não informado</span>
-const Melhor = ({ texto }: { texto: string }) => <span className="inline-flex items-center gap-1 text-xs font-medium"><Check className="size-3.5" aria-hidden />{texto}</span>
+const Melhor = ({ texto }: { texto: string }) => <span className="inline-flex items-center gap-1 text-xs font-medium"><Check className="size-4" aria-hidden />{texto}</span>
 
 function LinhaHora({ rotulo, orcs, valor, avisos }: { rotulo: string; orcs: Budget[]; valor: (o: Budget) => string | null; avisos?: (o: Budget) => Aviso[] }) {
   return (
@@ -231,7 +231,7 @@ function LinhaMedida({ rotulo, orcs, minutos, texto, melhor, rotuloMelhor }: { r
           <TableCell key={o.id} className="text-right align-top whitespace-normal">
             {v == null ? <NaoInformado /> : (
               <>
-                <span className="inline-flex items-center gap-1.5">{diferem && v === alvo && <Melhor texto={rotuloMelhor} />}{texto(v)}</span>
+                <span className="inline-flex items-center gap-2">{diferem && v === alvo && <Melhor texto={rotuloMelhor} />}{texto(v)}</span>
                 <Barra pct={proporcao(v, maior)} melhor={false} rotulo={`${rotulo} de ${o.name} em relação ao maior`} />
               </>
             )}

@@ -32,8 +32,8 @@ export function BarraInferior() {
               className={cn('group grid h-full place-items-center rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-ring', i.ativo ? 'text-foreground' : 'text-muted-foreground')}>
               <span className="grid size-11 place-items-center transition-transform duration-200 ease-out group-active:scale-90">
                 {i.icone
-                  ? <i.icone cheio={i.ativo} className={cn('size-[26px] transition-[transform,opacity] duration-200', i.ativo && 'scale-105')} />
-                  : <PessoaAvatar person={pessoa ?? 'hugo'} className={cn('size-[28px] text-[10px] transition-opacity', !i.ativo && 'opacity-70')} />}
+                  ? <i.icone cheio={i.ativo} className={cn('size-6 transition-[transform,opacity] duration-200')} />
+                  : <PessoaAvatar person={pessoa ?? 'hugo'} className={cn('size-7 text-xs transition-opacity', !i.ativo && 'opacity-70')} />}
               </span>
             </Link>
           </li>

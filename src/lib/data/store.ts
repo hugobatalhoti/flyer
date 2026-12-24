@@ -145,7 +145,7 @@ async function enfileirar(op: QueueOp) {
 }
 
 /** Colunas novas que só existem depois de rodar a migração no Supabase. Enquanto faltarem, o envio segue sem elas (nada trava). */
-const COLUNAS_NOVAS: Record<string, string[]> = { memories: ['cover_url', 'cover_path', 'cover_font'], goals: ['monthly_checks'], itinerary_items: ['cost_info'], price_watches: ['max_stops'], price_logs: ['departure_on', 'return_on'] }
+const COLUNAS_NOVAS: Record<string, string[]> = { memories: ['cover_url', 'cover_path', 'cover_font'], goals: ['monthly_checks', 'sort_order'], itinerary_items: ['cost_info'], price_watches: ['max_stops'], price_logs: ['departure_on', 'return_on'] }
 /**
  * Capas dos livros (cor da fonte, foto) que ainda não puderam ir para o servidor porque a migração das colunas não foi rodada.
  * Ficam guardadas aqui para (1) não sumirem quando o app baixa os dados do servidor e (2) serem enviadas assim que as colunas existirem.
@@ -170,13 +170,26 @@ function mesclarCapas(rows: Row[]): { rows: Row[]; reenviar: [string, CapaPenden
   return { rows, reenviar }
 }
 
+/** Envia sem as colunas que faltam no servidor, uma recusa por vez. */
+async function enviarSem(cli: NonNullable<typeof supabase>, tabela: string, linha: Record<string, unknown>, extras: string[]) {
+  for (;;) {
+    const r = await cli.from(tabela).upsert(linha)
+    const falta = r.error && extras.find((c) => c in linha && r.error!.message.includes(`'${c}'`))
+    if (!falta) return r
+    delete linha[falta]
+  }
+}
+
 async function enviarLinha(cli: NonNullable<typeof supabase>, tabela: string, linha: Record<string, unknown>) {
   const r = await cli.from(tabela).upsert(linha)
   const extras = COLUNAS_NOVAS[tabela]
   if (r.error && extras && /column|schema cache/i.test(r.error.message)) {
     if (tabela === 'memories') guardarCapaPendente(linha)
     const sem = { ...linha }
-    for (const c of extras) delete sem[c]
+    // tira só as colunas que o servidor disse não conhecer; as outras não podem se perder
+    const citadas = extras.filter((c) => r.error!.message.includes(`'${c}'`))
+    for (const c of citadas.length ? citadas : extras) delete sem[c]
+    if (citadas.length && citadas.length < extras.length) return enviarSem(cli, tabela, sem, extras)
     return cli.from(tabela).upsert(sem)
   }
   // Aviso de um tipo que o servidor ainda não conhece (migração pendente): entra como aviso comum, em vez de travar a fila inteira

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardTitle } from '@/components/ui/card'
 import { RegistrarGasto } from '@/features/gastos/RegistrarGasto'
 import { ProgressoDaMeta, SituacaoBadge, useGoalProgress } from '@/features/metas/GoalCard'
+import { MetasArrastaveis } from '@/features/metas/MetasArrastaveis'
 import { usePeople } from '@/hooks/use-people'
 import { useAuth } from '@/lib/auth'
 import { atividadeRecente, LIMITE_ATIVIDADES } from '@/lib/atividade'
@@ -23,6 +24,7 @@ import { checklist, contributions, destinations, expenses, goals, settlements, t
 import { FatosDaViagem } from '@/features/viagens/FatosDaViagem'
 import { CapaDaMeta, CapaDaViagem } from '@/features/destinos/CapasLigadas'
 import { calcularSaldo, formatarData, formatarMoeda, hojeISO, totalGasto } from '@/lib/finance'
+import { ordenarMetas } from '@/lib/goals'
 import { diasAte } from '@/lib/notificacoes'
 import { tempoRelativo } from '@/lib/notificacoes'
 import { proximaViagem } from '@/lib/trips'
@@ -34,38 +36,45 @@ const entrada = (i: number) => ({ '--i': i }) as React.CSSProperties
 function Secao({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return <div className={`p-5 sm:p-6 ${className}`}>{children}</div>
 }
+/** Começa e termina alinhada com as informações da <Secao>, sem encostar na foto. */
+const DivisoriaAlinhada = () => <div className="px-5 sm:px-6"><Separator /></div>
 function Titulo({ icone: Icone, children }: { icone: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>; children: React.ReactNode }) {
   return <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground"><Icone className="size-4" aria-hidden />{children}</h2>
 }
 /** Dado em destaque com a legenda colada, tudo alinhado à esquerda: "96 dias para a viagem". */
 function Dado({ valor, legenda, className = '' }: { valor: React.ReactNode; legenda: string; className?: string }) {
   return (
-    <div className={`flex flex-wrap items-baseline gap-x-2.5 gap-y-0 ${className}`}>
+    <div className={`flex flex-wrap items-baseline gap-x-3 gap-y-0 ${className}`}>
       <p className="text-3xl font-semibold tracking-tight whitespace-nowrap tabular-nums">{valor}</p>
       <p className="text-sm text-muted-foreground">{legenda}</p>
     </div>
   )
 }
 
-function MetaResumo({ meta }: { meta: Goal }) {
+function MetaResumo({ meta, alca }: { meta: Goal; alca: React.ReactNode }) {
   const p = useGoalProgress(meta)
   const status = meta.status === 'concluida' ? 'concluida' : p.situacao
   return (
-    <li className="@container rounded-lg border p-3 sm:p-4" data-testid="meta-resumo">
-      {/* Foto quadrada no celular e deitada no computador: a altura é dela, não acompanha o quadro da meta */}
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 @[44rem]:grid-rows-[auto_1fr] @[44rem]:items-start @[44rem]:gap-x-5 @[44rem]:gap-y-3">
-        <CapaDaMeta meta={meta} tamanho="card" zoom={false} className="aspect-square w-24 rounded-lg @md:aspect-[3/2] @md:w-44 @[44rem]:row-span-2 @[44rem]:w-60" alt="" />
-        <div className="grid min-w-0 gap-1">
-          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"><span className="min-w-0 font-medium">{meta.title}</span><SituacaoBadge situacao={status} /></div>
-          <p className="text-sm text-muted-foreground">{meta.deadline ? `Prazo: ${formatarData(meta.deadline)}` : 'Sem prazo'}</p>
+    <Card className="@container h-full gap-0 p-2" data-testid="meta-resumo">
+      {/* Foto a 0,5rem da borda, com raio calculado. No card largo ela preenche a altura toda; no estreito, fica ao lado do título (quadrada no celular). */}
+      <div className="grid flex-1 grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-2 gap-y-3 @[44rem]:grid-rows-[auto_1fr] @[44rem]:content-stretch @[44rem]:items-start">
+        <div className="relative aspect-square w-24 @md:aspect-[3/2] @md:w-44 @[44rem]:row-span-2 @[44rem]:aspect-auto @[44rem]:h-full @[44rem]:min-h-40 @[44rem]:w-64"><CapaDaMeta meta={meta} tamanho="card" zoom={false} className="absolute inset-0 rounded-dentro" alt="" /></div>
+        <div className="flex min-w-0 items-start gap-2 pl-3 @[44rem]:pt-2">
+          <div className="grid min-w-0 flex-1 gap-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><h3 className="min-w-0 font-medium">{meta.title}</h3><SituacaoBadge situacao={status} /></div>
+            <p className="text-sm text-muted-foreground">{meta.deadline ? `Prazo: ${formatarData(meta.deadline)}` : 'Sem prazo'}</p>
+          </div>
+          {alca}
         </div>
-        <div className="col-span-2 grid min-w-0 gap-3 @[44rem]:col-span-1 @[44rem]:col-start-2">
-          <p className="text-sm font-medium tabular-nums"><TextoProgresso p={p} /></p>
-          <ProgressoDaMeta meta={meta} p={p} />
-          <PlanoDoMes meta={meta} />
+        <div className="col-span-2 flex min-w-0 flex-col gap-3 self-stretch @[44rem]:col-span-1 @[44rem]:col-start-2">
+          <div className="grid gap-3 px-3 last:pb-3">
+            <p className="text-sm font-medium tabular-nums"><TextoProgresso p={p} /></p>
+            <ProgressoDaMeta meta={meta} p={p} />
+          </div>
+          <PlanoDoMes meta={meta} className="mt-auto p-3" />
         </div>
       </div>
-    </li>
+    </Card>
   )
 }
 
@@ -78,7 +87,7 @@ export function VisaoGeralPage() {
   const todasMetas = goals.useRows()
   const aportes = contributions.useRows()
   const itens = checklist.useRows()
-  const metas = todasMetas.filter((g) => g.status === 'ativa').slice(0, 4)
+  const metas = ordenarMetas(todasMetas).filter((g) => g.status === 'ativa').slice(0, 4)
   const hoje = hojeISO()
   const proxima = proximaViagem(viagens, hoje)
   const saldo = calcularSaldo(gastos, acertos)
@@ -97,15 +106,15 @@ export function VisaoGeralPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card className="entrada gap-0 overflow-hidden py-0 lg:col-span-2" style={entrada(0)}>
             {proxima ? (<div className="grid lg:grid-cols-[minmax(16rem,24rem)_minmax(0,1fr)]">
-              <div className="p-3 lg:pr-0"><CapaDaViagem viagem={proxima} tamanho="banner" prioridade zoom={false} className="h-36 w-full rounded-lg sm:h-40 lg:h-full lg:min-h-64" /></div>
+              <div className="p-2 lg:pr-0"><CapaDaViagem viagem={proxima} tamanho="banner" prioridade zoom={false} className="h-36 w-full rounded-dentro sm:h-40 lg:h-full lg:min-h-64" /></div>
               <div className="min-w-0">
               <Secao>
                 <Titulo icone={Luggage}>Próxima viagem</Titulo>
                 <div className="mt-3 flex items-center gap-3"><Flag code={proxima.country_code} className="h-6 w-8" /><div><CardTitle className="text-xl">{proxima.name}</CardTitle><p className="text-sm text-muted-foreground">{rotuloDaViagem(proxima, destinations.all())} · {nomePais(proxima.country_code)}</p></div></div>
-                <p className="mt-2 flex items-center gap-1.5 text-sm"><CalendarDays className="size-4 text-muted-foreground" aria-hidden />{formatarData(proxima.start_date)} a {formatarData(proxima.end_date)}</p>
+                <p className="mt-2 flex items-center gap-2 text-sm"><CalendarDays className="size-4 text-muted-foreground" aria-hidden />{formatarData(proxima.start_date)} a {formatarData(proxima.end_date)}</p>
                 <FatosDaViagem viagem={proxima} className="mt-3" />
               </Secao>
-              <Separator />
+              <DivisoriaAlinhada />
               <Secao>
                 <div className="grid justify-items-start gap-4 md:flex md:flex-wrap md:items-center md:gap-x-8 md:gap-y-4">
                   <Dado valor={<AnimatedNumber valor={dias > 0 ? dias : 0} formato="inteiro" />} legenda={dias === 0 ? 'começa hoje ou já começou' : dias === 1 ? 'dia para a viagem' : 'dias para a viagem'} />
@@ -121,10 +130,10 @@ export function VisaoGeralPage() {
                   </>)}
                 </div>
               </Secao>
-              <Separator />
+              <DivisoriaAlinhada />
               <Secao className="grid max-w-[30rem] gap-4 md:flex md:max-w-none md:flex-wrap md:items-center md:gap-x-8 md:gap-y-4">
-                {metaDaViagem ? (<div className="grid gap-1.5 md:w-[26rem] md:shrink-0">
-                  <p className="text-sm text-muted-foreground"><TextoProgresso p={progMeta} />{metaDaViagem.status === 'ativa' && progMeta.situacao === 'atrasada' && <span className="ml-2 inline-flex items-center gap-1 font-medium text-warning"><Clock className="size-3.5" aria-hidden />Atrasada</span>}</p>
+                {metaDaViagem ? (<div className="grid gap-2 md:w-[26rem] md:shrink-0">
+                  <p className="text-sm text-muted-foreground"><TextoProgresso p={progMeta} />{metaDaViagem.status === 'ativa' && progMeta.situacao === 'atrasada' && <span className="ml-2 inline-flex items-center gap-1 font-medium text-warning"><Clock className="size-4" aria-hidden />Atrasada</span>}</p>
                   <ProgressoDaMeta meta={metaDaViagem} p={progMeta} />
                 </div>) : <p className="text-sm text-muted-foreground">Defina uma meta para acompanhar quanto já foi guardado.</p>}
                 <div><Button variant="outline" asChild><Link to={`/viagens/${proxima.id}`}>Abrir viagem<ArrowRight aria-hidden /></Link></Button></div>
@@ -138,16 +147,11 @@ export function VisaoGeralPage() {
             )}
           </Card>
 
-          <Card className="entrada gap-0 py-0 lg:col-span-2" style={entrada(1)}>
-            <Secao><Titulo icone={Target}>Metas ativas</Titulo></Secao>
-            <Separator />
-            <Secao className="flex-1">
-              {metas.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma meta ativa. <Link to="/metas" className="font-medium text-foreground underline underline-offset-4">Criar uma meta</Link></p>
-                : <ul className="grid gap-3 lg:grid-cols-2 lg:gap-4">{metas.map((m) => <MetaResumo key={m.id} meta={m} />)}</ul>}
-            </Secao>
-            <Separator />
-            <Secao className="py-3 sm:py-3"><Button variant="ghost" asChild className="-ml-3"><Link to="/metas">Ver metas<ArrowRight aria-hidden /></Link></Button></Secao>
-          </Card>
+          <section className="entrada grid gap-3 lg:col-span-2" style={entrada(1)}>
+            <div className="flex min-h-9 items-center justify-between gap-3"><Titulo icone={Target}>Metas ativas</Titulo><Button variant="ghost" asChild className="-mr-3"><Link to="/metas">Ver metas<ArrowRight aria-hidden /></Link></Button></div>
+            {metas.length === 0 ? <Card className="py-0"><Secao><p className="text-sm text-muted-foreground">Nenhuma meta ativa. <Link to="/metas" className="font-medium text-foreground underline underline-offset-4">Criar uma meta</Link></p></Secao></Card>
+              : <MetasArrastaveis metas={metas} className="grid gap-4 lg:grid-cols-2">{(m, alca) => <MetaResumo meta={m} alca={alca} />}</MetasArrastaveis>}
+          </section>
 
           <CardRecolhivel id="visao-checklist" className="entrada" style={entrada(2)} icone={ListChecks} titulo={`Checklist${proxima ? ` · ${proxima.name}` : ''}`} resumo={proxima && itensViagem.length > 0 ? `${g.feitos} de ${g.total} itens` : undefined}>
             {!proxima || itensViagem.length === 0 ? (
@@ -162,7 +166,7 @@ export function VisaoGeralPage() {
                 <Separator />
                 <Secao>
                   <h3 className="mb-2 text-sm font-medium">Pendentes mais próximos</h3>
-                  <ul className="grid gap-2 text-sm">{pendentes.map((i) => <li key={i.id} className="flex items-center gap-2"><PessoaAvatar person={i.owner} className="size-5 text-[9px]" /><span className="truncate">{i.text}</span></li>)}</ul>
+                  <ul className="grid gap-2 text-sm">{pendentes.map((i) => <li key={i.id} className="flex items-center gap-2"><PessoaAvatar person={i.owner} className="size-5 text-xs" /><span className="truncate">{i.text}</span></li>)}</ul>
                 </Secao>
               </>)}
             </>)}
@@ -195,7 +199,7 @@ export function VisaoGeralPage() {
                             <Icone className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                             <span className="min-w-0"><span className="block truncate text-sm font-medium">{a.texto}</span><span className="block truncate text-sm text-muted-foreground">{a.detalhe}</span></span>
                           </span>
-                          <span className="flex items-center gap-2 text-sm text-muted-foreground"><PessoaAvatar person={a.pessoa} anel className="size-6 text-[9px]" /><span className="sm:w-20">{pessoas[a.pessoa]}</span></span>
+                          <span className="flex items-center gap-2 text-sm text-muted-foreground"><PessoaAvatar person={a.pessoa} anel className="size-6 text-xs" /><span className="sm:w-20">{pessoas[a.pessoa]}</span></span>
                           <span className="text-xs whitespace-nowrap text-muted-foreground sm:w-24 sm:text-right">{tempoRelativo(a.quando)}</span>
                           <span className="ml-auto text-sm font-semibold whitespace-nowrap tabular-nums sm:w-28 sm:text-right">{a.valor ?? ''}</span>
                         </Link>

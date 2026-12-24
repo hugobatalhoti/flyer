@@ -48,15 +48,15 @@ export function ViagensPage() {
                     <li key={t.id} className="relative">
                       <Link to={`/viagens/${t.id}`} className="block rounded-xl">
                         <Card className="gap-0 py-0 transition-colors hover:bg-accent/50 md:min-h-[21rem]">
-                          <CardContent className="flex gap-3 p-3 sm:gap-4 md:flex-1">
-                            <CapaDaViagem viagem={t} tamanho="card" zoom={false} className="min-h-28 w-[88px] shrink-0 self-stretch rounded-lg md:min-h-0 md:w-[42%] md:max-w-96" />
-                            <div className="flex min-w-0 flex-1 flex-col gap-3 py-0.5 md:py-3 md:pr-2">
-                              <div className="grid gap-1.5 pr-9">
+                          <CardContent className="flex gap-3 p-2 sm:gap-4 md:flex-1">
+                            <CapaDaViagem viagem={t} tamanho="card" zoom={false} className="min-h-28 w-[88px] shrink-0 self-stretch rounded-dentro md:min-h-0 md:w-[42%] md:max-w-96" />
+                            <div className="flex min-w-0 flex-1 flex-col gap-3 py-2 pr-1 md:py-4 md:pr-3">
+                              <div className="grid gap-2 pr-9">
                                 {/* Nome, país, divisor e data na mesma linha. O divisor é a borda esquerda da data e o bloco fica recortado: se a data descer, o divisor sobra fora da vista, nunca sozinho. */}
                                 <div className="overflow-hidden">
-                                  <div className="-ml-3 flex flex-wrap items-center gap-y-0.5">
+                                  <div className="-ml-3 flex flex-wrap items-center gap-y-1">
                                     <p className="min-w-0 pl-3 pr-3 text-base leading-6 font-semibold"><span className="mr-2 inline-block align-middle max-sm:hidden"><Flag code={t.country_code} className="h-4 w-6" /></span>{t.name}<span className="font-normal text-muted-foreground">, {nomePais(t.country_code)}</span></p>
-                                    <p className="flex items-center gap-1.5 border-l pl-3 text-sm leading-5 whitespace-nowrap text-muted-foreground"><CalendarDays className="size-4 shrink-0" aria-hidden />{periodoCompacto(t.start_date, t.end_date)}</p>
+                                    <p className="flex items-center gap-2 border-l pl-3 text-sm leading-5 whitespace-nowrap text-muted-foreground"><CalendarDays className="size-4 shrink-0" aria-hidden />{periodoCompacto(t.start_date, t.end_date)}</p>
                                   </div>
                                 </div>
                               </div>
@@ -73,7 +73,7 @@ export function ViagensPage() {
                           </CardContent>
                         </Card>
                       </Link>
-                      <IconButton label={`Opções de ${t.name}`} className="absolute top-2.5 right-2.5 size-9" onClick={() => setEditando(t)}><MoreHorizontal aria-hidden /></IconButton>
+                      <IconButton label={`Opções de ${t.name}`} className="absolute top-3 right-3 size-9" onClick={() => setEditando(t)}><MoreHorizontal aria-hidden /></IconButton>
                     </li>
                   )})}
                 </ul>

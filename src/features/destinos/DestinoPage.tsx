@@ -53,7 +53,7 @@ export function DestinoPage() {
           <PageHeader titulo={rotuloLugar(destino)} descricao={labels.destinationStatus[destino.status]} />
           <div className="group/destino grid gap-5 md:gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,3fr)_minmax(0,8fr)]">
           <figure ref={foto} data-destino-detalhe className="relative min-w-0 lg:min-h-[34rem]">
-            <DestinoCapa destino={destino} zoom={false} prioridade tamanho={desktop ? 'grande' : 'banner'} nomeTransicao={nomeDaCapa(destino.id)} className="h-[30dvh] w-full rounded-xl border md:h-72 lg:sticky lg:top-24 lg:h-[min(var(--altura-da-foto,34rem),calc(100dvh-7rem))] min-[82.5rem]:group-has-[[data-testid=opcao-simulacao]]/destino:h-full" />
+            <DestinoCapa destino={destino} zoom={false} prioridade tamanho={desktop ? 'grande' : 'banner'} nomeTransicao={nomeDaCapa(destino.id)} className="h-[30dvh] w-full rounded-xl ring-1 ring-border md:h-72 lg:sticky lg:top-24 lg:h-[min(var(--altura-da-foto,34rem),calc(100dvh-7rem))] min-[82.5rem]:group-has-[[data-testid=opcao-simulacao]]/destino:h-full" />
             {!desktop && <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="absolute top-2 right-2 size-11 bg-background/70 backdrop-blur" />}
           </figure>
           <div className="min-w-0">
@@ -66,8 +66,8 @@ export function DestinoPage() {
           <Tabs key={aba} defaultValue={aba} className="min-w-0">
             <div className="mb-6 flex items-center gap-2 max-md:mb-3">
             <TabsList className="max-md:w-full">
-              <TabsTrigger value="simulacao" className="min-h-11 md:min-h-0">Simulação</TabsTrigger>
-              <TabsTrigger value="passagens" className="min-h-11 md:min-h-0">Passagens{alertas.length > 0 && <Badge variant="secondary" className="ml-1.5">{alertas.length}</Badge>}</TabsTrigger>
+              <TabsTrigger value="simulacao" className="min-h-11 md:min-h-8">Simulação</TabsTrigger>
+              <TabsTrigger value="passagens" className="min-h-11 md:min-h-8">Passagens{alertas.length > 0 && <Badge variant="secondary" className="ml-2">{alertas.length}</Badge>}</TabsTrigger>
             </TabsList>
             {desktop && <MenuDestino destino={destino} aoExcluir={() => navegar('/destinos')} className="size-9" />}
             </div>

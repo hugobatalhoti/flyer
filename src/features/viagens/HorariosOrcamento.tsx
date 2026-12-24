@@ -21,13 +21,13 @@ export function HorariosOrcamento({ categoria, tipo, valor, aoMudar, viagem }: {
     aoMudar(novo as Horarios)
   }
   const hora = (campo: Campo, rotulo: string) => (
-    <div className="grid min-w-0 gap-1.5">
+    <div className="grid min-w-0 gap-2">
       <Label htmlFor={`h-${campo}`}>{rotulo}</Label>
       <Input id={`h-${campo}`} type="time" step={60} lang="pt-BR" value={(valor[campo] as string | undefined) ?? ''} onChange={(e) => definir(campo, e.target.value)} />
     </div>
   )
   const dia = (campo: 'ida_dia' | 'volta_dia') => (
-    <div className="grid min-w-0 gap-1.5">
+    <div className="grid min-w-0 gap-2">
       <Label htmlFor={`h-${campo}`}>Dia da chegada</Label>
       <Select value={valor[campo] ?? '0'} onValueChange={(v) => definir(campo, v)}>
         <SelectTrigger id={`h-${campo}`} className="w-full min-w-0"><SelectValue /></SelectTrigger>
@@ -55,7 +55,7 @@ export function HorariosOrcamento({ categoria, tipo, valor, aoMudar, viagem }: {
             <legend className="mb-2 text-sm font-medium">Volta</legend>
             <div className="grid gap-3 sm:grid-cols-3">{hora('volta_saida', 'Saída')}{hora('volta_chegada', 'Chegada')}{dia('volta_dia')}</div>
           </fieldset>
-          <div className="grid min-w-0 gap-1.5 sm:max-w-60">
+          <div className="grid min-w-0 gap-2 sm:max-w-60">
             <Label htmlFor="h-conexoes">Conexões</Label>
             <Select value={valor.conexoes ?? 'nenhum'} onValueChange={(v) => definir('conexoes', v === 'nenhum' ? '' : v)}>
               <SelectTrigger id="h-conexoes" className="w-full min-w-0"><SelectValue /></SelectTrigger>
@@ -72,7 +72,7 @@ export function HorariosOrcamento({ categoria, tipo, valor, aoMudar, viagem }: {
           {ida != null && <p>Duração da {carroProprio ? 'viagem' : 'ida'}: <strong>{formatarDuracao(ida)}</strong></p>}
           {volta != null && <p>Duração da volta: <strong>{formatarDuracao(volta)}</strong></p>}
           {noDestino != null && <p>Tempo no destino: <strong>{formatarTempoNoDestino(noDestino)}</strong></p>}
-          {avisos.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Avisos de horário">{avisos.map((a) => <li key={a.campo}><AvisoHorario aviso={a} /></li>)}</ul>}
+          {avisos.length > 0 && <ul className="flex flex-wrap gap-2" aria-label="Avisos de horário">{avisos.map((a) => <li key={a.campo}><AvisoHorario aviso={a} /></li>)}</ul>}
         </div>
       )}
     </div>
@@ -89,14 +89,14 @@ export function ResumoHorarios({ b, viagem }: { b: Pick<Budget, 'category' | 'ki
   const noDestino = passagem ? tempoNoDestino(h, viagem.start_date, viagem.end_date) : null
   const avisos = passagem ? avisosDeHorario(h) : []
   return (
-    <div className="grid gap-1.5 text-sm">
+    <div className="grid gap-2 text-sm">
       <p>{resumo}</p>
       {(ida != null || volta != null || noDestino != null) && (
         <p className="text-muted-foreground">
           {[ida != null && `ida ${formatarDuracao(ida)}`, volta != null && `volta ${formatarDuracao(volta)}`, noDestino != null && `${formatarTempoNoDestino(noDestino)} no destino`].filter(Boolean).join(' · ')}
         </p>
       )}
-      {avisos.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Avisos de horário">{avisos.map((a) => <li key={a.campo}><AvisoHorario aviso={a} /></li>)}</ul>}
+      {avisos.length > 0 && <ul className="flex flex-wrap gap-2" aria-label="Avisos de horário">{avisos.map((a) => <li key={a.campo}><AvisoHorario aviso={a} /></li>)}</ul>}
     </div>
   )
 }

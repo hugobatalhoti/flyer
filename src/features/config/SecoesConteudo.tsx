@@ -68,7 +68,7 @@ export function ContaSecao() {
             {eu?.avatar_url && <Button variant="ghost" className="h-11" onClick={() => void reenquadrar()}><Crop aria-hidden />Reenquadrar</Button>}
           </div>
         </div>
-        <div className="grid gap-1.5"><Label htmlFor="meu-nome">Seu nome</Label><Input id="meu-nome" value={nome} onChange={(e) => setNome(e.target.value)} /></div>
+        <div className="grid gap-2"><Label htmlFor="meu-nome">Seu nome</Label><Input id="meu-nome" value={nome} onChange={(e) => setNome(e.target.value)} /></div>
         <div><Button variant="secondary" className="h-11" disabled={!nome.trim() || nome.trim() === eu?.name} onClick={salvarNome}>Salvar nome</Button></div>
       </CardContent>
     </Card>
@@ -84,7 +84,7 @@ export function AparenciaSecao() {
       <CardHeader><CardTitle>Aparência</CardTitle><CardDescription>A escolha fica salva neste aparelho.</CardDescription></CardHeader>
       <CardContent className="grid gap-4">
         <OpcoesDeTema />
-        <div className="grid gap-1.5">
+        <div className="grid gap-2">
           <Label htmlFor="moeda">Moeda padrão das viagens novas</Label>
           <Select value={moeda} onValueChange={(v) => setDefaultCurrency(v as Currency)}>
             <SelectTrigger id="moeda" className="w-full"><SelectValue /></SelectTrigger>
@@ -128,11 +128,11 @@ export function DadosSecao() {
     <Card>
       <CardHeader><CardTitle>Exportar</CardTitle><CardDescription>Leve tudo para o Excel ou para o Google Planilhas.</CardDescription></CardHeader>
       <CardContent className="grid gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg ring-1 ring-border p-4">
           <div><p className="font-medium">Planilha completa (.xlsx)</p><p className="text-sm text-muted-foreground">Uma aba para cada área: destinos, viagens, gastos, acerto de contas, orçamentos, metas, aportes, checklist e roteiro.</p></div>
           <Button className="h-11" onClick={() => void exportarPlanilha()}><FileSpreadsheet aria-hidden />Exportar planilha</Button>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg ring-1 ring-border p-4">
           <div><p className="font-medium">Backup completo (.json)</p><p className="text-sm text-muted-foreground">Cópia de segurança de tudo o que está neste aparelho. Guarde em lugar seguro.</p></div>
           <Button variant="outline" className="h-11" onClick={baixarBackup}><DatabaseBackup aria-hidden />Baixar backup</Button>
         </div>

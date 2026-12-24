@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth'
 import { contributions, goals, notificarParceiro, trips } from '@/lib/data/store'
 import { formatarMoeda, hojeISO } from '@/lib/finance'
 import { nomeDoMes, PESSOAS_DO_PLANO, planoMensal, type RespostaDoMes } from '@/lib/planoMensal'
+import { cn } from '@/lib/utils'
 import type { Goal, Person } from '@/lib/types'
 
 export function usePlanoMensal(meta: Goal) {
@@ -52,17 +53,17 @@ export function PlanoDoMes({ meta, className = '' }: { meta: Goal; className?: s
   const { pessoa: eu } = useAuth()
   if (!plano || plano.falta <= 0) return null
   return (
-    <div className={`@container rounded-lg bg-muted p-4 ${className}`} data-testid="plano-do-mes">
+    <div className={cn('@container rounded-dentro bg-muted p-4', className)} data-testid="plano-do-mes">
         <ul className="grid gap-4 @[43rem]:flex @[43rem]:items-center @[43rem]:gap-0">
           {PESSOAS_DO_PLANO.map((p) => {
             const x = plano.pessoas[p], proxima = x.parcelas[0]
             const depois = proxima ? `${formatarMoeda(proxima.valor)} em ${nomeDoMes(proxima.mes)}` : x.falta > 0 ? `Faltam ${formatarMoeda(x.falta)}` : 'Parte completa'
             return (
               <li key={p} className="flex flex-wrap items-center gap-x-4 gap-y-3 border-foreground/10 not-first:border-t not-first:pt-4 @[43rem]:flex-nowrap @[43rem]:not-first:ml-6 @[43rem]:not-first:border-t-0 @[43rem]:not-first:border-l @[43rem]:not-first:pt-0 @[43rem]:not-first:pl-6" data-testid={`parte-${p}`}>
-                <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                  <PessoaAvatar person={p} className="size-8 text-[11px]" />
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <PessoaAvatar person={p} className="size-8 text-xs" />
                   <div className="min-w-0 text-sm">
-                    <p className="flex items-center gap-1.5 font-medium whitespace-nowrap">{pessoas[p]}
+                    <p className="flex items-center gap-2 font-medium whitespace-nowrap">{pessoas[p]}
                       {x.situacao === 'guardado' && <><CheckCircle2 className="size-4 text-success" aria-hidden /><span className="sr-only">Guardado</span></>}
                       {x.situacao === 'nao' && <><X className="size-4 text-muted-foreground" aria-hidden /><span className="sr-only">Não guardou</span></>}
                       {x.situacao === 'aberto' && <span className="tabular-nums">· {formatarMoeda(x.aGuardar)}</span>}</p>
@@ -75,7 +76,7 @@ export function PlanoDoMes({ meta, className = '' }: { meta: Goal; className?: s
                     <Button variant="outline" className="min-h-11 md:min-h-8" size="sm" onClick={() => responder(meta, plano.mes, p, x.aGuardar, false)}>Não guardei</Button>
                   </div>
                 ) : (
-                  <p className="flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground">
+                  <p className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
                     {p === eu && meta.monthly_checks?.[plano.mes]?.[p] && <Button variant="ghost" size="sm" className="-mr-2 min-h-11 md:min-h-8 @[43rem]:mr-0" onClick={() => desfazer(meta, plano.mes, p)}>Mudar</Button>}
                   </p>
                 )}

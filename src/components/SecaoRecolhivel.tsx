@@ -26,7 +26,7 @@ export function SecaoRecolhivel({ id, titulo, contador, padraoAberta = false, le
   }
   return (
     <Collapsible open={aberta} onOpenChange={mudar} className={cn('min-w-0', className)}>
-      <CollapsibleTrigger className="group flex min-h-9 w-full items-center justify-between gap-2 rounded-md py-1 text-left text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+      <CollapsibleTrigger className="group flex min-h-9 w-full items-center justify-between gap-2 rounded-md py-1 text-left text-sm font-medium outline-none focus-visible:ring-4 focus-visible:ring-ring/50">
         <span className="min-w-0 truncate">{titulo}{contador != null && <span className="font-normal text-muted-foreground"> ({contador})</span>}</span>
         <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden />
       </CollapsibleTrigger>

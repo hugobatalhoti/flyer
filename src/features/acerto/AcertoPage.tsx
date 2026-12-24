@@ -65,7 +65,7 @@ export function AcertoPage() {
             {porViagem.length === 0 && <p className="text-sm text-muted-foreground">Quando vocês registrarem gastos, o acerto de cada viagem aparece aqui.</p>}
             <ul className="grid gap-2">
               {porViagem.map(({ t, total, saldo: s }) => (
-                <li key={t.id} className="flex items-center gap-3 rounded-2xl border bg-card p-4">
+                <li key={t.id} className="flex items-center gap-3 rounded-2xl ring-1 ring-border bg-card p-4">
                   <Flag code={t.country_code} className="h-5 w-7 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{t.name}</p>
@@ -80,7 +80,7 @@ export function AcertoPage() {
           {historico.length > 0 && (
             <section aria-label="Pagamentos já feitos" className="grid gap-3">
               <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Pagamentos já feitos</h2>
-              <ul className="divide-y rounded-2xl border bg-card">
+              <ul className="divide-y rounded-2xl ring-1 ring-border bg-card">
                 {historico.map((a) => (
                   <li key={a.id} className="flex items-center justify-between gap-2 px-4 py-2">
                     <span className="min-w-0 text-sm">{formatarData(a.paid_on)} · {pessoas[a.from_person]} pagou {formatarMoeda(a.amount)} a {pessoas[a.to_person]}{a.trip_id ? ` · ${viagens.find((t) => t.id === a.trip_id)?.name ?? ''}` : ''}</span>
@@ -95,7 +95,7 @@ export function AcertoPage() {
         </div>
       </Carregavel>
       <ResponsiveDialog aberto={!!alvo} aoMudar={(a) => !a && setAlvo(null)} titulo="Registrar pagamento" descricao={alvo ? `${alvo.titulo}: ${pessoas[alvo.devedor]} paga a ${pessoas[alvo.credor]}.` : ''}>
-        <div className="grid gap-1.5 pt-1">
+        <div className="grid gap-2 pt-1">
           <Label htmlFor="valor-acerto">Valor pago (R$)</Label>
           <Input id="valor-acerto" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} />
         </div>

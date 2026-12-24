@@ -32,7 +32,7 @@ export function CapaDaViagem({ trip }: { trip: Trip }) {
 
   return (
     <div className="grid gap-2">
-      <span className="text-sm leading-none font-medium">Foto de capa</span>
+      <span className="text-sm leading-6 font-medium">Foto de capa</span>
       <div className="grid gap-3 sm:flex sm:items-center">
         <DestinoCapa destino={destino} tamanho="mini" zoom={false} className="h-32 w-full shrink-0 rounded-md sm:h-16 sm:w-24" alt="" />
         <div className="flex flex-wrap gap-2">

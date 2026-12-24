@@ -19,7 +19,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       offset={24}
       visibleToasts={4}
       duration={4000}
-      gap={10}
+      gap={12}
       mobileOffset={{ bottom: 96, left: 16, right: 16 }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,

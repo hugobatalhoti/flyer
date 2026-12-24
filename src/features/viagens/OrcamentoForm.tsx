@@ -189,7 +189,7 @@ function CampoChips({ titulo, campo, categoria, tipo, custom, selecionados, aoAl
   return (
     <SecaoRecolhivel id={`form-${campo}`} titulo={titulo} contador={selecionados.length} padraoAberta={padraoAberta} className="pt-1 first:pt-0">
     <div className="grid gap-2">
-      <ul className="flex flex-wrap gap-1.5">
+      <ul className="flex flex-wrap gap-2">
         {todos.map((o) => <li key={o}><Chip marcado={selecionados.includes(o)} aoMudar={(on) => aoAlternar(campo, o, on)}>{o}</Chip></li>)}
       </ul>
       <div className="flex gap-2">

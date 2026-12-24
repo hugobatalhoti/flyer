@@ -49,7 +49,7 @@ function Formulario({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar?: (m:
   }
   return (
     <form onSubmit={salvar} className="grid gap-4 pb-2">
-      <div className="grid gap-1.5">
+      <div className="grid gap-2">
         <Label htmlFor="lv-viagem">Viagem (opcional)</Label>
         <Select value={viagem} onValueChange={escolherViagem}>
           <SelectTrigger id="lv-viagem" className="w-full"><SelectValue /></SelectTrigger>
@@ -60,12 +60,12 @@ function Formulario({ aoFechar, aoCriar }: { aoFechar: () => void; aoCriar?: (m:
         </Select>
         <p className="text-sm text-muted-foreground">Ligar a uma viagem traz as datas e o resumo dos gastos para dentro do livro.</p>
       </div>
-      <div className="grid gap-1.5">
+      <div className="grid gap-2">
         <Label htmlFor="lv-titulo">Título</Label>
         <Input id="lv-titulo" value={titulo} onChange={(e) => { setTitulo(e.target.value); setErro('') }} maxLength={60} aria-invalid={!!erro} aria-describedby={erro ? 'lv-erro' : undefined} />
         {erro && <p id="lv-erro" className="text-sm text-destructive" role="alert">{erro}</p>}
       </div>
-      <div className="grid gap-1.5">
+      <div className="grid gap-2">
         <Label htmlFor="lv-sub">Subtítulo (opcional)</Label>
         <Input id="lv-sub" value={subtitulo} onChange={(e) => setSubtitulo(e.target.value)} maxLength={80} placeholder="Ex.: o fim de semana das Cataratas" />
       </div>

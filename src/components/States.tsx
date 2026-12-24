@@ -7,7 +7,7 @@ import { sincronizar, useStatus } from '@/lib/data/store'
 
 export function EmptyState({ icone: Icone, titulo, texto, acao }: { icone: LucideIcon; titulo: string; texto: string; acao?: ReactNode }) {
   return (
-    <Card className="border-dashed">
+    <Card className="border border-dashed ring-0">
       <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
         <Icone className="size-8 text-muted-foreground" aria-hidden />
         <h2 className="text-lg font-semibold">{titulo}</h2>

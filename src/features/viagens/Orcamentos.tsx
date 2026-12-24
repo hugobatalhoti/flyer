@@ -52,8 +52,8 @@ export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
       <Tabs value={categoria} onValueChange={(v) => { setCategoria(v as BudgetCategory); setComparar(false) }}>
         <TabsList aria-label="Categoria do orçamento" className="w-full justify-start overflow-x-auto [scrollbar-width:none] sm:w-fit [&::-webkit-scrollbar]:hidden">
           {categoriasOrcamento.map((c) => (
-            <TabsTrigger key={c} value={c} className="flex-none gap-1.5 sm:px-4">
-              {labels.budgetCategory[c]}<Badge variant="secondary" className="px-1.5">{todos.filter((b) => b.category === c).length}</Badge>
+            <TabsTrigger key={c} value={c} className="flex-none gap-2 sm:px-4">
+              {labels.budgetCategory[c]}<Badge variant="secondary" className="px-2">{todos.filter((b) => b.category === c).length}</Badge>
             </TabsTrigger>
           ))}
         </TabsList>
@@ -80,10 +80,10 @@ export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
                 const extras = b.extras ?? []
                 const horario = temHorarios(b.schedule)
                 const secao = (nome: string) => `orc-${b.id}-${nome}`
-                const lista = (itens: string[]) => <ul className="flex flex-wrap gap-1.5">{itens.map((t) => <li key={t} className="max-w-full"><Badge variant="secondary" className="max-w-full" title={t}><span className="truncate">{t}</span></Badge></li>)}</ul>
+                const lista = (itens: string[]) => <ul className="flex flex-wrap gap-2">{itens.map((t) => <li key={t} className="max-w-full"><Badge variant="secondary" className="max-w-full" title={t}><span className="truncate">{t}</span></Badge></li>)}</ul>
                 return (
                   <li key={b.id} className="entrada flex min-w-0" style={{ '--i': idx } as React.CSSProperties}>
-                    <Card className={cn('w-full min-w-0 gap-4', b.chosen && 'border-success')}>
+                    <Card className={cn('w-full min-w-0 gap-4', b.chosen && 'ring-success')}>
                       <CardHeader className="gap-1">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -93,7 +93,7 @@ export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
                           </div>
                           <MenuOrcamento b={b} aoEditar={() => setForm({ aberto: true, orc: b })} aoDuplicar={() => { const novo = duplicarOrcamento(b); toast.success('Orçamento duplicado.'); setForm({ aberto: true, orc: novo }) }} />
                         </div>
-                        <CardDescription className="truncate">{b.kind}{b.quality != null && <> · <span className="inline-flex translate-y-0.5 items-center gap-1"><Estrelas nota={b.quality} className="size-3.5" />{nota(b.quality)}/10</span></>}</CardDescription>
+                        <CardDescription className="truncate">{b.kind}{b.quality != null && <> · <span className="inline-flex translate-y-1 items-center gap-1"><Estrelas nota={b.quality} className="size-4" />{nota(b.quality)}/10</span></>}</CardDescription>
                       </CardHeader>
                       <CardContent className="flex min-w-0 flex-1 flex-col gap-3">
                         <div>
@@ -104,7 +104,7 @@ export function Orcamentos({ viagem }: { viagem: Trip; gasto?: number }) {
                           </dl>
                           {adic > 0 && <p className="mt-1 text-xs text-muted-foreground">inclui {formatarMoeda(adic)} em adicionais</p>}
                         </div>
-                        {horario && <p className="flex min-w-0 items-start gap-1.5 text-sm"><Clock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden /><span className="min-w-0">{resumoDeHorarios(b)}</span></p>}
+                        {horario && <p className="flex min-w-0 items-start gap-2 text-sm"><Clock className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden /><span className="min-w-0">{resumoDeHorarios(b)}</span></p>}
                         {resumoContagens(b) && <p className="text-xs text-muted-foreground">{resumoContagens(b)}</p>}
                         <div className="grid divide-y">
                           {b.includes.length > 0 && <SecaoRecolhivel lembrar id={secao('incluso')} titulo="Incluso" contador={b.includes.length}>{lista(b.includes)}</SecaoRecolhivel>}
@@ -171,7 +171,7 @@ function Detalhes({ b, aoFechar, noites, viagem }: { b?: Budget; aoFechar: () =>
   if (!b) return null
   const total = totalCasal(b)
   const adic = totalAdicionais(b)
-  const lista = (t: string, l: string[]) => l.length > 0 && <div><h4 className="mb-1.5 text-sm font-medium">{t}</h4><ul className="flex flex-wrap gap-1.5">{l.map((x) => <li key={x}><Badge variant="secondary">{x}</Badge></li>)}</ul></div>
+  const lista = (t: string, l: string[]) => l.length > 0 && <div><h4 className="mb-2 text-sm font-medium">{t}</h4><ul className="flex flex-wrap gap-2">{l.map((x) => <li key={x}><Badge variant="secondary">{x}</Badge></li>)}</ul></div>
   return (
     <ResponsiveDialog aberto aoMudar={(a) => !a && aoFechar()} titulo={b.name} descricao={`${labels.budgetCategory[b.category]} · ${b.kind}`}>
       <div className="grid gap-4 pt-1">
@@ -183,10 +183,10 @@ function Detalhes({ b, aoFechar, noites, viagem }: { b?: Budget; aoFechar: () =>
         </dl>
         {adic > 0 && <p className="-mt-2 text-xs text-muted-foreground">Total inclui {formatarMoeda(adic)} em adicionais.</p>}
         {lista('Incluso', b.includes)}{lista('Prós', b.pros)}{lista('Contras', b.cons)}
-        {(b.extras ?? []).length > 0 && <div><h4 className="mb-1.5 text-sm font-medium">Custos adicionais ({b.extras.length})</h4><ul className="grid gap-1 text-sm">{b.extras.map((e) => <li key={e.id} className="flex justify-between gap-3"><span className="min-w-0 truncate">{e.name}<span className="text-muted-foreground"> · {e.per_person ? 'por pessoa' : 'casal'}</span></span><span className="shrink-0 font-medium">{formatarMoeda(e.amount * (b.currency === 'BRL' ? 1 : b.exchange_rate) * (e.per_person ? 2 : 1))}</span></li>)}</ul></div>}
-        {temHorarios(b.schedule) && <div><h4 className="mb-1.5 text-sm font-medium">Horários</h4><ResumoHorarios b={b} viagem={viagem} /></div>}
+        {(b.extras ?? []).length > 0 && <div><h4 className="mb-2 text-sm font-medium">Custos adicionais ({b.extras.length})</h4><ul className="grid gap-1 text-sm">{b.extras.map((e) => <li key={e.id} className="flex justify-between gap-3"><span className="min-w-0 truncate">{e.name}<span className="text-muted-foreground"> · {e.per_person ? 'por pessoa' : 'casal'}</span></span><span className="shrink-0 font-medium">{formatarMoeda(e.amount * (b.currency === 'BRL' ? 1 : b.exchange_rate) * (e.per_person ? 2 : 1))}</span></li>)}</ul></div>}
+        {temHorarios(b.schedule) && <div><h4 className="mb-2 text-sm font-medium">Horários</h4><ResumoHorarios b={b} viagem={viagem} /></div>}
         {b.notes && <div><h4 className="mb-1 text-sm font-medium">Observações</h4><p className="text-sm whitespace-pre-line text-muted-foreground">{b.notes}</p></div>}
-        {b.link && <a href={b.link} target="_blank" rel="noreferrer noopener" className="inline-flex w-fit items-center gap-1.5 text-sm font-medium underline underline-offset-4">Abrir link<ExternalLink className="size-3.5" aria-hidden /></a>}
+        {b.link && <a href={b.link} target="_blank" rel="noreferrer noopener" className="inline-flex w-fit items-center gap-2 text-sm font-medium underline underline-offset-4">Abrir link<ExternalLink className="size-4" aria-hidden /></a>}
         <div className="sticky bottom-0 -mx-[var(--rd-px,0px)] border-t bg-background px-[var(--rd-px,0px)] py-3"><Button variant="outline" onClick={aoFechar}><ArrowLeft aria-hidden />Voltar aos orçamentos</Button></div>
       </div>
     </ResponsiveDialog>

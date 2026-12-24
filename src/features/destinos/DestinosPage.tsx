@@ -45,8 +45,8 @@ function useFiltrosDaSessao() {
 /** Época e orçamento aparecem sempre; sem dado, mostram "Qualquer época" e "Sem estimativa". */
 const Info = ({ d }: { d: Destination }) => (
   <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
-    <span className="flex items-center gap-1.5"><CalendarDays className="size-4" aria-hidden /><span className="sr-only">Época ideal: </span>{capitalizar(d.ideal_season) || 'Qualquer época'}</span>
-    <span className="flex items-center gap-1.5"><Wallet className="size-4" aria-hidden /><span className="sr-only">Orçamento estimado: </span>{d.estimated_budget != null ? <AnimatedNumber valor={d.estimated_budget} /> : 'Sem estimativa'}</span>
+    <span className="flex items-center gap-2"><CalendarDays className="size-4" aria-hidden /><span className="sr-only">Época ideal: </span>{capitalizar(d.ideal_season) || 'Qualquer época'}</span>
+    <span className="flex items-center gap-2"><Wallet className="size-4" aria-hidden /><span className="sr-only">Orçamento estimado: </span>{d.estimated_budget != null ? <AnimatedNumber valor={d.estimated_budget} /> : 'Sem estimativa'}</span>
   </div>
 )
 /** O link cobre o card inteiro (after:absolute) e o menu ⋯ fica por cima, sem aninhar botão dentro de link. */
@@ -60,7 +60,7 @@ function Quadro({ lista, carrossel }: { lista: Destination[]; carrossel: boolean
         <li key={d.id} className={carrossel ? 'h-full w-[86%] shrink-0 snap-center' : undefined}>
           <Card className="group/capa relative h-full gap-0 overflow-hidden py-0 transition-colors hover:bg-accent/40">
             <DestinoCapa destino={d} className={carrossel ? 'min-h-0 flex-1' : 'aspect-video'} nomeTransicao={capaVoltando() === d.id ? nomeDaCapa(d.id) : undefined} />
-            <MenuDestino destino={d} className="absolute top-2 right-2" />
+            <MenuDestino destino={d} className="absolute top-2 right-2 rounded-dentro" />
             <CardContent className={carrossel ? 'grid shrink-0 gap-3 p-4' : 'grid gap-3 p-5'}>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
@@ -82,7 +82,7 @@ function Quadro({ lista, carrossel }: { lista: Destination[]; carrossel: boolean
 function Lista({ lista }: { lista: Destination[] }) {
   const navegar = useNavigate()
   return (
-    <div className="rounded-xl border">
+    <div className="rounded-xl ring-1 ring-border">
       <Table>
         <TableHeader>
           <TableRow>

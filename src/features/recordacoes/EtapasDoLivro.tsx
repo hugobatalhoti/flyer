@@ -128,10 +128,10 @@ function TituloEData({ livro, aoFechar }: { livro: Memory; aoFechar: () => void 
   return (
     <ResponsiveDialog aberto aoMudar={(a) => !a && aoFechar()} titulo="Título e data" descricao="Os campos já vêm com os dados atuais do livro.">
       <form onSubmit={salvar} className="grid gap-4 pb-2">
-        <div className="grid gap-1.5"><Label htmlFor="e-titulo">Título</Label><Input id="e-titulo" value={titulo} maxLength={60} onChange={(e) => { setTitulo(e.target.value); setErro('') }} aria-invalid={!!erro} />{erro && <p className="text-sm text-destructive" role="alert">{erro}</p>}</div>
-        <div className="grid gap-1.5"><Label htmlFor="e-sub">Subtítulo</Label><Input id="e-sub" value={subtitulo} maxLength={80} onChange={(e) => setSubtitulo(e.target.value)} /></div>
-        <div className="grid gap-1.5"><Label htmlFor="e-data">Data</Label><Input id="e-data" type="date" value={data} onChange={(e) => setData(e.target.value)} /></div>
-        <div className="grid gap-1.5">
+        <div className="grid gap-2"><Label htmlFor="e-titulo">Título</Label><Input id="e-titulo" value={titulo} maxLength={60} onChange={(e) => { setTitulo(e.target.value); setErro('') }} aria-invalid={!!erro} />{erro && <p className="text-sm text-destructive" role="alert">{erro}</p>}</div>
+        <div className="grid gap-2"><Label htmlFor="e-sub">Subtítulo</Label><Input id="e-sub" value={subtitulo} maxLength={80} onChange={(e) => setSubtitulo(e.target.value)} /></div>
+        <div className="grid gap-2"><Label htmlFor="e-data">Data</Label><Input id="e-data" type="date" value={data} onChange={(e) => setData(e.target.value)} /></div>
+        <div className="grid gap-2">
           <Label htmlFor="e-viagem">Viagem ligada</Label>
           <Select value={viagem} onValueChange={escolher}>
             <SelectTrigger id="e-viagem" className="w-full"><SelectValue /></SelectTrigger>
@@ -228,7 +228,7 @@ function CoresECapa({ livro, aoFechar }: { livro: Memory; aoFechar: () => void }
 
         <fieldset className="grid gap-2">
           <legend className="text-sm font-medium">Cor da capa</legend>
-          <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label="Cor da capa">
+          <div className="flex flex-wrap gap-3" role="radiogroup" aria-label="Cor da capa">
             {listaCores.map((c) => (
               <button key={c} type="button" role="radio" aria-checked={cor === c} aria-label={cores[c].rotulo} onClick={() => setCor(c)}
                 className={cn('grid size-11 cursor-pointer place-items-center rounded-full border border-foreground/20 outline-none focus-visible:ring-2 focus-visible:ring-ring', cor === c && 'ring-2 ring-foreground ring-offset-2 ring-offset-background')} style={{ background: couro(c) }}>
@@ -243,7 +243,7 @@ function CoresECapa({ livro, aoFechar }: { livro: Memory; aoFechar: () => void }
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Fonte do título">
             {listaFontes.map((f) => (
               <button key={f} type="button" role="radio" aria-checked={fonte === f} onClick={() => setFonte(f)}
-                className={cn('flex min-h-14 cursor-pointer flex-col items-start justify-center rounded-xl border px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring', fonte === f ? 'border-foreground bg-accent' : 'hover:bg-accent/50')}>
+                className={cn('flex min-h-14 cursor-pointer flex-col items-start justify-center rounded-xl ring-1 ring-border px-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring', fonte === f ? 'border-foreground bg-accent' : 'hover:bg-accent/50')}>
                 <span className="w-full truncate text-xl leading-7" style={{ fontFamily: fontesDeCapa[f].familia, fontWeight: 600 }}>{livro.title}</span>
                 <span className="text-xs text-muted-foreground">{fontesDeCapa[f].rotulo}</span>
               </button>
@@ -285,7 +285,7 @@ function GerenciarFotos({ livro, aoFechar }: { livro: Memory; aoFechar: () => vo
         {fotos.length === 0 ? <p className="py-6 text-center text-sm text-muted-foreground">Nenhuma foto ainda.</p> : (
           <ul className="grid gap-2">
             {fotos.map((f, i) => (
-              <li key={f.id} className="flex items-center gap-2 rounded-xl border p-2">
+              <li key={f.id} className="flex items-center gap-2 rounded-xl ring-1 ring-border p-2">
                 <img src={miniaturaDe(f)} alt="" loading="lazy" className="size-14 shrink-0 rounded-lg object-cover" onError={(e) => { if (e.currentTarget.src !== f.url) e.currentTarget.src = f.url }} />
                 <span className="min-w-0 flex-1 truncate text-sm">{f.caption || `Foto ${i + 1}`}</span>
                 <IconButton label="Mover para cima" className="size-11" disabled={i === 0} onClick={() => moverFoto(todas, livro.id, f.id, -1)}><ArrowUp aria-hidden /></IconButton>

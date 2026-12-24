@@ -43,9 +43,9 @@ export function GastosPrevistos({ estado, aoMudar, porPessoa, dias }: { estado: 
         const id = `custo-${c.chave}`
         const valor = casal[c.chave] ?? 0
         return (
-          <li key={c.chave} className="grid min-w-0 gap-1.5">
+          <li key={c.chave} className="grid min-w-0 gap-2">
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-3">
-              <Label htmlFor={id} className="min-w-0 leading-snug font-normal">{c.rotulo}<span className="block text-xs text-muted-foreground">{c.porDia ? 'por dia do casal' : 'total'}{porPessoa ? ' · por pessoa' : ''}</span></Label>
+              <Label htmlFor={id} className="min-w-0 leading-6 font-normal">{c.rotulo}<span className="block text-xs text-muted-foreground">{c.porDia ? 'por dia do casal' : 'total'}{porPessoa ? ' · por pessoa' : ''}</span></Label>
               <Select value={l.sel} onValueChange={(v) => mudar(c.chave, { ...l, sel: v })}>
                 <SelectTrigger id={id} className="w-full min-w-0"><SelectValue /></SelectTrigger>
                 <SelectContent>

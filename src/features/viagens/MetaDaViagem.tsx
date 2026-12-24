@@ -30,7 +30,7 @@ export function MetaDaViagem({ viagem }: { viagem: Trip }) {
         <Card className="mb-4">
           <CardContent className="flex flex-wrap items-center justify-start gap-x-6 gap-y-3">
             <div className="flex items-start gap-3">
-              <Target className="mt-0.5 size-5 text-muted-foreground" aria-hidden />
+              <Target className="mt-1 size-5 text-muted-foreground" aria-hidden />
               <div>
                 <p className="font-medium">Meta do casal para a viagem</p>
                 <p className="text-sm text-muted-foreground">{sugerido > 0 ? `Valor-alvo sugerido: ${formatarMoeda(sugerido)}, a soma dos orçamentos escolhidos.` : 'Escolha orçamentos na aba Orçamento para sugerir o valor-alvo.'}</p>
@@ -92,13 +92,13 @@ function DivisaoDaMeta({ meta, viagem, total }: { meta: Goal; viagem: Trip; tota
   return (
     <Popover open={aberto} onOpenChange={setAberto}>
       <PopoverTrigger asChild>
-        <button type="button" onMouseEnter={() => setAberto(true)} onMouseLeave={() => setAberto(false)} className="flex items-center gap-1 rounded-sm text-left text-xs text-muted-foreground underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
-          Total do casal · {formatarMoeda(total / 2)} para cada um<Info className="size-3.5 shrink-0" aria-hidden /><span className="sr-only">Ver divisão do valor-alvo</span>
+        <button type="button" onMouseEnter={() => setAberto(true)} onMouseLeave={() => setAberto(false)} className="flex items-center gap-1 rounded-sm text-left text-xs text-muted-foreground underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-4 focus-visible:ring-ring/50">
+          Total do casal · {formatarMoeda(total / 2)} para cada um<Info className="size-4 shrink-0" aria-hidden /><span className="sr-only">Ver divisão do valor-alvo</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" collisionPadding={16} className="max-h-(--radix-popover-content-available-height) w-96 max-w-[calc(100vw-2rem)] overflow-y-auto p-5 text-sm" onMouseEnter={() => setAberto(true)} onMouseLeave={() => setAberto(false)} onOpenAutoFocus={(e) => e.preventDefault()}>
         <p className="text-base font-semibold">Para onde vai o dinheiro</p>
-        <p className="mt-0.5 text-muted-foreground">Valores para o casal</p>
+        <p className="mt-1 text-muted-foreground">Valores para o casal</p>
         <GrupoDaDivisao titulo="Antes da viagem" linhas={deAntes} />
         {la.length > 0 ? <GrupoDaDivisao titulo="Durante a viagem" linhas={la} /> : <p className="mt-5 text-muted-foreground">Ainda sem gastos previstos na viagem. Edite a meta para estimar.</p>}
         <div className="mt-5 flex items-baseline justify-between gap-3 border-t pt-4 font-semibold"><p>Total da meta</p><p className="text-base tabular-nums"><AnimatedNumber valor={total} /></p></div>
@@ -135,7 +135,8 @@ function Cartao({ meta, viagem }: { meta: Goal; viagem: Trip }) {
               {!(p.financeira && p.plano) && p.mensal > 0 && meta.status === 'ativa' && ` · guardar ${formatarMoeda(p.mensal)} por mês`}
             </p>
           </div>
-          <PlanoDoMes meta={meta} />
+          {/* a 0,5rem da borda do card; o texto de dentro continua alinhado com o de fora */}
+          <PlanoDoMes meta={meta} className="-mx-4 -mb-4" />
         </CardContent>
       </Card>
       <ContributionFormDialog aberto={aporte} aoMudar={setAporte} meta={meta} />

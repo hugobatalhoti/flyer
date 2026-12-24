@@ -44,7 +44,7 @@ function ListaMobile() {
       {gruposDaLista().map((g) => (
         <section key={g.titulo} aria-label={g.titulo}>
           <h2 className="mb-2 px-1 text-xs font-medium text-muted-foreground">{g.titulo}</h2>
-          <div className="grid gap-2.5">{g.itens.map((s) => <Linha key={s.id} to={s.to} icone={s.icone} titulo={s.titulo} detalhe={s.detalhe} />)}</div>
+          <div className="grid gap-3">{g.itens.map((s) => <Linha key={s.id} to={s.to} icone={s.icone} titulo={s.titulo} detalhe={s.detalhe} />)}</div>
         </section>
       ))}
       {!modoLocal && <button type="button" onClick={() => void sair()} className="flex min-h-14 items-center gap-4 rounded-2xl bg-muted/60 px-4 text-left font-medium text-destructive outline-none focus-visible:bg-accent active:bg-accent"><LogOut className="size-5" aria-hidden />Sair da conta</button>}
@@ -58,7 +58,7 @@ function NavegacaoLateral({ atual }: { atual: string }) {
   return (
     <nav aria-label="Configurações" className="grid content-start gap-5 p-3">
       {gruposDaLista().map((g) => (
-        <section key={g.titulo} aria-label={g.titulo} className="grid gap-0.5">
+        <section key={g.titulo} aria-label={g.titulo} className="grid gap-1">
           <h2 className="px-3 pb-1 text-xs font-medium text-muted-foreground">{g.titulo}</h2>
           {g.itens.map((s) => (
             <Link key={s.id} to={s.to} aria-current={atual === s.id ? 'page' : undefined} className={cn('flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring', atual === s.id ? 'bg-accent font-medium text-foreground' : 'text-muted-foreground hover:text-foreground')}>
@@ -121,7 +121,7 @@ export function ConfigPage() {
       <PageHeader titulo="Configurações" descricao="Conta, aparência, notificações, privacidade e dados." />
       <Carregavel>
         {aviso}
-        <div className="grid min-h-[32rem] max-w-5xl overflow-hidden rounded-2xl border bg-card text-card-foreground md:grid-cols-[16rem_minmax(0,1fr)]">
+        <div className="grid min-h-[32rem] max-w-5xl overflow-hidden rounded-2xl ring-1 ring-border bg-card text-card-foreground md:grid-cols-[16rem_minmax(0,1fr)]">
           <aside className="border-r bg-muted/40">
             <div className="p-3 pb-0"><Topo compacto /></div>
             <NavegacaoLateral atual={secao ?? 'conta'} />

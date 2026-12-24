@@ -24,8 +24,8 @@ function Capa({ livro, fotos, pais, aoAbrir }: { livro: Memory; fotos: MemoryPho
       <span className="block transition-transform duration-300 ease-out group-hover/livro:-translate-y-1 group-focus-visible/livro:-translate-y-1 motion-reduce:transition-none">
         <CapaDoLivro titulo={livro.title} subtitulo={livro.subtitle} cor={livro.color} fonte={livro.cover_font} foto={livro.cover_url} miniatura={daCapa ? miniaturaDe(daCapa) : null} className="group-focus-visible/livro:ring-2 group-focus-visible/livro:ring-ring" />
       </span>
-      <span className="mt-2.5 flex items-center justify-between gap-2 px-0.5 text-xs leading-5 text-muted-foreground">
-        <span className="flex min-w-0 items-center gap-1.5">{pais && <Flag code={pais} />}<span className="truncate">{ano || 'Sem data'}</span></span>
+      <span className="mt-3 flex items-center justify-between gap-2 px-1 text-xs leading-5 text-muted-foreground">
+        <span className="flex min-w-0 items-center gap-2">{pais && <Flag code={pais} />}<span className="truncate">{ano || 'Sem data'}</span></span>
         <span className="shrink-0 tabular-nums">{fotos.length} {fotos.length === 1 ? 'foto' : 'fotos'}</span>
       </span>
     </button>
@@ -35,10 +35,10 @@ function Capa({ livro, fotos, pais, aoAbrir }: { livro: Memory; fotos: MemoryPho
 function NovaCapa({ aoCriar }: { aoCriar: () => void }) {
   return (
     <button type="button" onClick={aoCriar} aria-label="Nova história" className="group/novo block w-full cursor-pointer text-left outline-none">
-      <span className="grid aspect-[3/4] place-items-center rounded-l-[5px] rounded-r-[10px] border-2 border-dashed border-border bg-muted/30 text-muted-foreground transition-colors group-hover/novo:bg-accent/60 group-focus-visible/novo:ring-2 group-focus-visible/novo:ring-ring">
+      <span className="grid aspect-[3/4] place-items-center rounded-l-[4px] rounded-r-[12px] border-2 border-dashed border-border bg-muted/30 text-muted-foreground transition-colors group-hover/novo:bg-accent/60 group-focus-visible/novo:ring-2 group-focus-visible/novo:ring-ring">
         <span className="grid place-items-center gap-2 px-3 text-center"><Plus className="size-7" aria-hidden /><span className="text-sm font-medium leading-5">Nova história</span></span>
       </span>
-      <span aria-hidden className="mt-2.5 block text-xs leading-5">&nbsp;</span>
+      <span aria-hidden className="mt-3 block text-xs leading-5">&nbsp;</span>
     </button>
   )
 }
@@ -71,13 +71,13 @@ export function RecordacoesPage() {
 
         {(pais || lugar) && (
           <p className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-            <span className="flex items-center gap-1.5 rounded-full border px-3 py-1">{pais && <Flag code={pais} />}{lugar && filtro ? formatPlace(filtro.place, 'state_code' in filtro ? filtro.state_code : null) : pais ?? ''}</span>
+            <span className="flex items-center gap-2 rounded-full border px-3 py-1">{pais && <Flag code={pais} />}{lugar && filtro ? formatPlace(filtro.place, 'state_code' in filtro ? filtro.state_code : null) : pais ?? ''}</span>
             <Button variant="ghost" size="sm" asChild><Link to="/recordacoes"><X aria-hidden />Mostrar todos os livros</Link></Button>
           </p>
         )}
 
         {todos.length === 0 && (
-          <div className="mb-6 flex items-center gap-3 rounded-lg border bg-muted/40 p-4">
+          <div className="mb-6 flex items-center gap-3 rounded-lg ring-1 ring-border bg-muted/40 p-4">
             <BookHeart className="size-6 shrink-0 text-muted-foreground" aria-hidden />
             <p className="text-sm text-muted-foreground">Ainda não há livros. Crie o primeiro e coloque nele as fotos de um lugar que vocês visitaram.</p>
           </div>

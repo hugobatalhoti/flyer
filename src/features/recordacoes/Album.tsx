@@ -35,7 +35,7 @@ export function CarrosselDeFotos({ fotos, aoAbrir }: { fotos: MemoryPhoto[]; aoA
           </li>
         ))}
       </ul>
-      <p className="pointer-events-none absolute right-3 bottom-4 rounded-full bg-black/55 px-2.5 py-1 text-xs text-white tabular-nums backdrop-blur max-md:right-6" aria-live="polite">{atual + 1} / {fotos.length}</p>
+      <p className="pointer-events-none absolute right-3 bottom-4 rounded-full bg-black/55 px-3 py-1 text-xs text-white tabular-nums backdrop-blur max-md:right-6" aria-live="polite">{atual + 1} / {fotos.length}</p>
       {fotos.length > 1 && (<>
         <IconButton label="Foto anterior" variant="secondary" className={cn('absolute top-1/2 left-2 size-11 -translate-y-1/2 rounded-full shadow max-md:hidden', atual === 0 && 'invisible')} onClick={() => ir(-1)}><ChevronLeft aria-hidden /></IconButton>
         <IconButton label="Próxima foto" variant="secondary" className={cn('absolute top-1/2 right-2 size-11 -translate-y-1/2 rounded-full shadow max-md:hidden', atual >= fotos.length - 1 && 'invisible')} onClick={() => ir(1)}><ChevronRight aria-hidden /></IconButton>

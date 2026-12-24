@@ -24,17 +24,17 @@ export function AtalhosDialog({ aberto, aoMudar }: { aberto: boolean; aoMudar: (
     <Dialog open={aberto} onOpenChange={aoMudar}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
         <DialogHeader><DialogTitle>Atalhos e ajuda</DialogTitle><DialogDescription>Teclas rápidas e dicas para usar o Flyer.</DialogDescription></DialogHeader>
-        <dl className="grid gap-2.5 text-sm">
+        <dl className="grid gap-3 text-sm">
           {atalhos.map(([teclas, texto]) => (
             <div key={texto} className="grid grid-cols-[7rem_1fr] items-center gap-3">
-              <dt className="flex flex-wrap gap-1">{teclas.map((t) => <kbd key={t} className="rounded-md border bg-muted px-1.5 py-0.5 font-mono text-xs">{t}</kbd>)}</dt>
+              <dt className="flex flex-wrap gap-1">{teclas.map((t) => <kbd key={t} className="rounded-md border bg-muted px-2 py-1 font-mono text-xs">{t}</kbd>)}</dt>
               <dd className="text-muted-foreground">{texto}</dd>
             </div>
           ))}
         </dl>
         <div>
           <h3 className="mb-2 text-sm font-semibold">Dicas</h3>
-          <ul className="grid list-disc gap-1.5 pl-5 text-sm text-muted-foreground">{dicas.map((d) => <li key={d}>{d}</li>)}</ul>
+          <ul className="grid list-disc gap-2 pl-5 text-sm text-muted-foreground">{dicas.map((d) => <li key={d}>{d}</li>)}</ul>
         </div>
       </DialogContent>
     </Dialog>

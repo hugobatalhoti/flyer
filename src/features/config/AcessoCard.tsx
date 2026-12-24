@@ -74,7 +74,7 @@ export function AcessoCard() {
   }
 
   const campo = (id: string, rotulo: string, valor: string, set: (v: string) => void, erro?: string, extra?: { type?: string; auto?: string; dica?: string }) => (
-    <div className="grid gap-1.5">
+    <div className="grid gap-2">
       <Label htmlFor={id}>{rotulo}</Label>
       <Input id={id} type={extra?.type ?? 'text'} autoComplete={extra?.auto} value={valor} onChange={(e) => set(e.target.value)} aria-invalid={!!erro} aria-describedby={erro ? `${id}-erro` : undefined} />
       {extra?.dica && !erro && <p className="text-xs text-muted-foreground">{extra.dica}</p>}

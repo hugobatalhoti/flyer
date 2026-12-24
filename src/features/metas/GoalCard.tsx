@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { TextoTroca } from '@/components/AnimatedText'
 import { Archive, CheckCircle2, Clock, PiggyBank, Pencil, TrendingUp } from 'lucide-react'
 import { AnimatedNumber } from '@/components/AnimatedNumber'
@@ -67,7 +68,7 @@ export function ProgressoDaMeta({ meta, p }: { meta: Goal; p: ReturnType<typeof 
   )
 }
 
-export function GoalCard({ meta }: { meta: Goal }) {
+export function GoalCard({ meta, alca }: { meta: Goal; alca?: ReactNode }) {
   const p = useGoalProgress(meta)
   const [aporte, setAporte] = useState(false)
   const [editar, setEditar] = useState(false)
@@ -75,11 +76,11 @@ export function GoalCard({ meta }: { meta: Goal }) {
   const status = meta.status === 'concluida' ? 'concluida' : p.situacao
   return (
     <Card className="h-full gap-0 md:flex-row overflow-hidden py-0 md:min-h-[21rem]">
-      <div className="shrink-0 p-3 pr-0 max-md:hidden md:w-[42%] md:max-w-96"><CapaDaMeta meta={meta} tamanho="card" zoom={false} className="h-full min-h-24 w-full rounded-lg" alt="" /></div>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 py-5">
-      <CardHeader className="px-4 max-md:flex max-md:items-center max-md:gap-4 sm:px-5">
-        <CapaDaMeta meta={meta} tamanho="card" zoom={false} className="aspect-square w-24 shrink-0 rounded-lg md:hidden" alt="" />
-        <div className="grid min-w-0 flex-1 gap-1.5">
+      <div className="shrink-0 p-2 pr-0 max-md:hidden md:w-[42%] md:max-w-96"><CapaDaMeta meta={meta} tamanho="card" zoom={false} className="h-full min-h-24 w-full rounded-dentro" alt="" /></div>
+      <div className="flex min-w-0 flex-1 flex-col gap-4 pb-5 max-md:pt-2 md:pt-5">
+      <CardHeader className="px-5 max-md:flex max-md:items-center max-md:gap-4 max-md:pl-2">
+        <CapaDaMeta meta={meta} tamanho="card" zoom={false} className="aspect-square w-24 shrink-0 rounded-dentro md:hidden" alt="" />
+        <div className="grid min-w-0 flex-1 gap-2">
         <div className="flex items-start gap-2">
           <div className="grid min-w-0 flex-1 gap-1">
             <p className="text-xs font-medium text-muted-foreground">{meta.kind === 'quantidade' ? 'Meta do casal · quantidade' : 'Meta do casal'}</p>
@@ -89,22 +90,22 @@ export function GoalCard({ meta }: { meta: Goal }) {
               {meta.status === 'arquivada' && <Badge variant="outline"><Archive aria-hidden />Arquivada</Badge>}
             </div>
           </div>
-          <MenuMeta meta={meta} aoEditar={() => setEditar(true)} />
+          <div className="-mt-2 -mr-2 flex shrink-0">{alca}<MenuMeta meta={meta} aoEditar={() => setEditar(true)} /></div>
         </div>
         <CardDescription>
           {meta.kind === 'quantidade' ? `Viagens de ${meta.year}` : meta.deadline ? `Prazo: ${formatarData(meta.deadline)}` : 'Sem prazo'}
         </CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-3 px-4 sm:px-5">
+      <CardContent className="flex flex-1 flex-col gap-3 px-5">
         <ProgressoDaMeta meta={meta} p={p} />
         <div>
           <p className="text-sm font-medium"><TextoProgresso p={p} /></p>
           {p.financeira && <p className="text-xs text-muted-foreground">Total do casal · {formatarMoeda(p.alvo / 2)} para cada um</p>}
         </div>
-        {p.financeira && p.plano && <PlanoDoMes meta={meta} />}
+        {p.financeira && p.plano && <PlanoDoMes meta={meta} className="-mx-3 p-3" />}
         {p.financeira && !p.plano && meta.status === 'ativa' && p.mensal > 0 && meta.deadline && (status === 'atrasada'
-          ? <p className="flex items-center gap-1.5 text-sm font-medium text-warning"><Clock className="size-4" aria-hidden />Atrasada: Guardar {formatarMoeda(p.mensal)} por mês para chegar a tempo.</p>
+          ? <p className="flex items-center gap-2 text-sm font-medium text-warning"><Clock className="size-4" aria-hidden />Atrasada: Guardar {formatarMoeda(p.mensal)} por mês para chegar a tempo.</p>
           : <p className="text-sm text-muted-foreground">Guardar {formatarMoeda(p.mensal)} por mês para chegar a tempo.</p>)}
         <div className="mt-auto flex flex-wrap gap-2">
           {p.financeira && meta.status === 'ativa' && <Button variant="secondary" onClick={() => setAporte(true)}><PiggyBank aria-hidden />Guardar valor</Button>}

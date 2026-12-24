@@ -27,7 +27,7 @@ function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section aria-label={titulo} className="grid gap-1">
       <h3 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{titulo}</h3>
-      <div role="radiogroup" aria-label={titulo} className="divide-y overflow-hidden rounded-xl border">{children}</div>
+      <div role="radiogroup" aria-label={titulo} className="divide-y overflow-hidden rounded-xl ring-1 ring-border">{children}</div>
     </section>
   )
 }
@@ -91,7 +91,7 @@ export function OpcoesDestinos({ visao, aoVisao, f, aoFiltros, paises, flutuante
   const gatilho = (
     <Button type="button" variant="outline" size="icon" aria-label={alterado ? 'Visualização, ordem e filtros (alterados)' : 'Visualização, ordem e filtros'} className={cn('relative size-11 shrink-0 md:size-9', flutuante && 'size-12 rounded-full bg-background shadow-lg')} onClick={desktop ? undefined : () => abrir(true)}>
       <MoreHorizontal aria-hidden />
-      {alterado && <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-foreground ring-2 ring-background" />}
+      {alterado && <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-foreground ring-2 ring-background" />}
     </Button>
   )
   if (desktop) {

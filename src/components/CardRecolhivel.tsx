@@ -21,7 +21,7 @@ export function CardRecolhivel({ id, titulo, icone: Icone, resumo, children, cla
   return (
     <Card className={`gap-0 py-0 ${className ?? ''}`} style={style}>
       <Collapsible open={aberto} onOpenChange={mudar}>
-        <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 p-5 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:p-6">
+        <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 p-5 text-left outline-none focus-visible:ring-4 focus-visible:ring-ring/50 sm:p-6">
           <span className="flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground"><Icone className="size-4 shrink-0" aria-hidden />{titulo}</span>
           <span className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">{resumo && <span className="tabular-nums">{resumo}</span>}<ChevronDown className="size-4 transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" aria-hidden /></span>
         </CollapsibleTrigger>

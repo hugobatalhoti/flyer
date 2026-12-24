@@ -73,9 +73,9 @@ function Formulario({ meta, aporte, aoFechar }: Props & { aoFechar: () => void }
             <FormControl>
               <RadioGroup value={field.value} onValueChange={field.onChange} aria-label="Quem guardou" className="grid grid-cols-2 gap-2">
                 {(['hugo', 'cecilia'] as const).map((p) => (
-                  <Label key={p} htmlFor={`quem-${p}`} className={cn('relative flex h-11 min-w-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-2.5 font-normal shadow-xs transition-[box-shadow,border-color] md:h-9 has-[[data-state=checked]]:border-transparent has-[[data-state=checked]]:ring-2 has-[:focus-visible]:ring-ring', field.value === p && corPessoa[p].anel)}>
+                  <Label key={p} htmlFor={`quem-${p}`} className={cn('relative flex h-11 min-w-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 font-normal shadow-xs transition-[box-shadow,border-color] md:h-9 has-[[data-state=checked]]:border-transparent has-[[data-state=checked]]:ring-2 has-[:focus-visible]:ring-ring', field.value === p && corPessoa[p].anel)}>
                     <RadioGroupItem id={`quem-${p}`} value={p} className="absolute inset-0 size-full rounded-md border-0 opacity-0 shadow-none" />
-                    <PessoaAvatar person={p} className="size-6 shrink-0 text-[10px]" />
+                    <PessoaAvatar person={p} className="size-6 shrink-0 text-xs" />
                     <span className="min-w-0 flex-1 truncate" title={pessoas[p]}>{pessoas[p]}</span>
                     <Check className={cn('size-4 shrink-0', field.value === p ? 'opacity-100' : 'opacity-0')} aria-hidden />
                   </Label>
@@ -85,7 +85,7 @@ function Formulario({ meta, aporte, aoFechar }: Props & { aoFechar: () => void }
             {plano && (
               <ul className="grid grid-cols-2 gap-2 pt-1 text-sm tabular-nums" aria-label="Quanto falta para cada um" data-testid="falta-de-cada-um">
                 {PESSOAS_DO_PLANO.map((p) => (
-                  <li key={p} className="min-w-0 px-0.5">
+                  <li key={p} className="min-w-0 px-1">
                     <p className="font-medium"><span className="sr-only">{pessoas[p]}: </span>{plano.pessoas[p].falta > 0 ? `Faltam ${formatarMoeda(plano.pessoas[p].falta)}` : 'Meta completa'}</p>
                     <p className="text-xs text-muted-foreground">{formatarMoeda(plano.pessoas[p].guardado)} de {formatarMoeda(plano.pessoas[p].alvo)}</p>
                   </li>

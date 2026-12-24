@@ -130,7 +130,7 @@ function ItemLinha({ i, marcar, remover }: { i: ChecklistItem; marcar: (i: Check
     <li className="group/item flex items-center gap-3 border-b py-2 last:border-b-0">
       <Checkbox id={`c-${i.id}`} checked={i.done} onCheckedChange={(v) => marcar(i, v === true)} />
       <div className="min-w-0 flex-1">
-        <label htmlFor={`c-${i.id}`} className={`block py-0.5 text-sm ${i.done ? 'text-muted-foreground line-through' : ''}`}>{i.text}</label>
+        <label htmlFor={`c-${i.id}`} className={`block py-1 text-sm ${i.done ? 'text-muted-foreground line-through' : ''}`}>{i.text}</label>
         {nota && <p className="text-xs text-muted-foreground">{nota}</p>}
       </div>
       <DropdownMenu>

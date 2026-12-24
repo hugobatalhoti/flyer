@@ -156,13 +156,13 @@ function Formulario({ meta, tripId, aoFechar }: Props & { aoFechar: () => void }
 
         {ehViagem && (
           <>
-            <div className="rounded-lg border px-3 py-1">
+            <div className="rounded-lg ring-1 ring-border px-3 py-1">
               <SecaoRecolhivel id="meta-gastos-previstos" titulo="Gastos previstos na viagem" padraoAberta>
                 <p className="mb-3 text-xs text-muted-foreground">Estimativa do que vocês vão gastar lá. {viagemDaMeta ? `Contando ${dias} ${dias === 1 ? 'dia' : 'dias'} de viagem.` : 'Sem datas da viagem, os valores por dia contam 1 dia.'}</p>
                 <GastosPrevistos estado={custos} aoMudar={setCustos} porPessoa={porPessoa} dias={dias} />
               </SecaoRecolhivel>
             </div>
-            <dl className="grid gap-1.5 rounded-lg bg-muted px-3 py-3 text-sm" aria-live="polite">
+            <dl className="grid gap-2 rounded-lg bg-muted px-3 py-3 text-sm" aria-live="polite">
               <div className="flex items-baseline justify-between gap-3"><dt className="min-w-0">Antes da viagem <span className="text-muted-foreground">(orçamento escolhido)</span></dt><dd className="shrink-0 font-medium">{formatarMoeda(antes)}</dd></div>
               <div className="flex items-baseline justify-between gap-3"><dt className="min-w-0">Na viagem <span className="text-muted-foreground">(estimativa)</span></dt><dd className="shrink-0 font-medium">{formatarMoeda(naViagem)}</dd></div>
               <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-t pt-2">
