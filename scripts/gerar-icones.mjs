@@ -1,4 +1,4 @@
-// Gera os ícones do app a partir de um desenho único: "F" com avião, branco sobre a cor da marca (#0E979D, turquesa próximo do Aqua Splash).
+// Gera os ícones do app a partir de um desenho único: anel com avião, branco sobre a cor da marca (#0E979D, turquesa próximo do Aqua Splash).
 // Fundo sólido, opaco e SEM cantos arredondados nos PNGs (o iOS aplica a máscara). Contraste branco/fundo: 3,5:1.
 import sharp from 'sharp'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -8,9 +8,9 @@ const FUNDO = '#0E979D'
 const url = (n) => new URL(`../public/${n}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 mkdirSync(url('icons'), { recursive: true })
 
-/** Marca ocupa ~59% da largura, centrada: cabe na zona segura do ícone "maskable" (círculo de 80%). */
+/** Marca ocupa ~58% da largura, centrada: cabe na zona segura do ícone "maskable" (círculo de 80%). */
 const [x, y, largura, altura] = CAIXA
-const escala = 304 / largura
+const escala = 296 / largura
 const posicao = `translate(${256 - (x + largura / 2) * escala} ${256 - (y + altura / 2) * escala}) scale(${escala})`
 const desenho = (raio = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="${raio}" fill="${FUNDO}"/><path transform="${posicao}" fill="#fff" d="${MARCA}"/></svg>`
 
