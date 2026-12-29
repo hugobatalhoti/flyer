@@ -1,0 +1,4 @@
+// "F" com o avião recortado. Fonte única: usado pelo Logo e por scripts/gerar-icones.mjs.
+export const MARCA = 'M455 76H2011L1896 565H1322L1052 300C1025 275 995 263 946 259L1143 565H830C610 565 444 370 444 190C444 150 448 110 455 76ZM780 671H1143L896 995C955 998 995 985 1040 945L1324 671H1586L1470 1160H741L636 1604H73L188 1145C280 865 510 671 780 671Z'
+/** Caixa exata do desenho: x, y, largura, altura. */
+export const CAIXA = [73, 76, 1938, 1528] as const
